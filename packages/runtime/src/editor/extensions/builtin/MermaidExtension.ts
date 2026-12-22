@@ -17,6 +17,7 @@ import {
   defineExtension,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import {
   $createMermaidNode,
   MermaidNode,
@@ -49,10 +50,10 @@ setExtensionContributions(NAME, {
   markdownTransformers: [MERMAID_TRANSFORMER],
   userCommands: [
     {
-      title: 'Mermaid Diagram',
-      description: 'Insert a Mermaid diagram for flowcharts, sequence diagrams, and more',
+      title: t('Mermaid Diagram'),
+      description: t('Insert a Mermaid diagram for flowcharts, sequence diagrams, and more'),
       icon: 'account_tree',
-      keywords: ['mermaid', 'diagram', 'flowchart', 'sequence', 'chart', 'graph', 'uml'],
+      keywords: ['Mermaid Diagram', 'mermaid', 'diagram', 'flowchart', 'sequence', 'chart', 'graph', 'uml'],
       command: INSERT_MERMAID_COMMAND,
     },
   ],

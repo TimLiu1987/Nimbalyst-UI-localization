@@ -18,6 +18,7 @@ import {
   useMemo,
   useState,
 } from 'react';
+import {t} from '../../i18n';
 
 export const MIN_ALLOWED_FONT_SIZE = 8;
 export const MAX_ALLOWED_FONT_SIZE = 72;
@@ -29,18 +30,18 @@ const rootTypeToRootName = {
 };
 
 export const blockTypeToBlockName = {
-  bullet: 'Bulleted List',
-  check: 'Check List',
-  code: 'Code Block',
-  h1: 'Heading 1',
-  h2: 'Heading 2',
-  h3: 'Heading 3',
-  h4: 'Heading 4',
-  h5: 'Heading 5',
-  h6: 'Heading 6',
-  number: 'Numbered List',
-  paragraph: 'Normal',
-  quote: 'Quote',
+  bullet: t('Bulleted List'),
+  check: t('Check List'),
+  code: t('Code Block'),
+  h1: t('Heading 1'),
+  h2: t('Heading 2'),
+  h3: t('Heading 3'),
+  h4: t('Heading 4'),
+  h5: t('Heading 5'),
+  h6: t('Heading 6'),
+  number: t('Numbered List'),
+  paragraph: t('Normal'),
+  quote: t('Quote'),
 };
 
 //disable eslint sorting rule for quick reference to toolbar state

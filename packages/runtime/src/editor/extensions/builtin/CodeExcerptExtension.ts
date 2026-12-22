@@ -12,6 +12,7 @@ import {
   defineExtension,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $createCodeExcerptNode, CodeExcerptNode } from '../../plugins/CodeExcerptPlugin/CodeExcerptNode';
 import { CODE_EXCERPT_TRANSFORMER } from '../../plugins/CodeExcerptPlugin/CodeExcerptTransformer';
 import { INSERT_CODE_EXCERPT_COMMAND } from '../../plugins/CodeExcerptPlugin/CodeExcerptCommands';
@@ -39,10 +40,10 @@ setExtensionContributions(NAME, {
   markdownTransformers: [CODE_EXCERPT_TRANSFORMER],
   userCommands: [
     {
-      title: 'Code excerpt',
-      description: 'Quote lines from a file in this repo and see when they change',
+      title: t('Code excerpt'),
+      description: t('Quote lines from a file in this repo and see when they change'),
       icon: 'code_blocks',
-      keywords: ['code', 'excerpt', 'snippet', 'quote', 'source', 'lines', 'file', 'spec'],
+      keywords: ['Code excerpt', 'code', 'excerpt', 'snippet', 'quote', 'source', 'lines', 'file', 'spec'],
       command: INSERT_CODE_EXCERPT_COMMAND,
     },
   ],

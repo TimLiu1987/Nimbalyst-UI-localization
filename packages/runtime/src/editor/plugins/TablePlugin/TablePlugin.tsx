@@ -18,6 +18,7 @@ import {
 import {EditorThemeClasses, Klass, LexicalEditor, LexicalNode} from 'lexical';
 import {createContext, useContext, useEffect, useMemo, useState} from 'react';
 
+import {t} from '../../../i18n';
 import Button from '../../ui/Button.tsx';
 import {DialogActions} from '../../ui/Dialog.tsx';
 import TextInput from '../../ui/TextInput.tsx';
@@ -111,16 +112,16 @@ export function InsertTableDialog({
   return (
     <>
       <TextInput
-        placeholder={'# of rows (1-500)'}
-        label="Rows"
+        placeholder={t('# of rows (1-500)')}
+        label={t('Rows')}
         onChange={setRows}
         value={rows}
         data-test-id="table-modal-rows"
         type="number"
       />
       <TextInput
-        placeholder={'# of columns (1-50)'}
-        label="Columns"
+        placeholder={t('# of columns (1-50)')}
+        label={t('Columns')}
         onChange={setColumns}
         value={columns}
         data-test-id="table-modal-columns"
@@ -128,7 +129,7 @@ export function InsertTableDialog({
       />
       <DialogActions data-test-id="table-model-confirm-insert">
         <Button disabled={isDisabled} onClick={onClick}>
-          Confirm
+          {t('Confirm')}
         </Button>
       </DialogActions>
     </>

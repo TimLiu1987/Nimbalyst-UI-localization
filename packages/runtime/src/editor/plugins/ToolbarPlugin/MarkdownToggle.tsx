@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $createTextNode, $getRoot } from 'lexical';
 import { $isCodeNode, CodeNode } from '@lexical/code';
+import { t } from '../../../i18n';
 import { $convertFromEnhancedMarkdownString, $convertToEnhancedMarkdownString, getEditorTransformers } from '../../markdown';
 
 const MarkdownToggle = () => {
@@ -36,8 +37,8 @@ const MarkdownToggle = () => {
         <button
             onClick={handleMarkdownToggle}
             className="toolbar-item spaced"
-            title="Convert From/To Markdown"
-            aria-label="Convert from/to markdown">
+            title={t('Convert From/To Markdown')}
+            aria-label={t('Convert from/to markdown')}>
             <i className="format bug" />
         </button>
     );

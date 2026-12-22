@@ -3,6 +3,8 @@
  * tested against the real mermaid library.
  */
 
+import { t } from '../../../i18n';
+
 // Dynamic import to avoid bundling mermaid when not needed
 let mermaidModule: any = null;
 let mermaidLoadPromise: Promise<any> | null = null;
@@ -106,7 +108,7 @@ export function mermaidErrorMessage(err: any): string {
   if (err?.message) return err.message;
   // Mermaid parser errors often have a 'str' property
   if (err?.str) return err.str;
-  if (err?.hash?.text) return `Parse error near: ${err.hash.text}`;
+  if (err?.hash?.text) return t('Parse error near: {{text}}', { text: err.hash.text });
   if (err && typeof err === 'object') {
     try {
       const json = JSON.stringify(err, null, 2);
@@ -115,5 +117,5 @@ export function mermaidErrorMessage(err: any): string {
       // keep the default below
     }
   }
-  return 'Failed to render diagram';
+  return t('Failed to render diagram');
 }

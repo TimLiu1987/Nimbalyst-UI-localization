@@ -6,6 +6,7 @@
 
 import { $createParagraphNode, type LexicalEditor, type LexicalNode } from 'lexical';
 
+import { t } from '../../../i18n';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
 import { $isLayoutContainerNode, LayoutContainerNode } from './LayoutContainerNode';
 import { $createLayoutItemNode, $isLayoutItemNode } from './LayoutItemNode';
@@ -24,7 +25,7 @@ function update(editor: LexicalEditor, node: LexicalNode, fn: (container: Layout
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'columns:add',
-  label: 'Add column',
+  label: t('Add column'),
   icon: 'add',
   nodeTypes: NODE_TYPES,
   order: 0,
@@ -37,7 +38,7 @@ draggableBlockMenuRegistry.registerMenuItem({
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'columns:remove-last',
-  label: 'Remove last column',
+  label: t('Remove last column'),
   icon: 'remove',
   nodeTypes: NODE_TYPES,
   order: 1,
@@ -56,7 +57,7 @@ draggableBlockMenuRegistry.registerMenuItem({
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'columns:equal',
-  label: 'Make columns equal width',
+  label: t('Make columns equal width'),
   icon: 'view_column',
   nodeTypes: NODE_TYPES,
   order: 2,

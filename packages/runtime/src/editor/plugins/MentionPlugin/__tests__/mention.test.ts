@@ -9,7 +9,7 @@ import { getHeadlessBodyTransformers } from '../../../markdown/headlessBodyTrans
 import { $convertFromEnhancedMarkdownString } from '../../../markdown/EnhancedMarkdownImport';
 import { fenceRoundTrip } from '../../fencedBlock/__tests__/fenceRoundTrip';
 import { $isMentionNode } from '../MentionNodeCore';
-import { dateShortcuts, formatRelativeDate } from '../mentionDates';
+import { dateShortcuts, formatRelativeDate } from '../mentionDateLabels';
 import { DocumentReferenceTransformer } from '../../../../plugins/DocumentLinkPlugin/DocumentLinkNode';
 
 function mentionsIn(markdown: string, transformers: Transformer[] = getHeadlessBodyTransformers()): Array<[string, string, string]> {

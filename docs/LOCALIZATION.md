@@ -22,6 +22,7 @@ Then run `pnpm check:i18n --missing`. The code editor (Monaco) ships its own tra
 | `editor.json` | Tabs, editor header, AI change review, conflicts, shared document status |
 | `quick-open.json` | Quick Open and its filters |
 | `dialogs.json` | History, share and feedback dialogs |
+| `markdown.json` | Markdown editor: toolbars, slash menu, links, tables, blocks, find and replace, properties |
 | `native.json` | Native context menu, file dialogs, main-process file errors |
 | `settings.json` | The Language page |
 
@@ -41,9 +42,12 @@ tRich('{{session}} edited {{file}}', { session: <b>{title}</b> }, { file }); // 
 
 - Pass a literal, whole sentence. `check:i18n` finds keys by reading the source, and a sentence built from fragments cannot be reordered. For a value from a known list, map it to literals.
 - Translate where text is displayed. Ids, stored values, file contents, log lines, analytics, `data-testid`, icon names and prompts sent to agents stay in English. So do names saved to the database, such as a default session title.
+- The English text is the key, so one English word has one translation. When two uses need different ones, give the odd one a context: `t('Text', { context: 'color' })` looks up `"Text_color"` and falls back to `"Text"`. A context is one lowercase word, written as a literal, and is not combined with `count`. Add one only when the translations really differ.
 - Never compare a translated string. Compare the id or status behind it.
 - File types contributed by an extension translate their manifest `displayName`; `check:i18n` reads those from the built-in extensions.
 - Format dates with `toLocaleDateString(getLocale(), ...)`.
+- What the Markdown editor writes stays in English: default block content such as `Tab 1`, and exported or copied HTML. Modules that load headless (`*NodeCore.ts`, `*Transformer.ts`, `headlessBodyNodes.ts`, `headlessBodyTransformers.ts` and what they import) must not import i18n; pass the text in from the editor, as `CalloutExtension` does.
+- A searchable menu with translated labels also matches the English ones, through its keywords.
 - A text input that acts on Enter or Escape must ignore keys while `event.nativeEvent.isComposing`, or confirming a candidate in a Chinese, Japanese or Korean input method submits the field.
 
 ## How it works
@@ -52,4 +56,4 @@ The locale is fixed for the life of a window, so `t()` works at module level and
 
 ## Coverage
 
-Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, Quick Open, and the history, share and feedback dialogs. Not yet: the application menu, most Settings pages, the Markdown editor, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.
+Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, Quick Open, the history, share and feedback dialogs, and everyday editing in the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties). Not yet: the application menu, most Settings pages, the Markdown editor's advanced blocks (action buttons, decisions, run sheets, charts, 2x2 charts, embeds, transclusions, code excerpts, citations, page marks), comments and tracker links, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.

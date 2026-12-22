@@ -11,6 +11,7 @@ import type {JSX} from 'react';
 
 import * as React from 'react';
 
+import {t} from '../../i18n';
 import BlockResizer from './BlockResizer';
 
 /** The image's resize handles plus its "Add Caption" button. */
@@ -49,7 +50,7 @@ export default function ImageResizer({
           onClick={() => {
             setShowCaption(!showCaption);
           }}>
-          Add Caption
+          {t('Add Caption')}
         </button>
       )}
     </BlockResizer>

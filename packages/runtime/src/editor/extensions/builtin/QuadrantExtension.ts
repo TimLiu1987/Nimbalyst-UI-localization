@@ -13,6 +13,7 @@ import {
   defineExtension,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $createQuadrantNode, QuadrantNode } from '../../plugins/QuadrantPlugin/QuadrantNode';
 import { QUADRANT_TRANSFORMER } from '../../plugins/QuadrantPlugin/QuadrantTransformer';
 import { INSERT_QUADRANT_COMMAND } from '../../plugins/QuadrantPlugin/QuadrantCommands';
@@ -40,10 +41,10 @@ setExtensionContributions(NAME, {
   markdownTransformers: [QUADRANT_TRANSFORMER],
   userCommands: [
     {
-      title: '2x2 chart',
-      description: 'A 2x2 of points you type in, with labeled quadrants',
+      title: t('2x2 chart'),
+      description: t('A 2x2 of points you type in, with labeled quadrants'),
       icon: 'grid_view',
-      keywords: ['2x2', 'quadrant', 'matrix', 'chart', 'landscape', 'positioning'],
+      keywords: ['2x2 chart', '2x2', 'quadrant', 'matrix', 'chart', 'landscape', 'positioning'],
       command: INSERT_QUADRANT_COMMAND,
     },
   ],

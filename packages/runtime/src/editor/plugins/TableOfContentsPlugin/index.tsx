@@ -11,6 +11,7 @@ import type {HeadingTagType} from '@lexical/rich-text';
 import type {NodeKey} from 'lexical';
 import type {JSX} from 'react';
 
+import {t} from '../../../i18n';
 import './index.css';
 
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
@@ -108,7 +109,7 @@ function TableOfContentsDropdown({
       disabled={disabled || !hasHeaders}
         className="table-of-contents"
       buttonIconClassName="icon table-of-contents"
-      buttonAriaLabel="Table of Contents"
+      buttonAriaLabel={t('Table of Contents')}
       buttonClassName="toolbar-item spaced">
       {filteredTableOfContents.map(([key, text, tag]) => (
         <DropDownItem
@@ -125,7 +126,7 @@ function TableOfContentsDropdown({
         <DropDownItem
           className="item toc-item-empty"
           onClick={() => {}}>
-          <span className="text">No headers found</span>
+          <span className="text">{t('No headers found')}</span>
         </DropDownItem>
       )}
     </DropDown>

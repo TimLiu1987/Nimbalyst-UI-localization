@@ -6,7 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 
-import { formatAbsoluteDate, formatRelativeDate } from './mentionDates';
+import { formatAbsoluteDate, formatRelativeDate } from './mentionDateLabels';
 import type { MentionKind } from './MentionNodeCore';
 
 function msUntilMidnight(now: Date): number {

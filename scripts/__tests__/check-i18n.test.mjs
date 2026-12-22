@@ -8,6 +8,15 @@ test('collects literal keys from t and tRich only', () => {
   assert.deepEqual([...sourceKeys('a.ts', text)], ['One', 'Two {{x}}']);
 });
 
+test('a literal context makes a key of its own', () => {
+  const text = `t('Text'); t('Text', { context: 'color' }); t('Hi {{x}}', { x, context: 'title' }); tRich('Two', { x }, { context: 'link' }); t('Dynamic', { context });`;
+  const keys = sourceKeys('a.ts', text);
+  assert.deepEqual([...keys], ['Text', 'Text_color', 'Hi {{x}}_title', 'Two_link']);
+  assert.deepEqual(compareLocale(keys, {
+    Text: 'plain', Text_colour: 'typo', 'Hi {{x}}_title': 'hi', Two: 'context not used',
+  }), { unused: ['Text_colour', 'Two'], mismatched: ['Hi {{x}}_title'], missing: ['Text_color', 'Two_link'] });
+});
+
 test('reports unused, missing, and wrongly named placeholders', () => {
   const keys = new Set(['Save', 'Delete {{name}}?', '{{count}} files', 'Close']);
   const result = compareLocale(keys, {

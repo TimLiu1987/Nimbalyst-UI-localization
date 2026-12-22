@@ -12,6 +12,7 @@ import {
   defineExtension,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import {
   $createFindingsNode,
   $createShipNode,
@@ -45,26 +46,26 @@ setExtensionContributions(NAME, {
   markdownTransformers: RUN_SHEET_TRANSFORMERS,
   userCommands: [
     {
-      title: 'Steps',
-      description: 'An outline of steps with owners, stages and evidence',
+      title: t('Steps'),
+      description: t('An outline of steps with owners, stages and evidence'),
       icon: 'checklist',
       keywords: ['steps', 'plan', 'run sheet', 'orchestration', 'stages', 'progress'],
       command: INSERT_RUN_SHEET_BLOCK_COMMAND,
       payload: 'steps',
     },
     {
-      title: 'Findings',
-      description: 'Review findings by round, open ones first',
+      title: t('Findings'),
+      description: t('Review findings by round, open ones first'),
       icon: 'rule',
       keywords: ['findings', 'review', 'run sheet', 'orchestration', 'issues'],
       command: INSERT_RUN_SHEET_BLOCK_COMMAND,
       payload: 'findings',
     },
     {
-      title: 'Ship state',
-      description: 'Gate, commit and deploy per repository',
+      title: t('Ship state'),
+      description: t('Gate, commit and deploy per repository'),
       icon: 'rocket_launch',
-      keywords: ['ship', 'gate', 'deploy', 'commit', 'run sheet', 'orchestration'],
+      keywords: ['Ship state', 'ship', 'gate', 'deploy', 'commit', 'run sheet', 'orchestration'],
       command: INSERT_RUN_SHEET_BLOCK_COMMAND,
       payload: 'ship',
     },

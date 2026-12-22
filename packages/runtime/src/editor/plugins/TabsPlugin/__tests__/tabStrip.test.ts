@@ -121,6 +121,23 @@ describe('tab strip', () => {
     expect(panelNames(editor)).toEqual(['Uno', 'Second', 'Three', 'Remote']);
   });
 
+  it('leaves Enter and Escape to the input method while it is composing a name', async () => {
+    const { editor, strip } = mount();
+    const tab = [...strip().querySelectorAll<HTMLElement>('[data-testid="tabs-strip-tab"]')].find((el) => el.textContent === 'Two')!;
+    tab.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const input = strip().querySelector<HTMLInputElement>('[data-testid="tabs-strip-rename"]')!;
+    input.value = '分ㄧㄝˋ';
+    for (const key of ['Enter', 'Escape']) {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, isComposing: true }));
+    }
+    await settle();
+    expect(strip().querySelector('[data-testid="tabs-strip-rename"]')).toBe(input);
+    input.value = '分頁';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    expect(panelNames(editor)).toEqual(['One', '分頁', 'Three']);
+  });
+
   it('follows a teammate\'s rename of the tab being renamed while the draft is untouched', () => {
     const { editor, strip } = mount();
     const tab = [...strip().querySelectorAll<HTMLElement>('[data-testid="tabs-strip-tab"]')].find((el) => el.textContent === 'Two')!;

@@ -3,8 +3,10 @@
  * offered) and edit the title (the same input a header click opens).
  */
 
+import { t } from '../../../i18n';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
-import { $isCalloutNode, CALLOUT_LABELS, CALLOUT_TYPES, CalloutNode, startCalloutTitleEdit } from './CalloutNode';
+import { $isCalloutNode, CALLOUT_TYPES, CalloutNode, startCalloutTitleEdit } from './CalloutNode';
+import { CALLOUT_TEXT } from './calloutLabels';
 
 const NODE_TYPES = [CalloutNode.getType()];
 const ICONS = { note: 'info', tip: 'lightbulb', important: 'priority_high', warning: 'warning', caution: 'report' } as const;
@@ -12,7 +14,7 @@ const ICONS = { note: 'info', tip: 'lightbulb', important: 'priority_high', warn
 CALLOUT_TYPES.forEach((type, index) => {
   draggableBlockMenuRegistry.registerMenuItem({
     id: `callout:type:${type}`,
-    label: `Change to ${CALLOUT_LABELS[type].toLowerCase()}`,
+    label: CALLOUT_TEXT[type].changeTo,
     icon: ICONS[type],
     nodeTypes: NODE_TYPES,
     order: index,
@@ -26,7 +28,7 @@ CALLOUT_TYPES.forEach((type, index) => {
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'callout:title',
-  label: 'Edit title',
+  label: t('Edit title'),
   icon: 'title',
   nodeTypes: NODE_TYPES,
   order: 10,

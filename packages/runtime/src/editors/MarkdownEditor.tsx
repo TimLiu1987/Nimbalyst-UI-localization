@@ -15,6 +15,7 @@
  */
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { t } from '../i18n';
 import {
   NimbalystEditor,
   type EditorConfig,
@@ -241,7 +242,7 @@ export function MarkdownEditor({
         }
       } catch (error) {
         if (mounted) {
-          setLoadError(error instanceof Error ? error : new Error('Failed to load content'));
+          setLoadError(error instanceof Error ? error : new Error(t('Failed to load content')));
           setIsLoading(false);
         }
       }
@@ -468,7 +469,7 @@ export function MarkdownEditor({
   if (isLoading) {
     return (
       <div className="markdown-editor-loading">
-        <span>Loading...</span>
+        <span>{t('Loading...')}</span>
       </div>
     );
   }
@@ -477,7 +478,7 @@ export function MarkdownEditor({
   if (loadError) {
     return (
       <div className="markdown-editor-error">
-        <span>Failed to load: {loadError.message}</span>
+        <span>{t('Failed to load: {{error}}', { error: loadError.message })}</span>
       </div>
     );
   }

@@ -14,6 +14,7 @@ import {
 } from 'lexical';
 import { $insertNodeToNearestRoot, mergeRegister } from '@lexical/utils';
 
+import { t } from '../../../i18n';
 import {
   $createTabsWithPanels,
   $isTabPanelNode,
@@ -80,9 +81,9 @@ export const TABS_TRANSFORMER = createTabsTransformer(getEditorTransformers);
 
 // The block menu acts on the tab showing; a tab's own context menu covers the others.
 const BLOCK_MENU_ACTIONS: Array<{ id: TabActionId; label: string; icon: string }> = [
-  { id: 'add', label: 'Add tab', icon: 'add' },
-  { id: 'rename', label: 'Rename current tab', icon: 'edit' },
-  { id: 'delete', label: 'Delete current tab', icon: 'delete' },
+  { id: 'add', label: t('Add tab'), icon: 'add' },
+  { id: 'rename', label: t('Rename current tab'), icon: 'edit' },
+  { id: 'delete', label: t('Delete current tab'), icon: 'delete' },
 ];
 BLOCK_MENU_ACTIONS.forEach(({ id, label, icon }, index) => {
   draggableBlockMenuRegistry.registerMenuItem({
@@ -103,8 +104,8 @@ setExtensionContributions(NAME, {
   markdownTransformers: [TABS_TRANSFORMER],
   userCommands: [
     {
-      title: 'Tabs',
-      description: 'Named panels that show one at a time',
+      title: t('Tabs'),
+      description: t('Named panels that show one at a time'),
       icon: 'tab',
       keywords: ['tabs', 'tab', 'panels', 'sections', 'switch'],
       command: INSERT_TABS_COMMAND,

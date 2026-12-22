@@ -1,9 +1,10 @@
 /** The table of contents' block-menu items: how deep a heading it lists. */
 
+import { t } from '../../../i18n';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
 import { $isTocNode, parseTocDepth, setTocDepth, TocNode } from './TocNodeCore';
 
-const LABELS = ['List level 1 headings only', 'List headings to level 2', 'List headings to level 3'];
+const LABELS = [t('List level 1 headings only'), t('List headings to level 2'), t('List headings to level 3')];
 
 LABELS.forEach((label, index) => {
   const depth = index + 1;

@@ -4,6 +4,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { $createTextNode, $getRoot } from 'lexical';
 import { $isHeadingNode } from '@lexical/rich-text';
 import { $isCodeNode, CodeNode } from '@lexical/code';
+import { t } from '../../../i18n';
 import { $convertFromEnhancedMarkdownString, $convertToEnhancedMarkdownString, getEditorTransformers } from '../../markdown';
 import { EditorConfig } from '../../EditorConfig';
 import { copyToClipboard } from '../../../utils/clipboard';
@@ -344,10 +345,10 @@ export default function FloatingDocumentActionsPlugin({
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
 
-    if (minutes < 1) return 'just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    if (days < 7) return `${days}d ago`;
+    if (minutes < 1) return t('just now');
+    if (minutes < 60) return t('{{count}}m ago', { count: minutes });
+    if (hours < 24) return t('{{count}}h ago', { count: hours });
+    if (days < 7) return t('{{count}}d ago', { count: days });
     return new Date(timestamp).toLocaleDateString();
   };
 
@@ -358,7 +359,7 @@ export default function FloatingDocumentActionsPlugin({
         ref={tocButtonRef}
         className="floating-doc-button"
         onClick={() => setShowTOC(!showTOC)}
-        aria-label="Table of Contents"
+        aria-label={t('Table of Contents')}
       >
         <i className="icon table-of-contents" />
       </button>
@@ -378,7 +379,7 @@ export default function FloatingDocumentActionsPlugin({
               ))}
             </ul>
           ) : (
-            <div className="toc-empty">No headings in document</div>
+            <div className="toc-empty">{t('No headings in document')}</div>
           )}
         </div>
       )}
@@ -395,7 +396,7 @@ export default function FloatingDocumentActionsPlugin({
                 loadAISessions();
               }
             }}
-            aria-label="AI Sessions"
+            aria-label={t('AI Sessions')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               {/* AI Sparkle */}
@@ -417,11 +418,11 @@ export default function FloatingDocumentActionsPlugin({
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM17 13H13V17H11V13H7V11H11V7H13V11H17V13Z" fill="currentColor"/>
                 </svg>
-                Start Agent Session
+                {t('Start Agent Session')}
               </button>
 
               {loadingSessions ? (
-                <div className="ai-sessions-loading">Loading sessions...</div>
+                <div className="ai-sessions-loading">{t('Loading sessions...')}</div>
               ) : aiSessions.length > 0 ? (
                 <>
                   <div className="ai-sessions-divider" />
@@ -435,7 +436,7 @@ export default function FloatingDocumentActionsPlugin({
                         <div className="ai-session-header">
                           <div className="ai-session-title">{session.title}</div>
                           <div className="ai-session-meta">
-                            {session.provider} • {formatRelativeTime(session.updatedAt)} • {session.messageCount} turns
+                            {session.provider} • {formatRelativeTime(session.updatedAt)} • {t('{{count}} turns', { count: session.messageCount })}
                           </div>
                         </div>
                         <div className="ai-session-actions">
@@ -445,12 +446,12 @@ export default function FloatingDocumentActionsPlugin({
                                 e.stopPropagation();
                                 handleLoadSessionInAgentMode(session.id);
                               }}
-                              title="Open in Agent mode"
+                              title={t('Open in Agent mode')}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <path d="M19 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.11 21 21 20.1 21 19V5C21 3.9 20.11 3 19 3ZM19 19H5V5H19V19Z" fill="currentColor"/>
                             </svg>
-                            Agent
+                            {t('Agent')}
                           </button>
                           <button
                             className="ai-session-action-button"
@@ -458,12 +459,12 @@ export default function FloatingDocumentActionsPlugin({
                               e.stopPropagation();
                               handleLoadSessionInChat(session.id);
                             }}
-                            title="Open in AI Chat panel"
+                            title={t('Open in AI Chat panel')}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="currentColor"/>
                             </svg>
-                            Chat
+                            {t('Chat')}
                           </button>
                         </div>
                       </div>
@@ -473,7 +474,7 @@ export default function FloatingDocumentActionsPlugin({
               ) : (
                 <>
                   <div className="ai-sessions-divider" />
-                  <div className="ai-sessions-empty">No AI sessions yet</div>
+                  <div className="ai-sessions-empty">{t('No AI sessions yet')}</div>
                 </>
               )}
             </div>
@@ -486,7 +487,7 @@ export default function FloatingDocumentActionsPlugin({
         ref={actionsButtonRef}
         className="floating-doc-button floating-doc-menu-button"
         onClick={() => setShowActionsMenu(!showActionsMenu)}
-        aria-label="Document Actions"
+        aria-label={t('Document Actions')}
       >
         ⋯
       </button>
@@ -494,23 +495,23 @@ export default function FloatingDocumentActionsPlugin({
       {showActionsMenu && (
         <div className="floating-doc-actions-dropdown">
           <button className="action-menu-item" onClick={handleMarkdownMode}>
-            Toggle Markdown Mode
+            {t('Toggle Markdown Mode')}
           </button>
           <button className="action-menu-item" onClick={handleViewHistory}>
-            View History
+            {t('View History')}
           </button>
           {/*<button className="action-menu-item" onClick={handleRenameDocument}>*/}
           {/*  Rename Document*/}
           {/*</button>*/}
           <button className="action-menu-item" onClick={handleCopyAsMarkdown}>
-            Copy as Markdown
+            {t('Copy as Markdown')}
           </button>
           <div
             className="action-menu-item action-menu-item-with-submenu"
             onMouseEnter={() => setShowTrackerTypeSubmenu(true)}
             onMouseLeave={() => setShowTrackerTypeSubmenu(false)}
           >
-            <span>Set Document Type</span>
+            <span>{t('Set Document Type')}</span>
             <i className="icon chevron-right">›</i>
 
             {showTrackerTypeSubmenu && (
@@ -540,7 +541,7 @@ export default function FloatingDocumentActionsPlugin({
                       <span className="material-symbols-outlined tracker-type-icon" style={{ fontSize: '18px' }}>
                         close
                       </span>
-                      <span>Remove Type</span>
+                      <span>{t('Remove Type')}</span>
                     </button>
                   </>
                 )}
@@ -549,7 +550,7 @@ export default function FloatingDocumentActionsPlugin({
           </div>
           {isDevMode && (
             <button className="action-menu-item" onClick={handleToggleDebugTree}>
-              Toggle Debug Tree
+              {t('Toggle Debug Tree')}
             </button>
           )}
         </div>

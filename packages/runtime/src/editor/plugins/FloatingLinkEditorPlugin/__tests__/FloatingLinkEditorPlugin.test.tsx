@@ -117,6 +117,10 @@ describe('FloatingLinkEditorPlugin', () => {
     expect((text as HTMLInputElement).value).toBe('docs');
     expect((url as HTMLInputElement).value).toBe('https://docs.example.com/');
     fireEvent.change(text, { target: { value: 'the guide' } });
+    // Enter and Escape that belong to an input method neither save nor cancel.
+    fireEvent.keyDown(text, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(text, { key: 'Escape', isComposing: true });
+    expect(screen.queryByRole('textbox', { name: 'Link URL' })).toBe(url);
     fireEvent.change(url, { target: { value: 'https://example.org/' } });
     fireEvent.keyDown(url, { key: 'Enter' });
 

@@ -20,6 +20,7 @@ export { INSERT_IMAGE_COMMAND, type InsertImagePayload } from './ImageCommands';
 import { useEffect, useRef, useState } from 'react';
 import type { LexicalEditor, NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { INSERT_IMAGE_COMMAND, type InsertImagePayload } from './ImageCommands';
 import Button from '../../ui/Button';
 import { DialogActions, DialogButtonsList } from '../../ui/Dialog';
@@ -54,15 +55,15 @@ export function InsertImageUriDialogBody({
   return (
     <>
       <TextInput
-        label="Image URL"
-        placeholder="i.e. https://source.unsplash.com/random"
+        label={t('Image URL')}
+        placeholder={t('i.e. https://source.unsplash.com/random')}
         onChange={setSrc}
         value={src}
         data-test-id="image-modal-url-input"
       />
       <TextInput
-        label="Alt Text"
-        placeholder="Random unsplash image"
+        label={t('Alt Text')}
+        placeholder={t('Random unsplash image')}
         onChange={setAltText}
         value={altText}
         data-test-id="image-modal-alt-text-input"
@@ -73,7 +74,7 @@ export function InsertImageUriDialogBody({
           disabled={isDisabled}
           onClick={() => onClick({ altText, src })}
         >
-          Confirm
+          {t('Confirm')}
         </Button>
       </DialogActions>
     </>
@@ -146,14 +147,14 @@ export function InsertImageUploadedDialogBody({
   return (
     <>
       <FileInput
-        label="Image Upload"
+        label={t('Image Upload')}
         onChange={loadImage}
         accept="image/*"
         data-test-id="image-modal-file-upload"
       />
       <TextInput
-        label="Alt Text"
-        placeholder="Descriptive alternative text"
+        label={t('Alt Text')}
+        placeholder={t('Descriptive alternative text')}
         onChange={setAltText}
         value={altText}
         data-test-id="image-modal-alt-text-input"
@@ -164,7 +165,7 @@ export function InsertImageUploadedDialogBody({
           disabled={isDisabled}
           onClick={() => onClick({ altText, src })}
         >
-          Confirm
+          {t('Confirm')}
         </Button>
       </DialogActions>
     </>
@@ -205,7 +206,7 @@ export function InsertImageDialog({
             URL
           </Button>
           <Button data-test-id="image-modal-option-file" onClick={() => setMode('file')}>
-            File
+            {t('File')}
           </Button>
         </DialogButtonsList>
       )}

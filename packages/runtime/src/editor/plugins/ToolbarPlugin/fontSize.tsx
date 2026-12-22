@@ -11,6 +11,7 @@ import * as React from 'react';
 const addSignIconUrl = new URL('../../images/icons/add-sign.svg', import.meta.url).href;
 const minusSignIconUrl = new URL('../../images/icons/minus-sign.svg', import.meta.url).href;
 
+import {t} from '../../../i18n';
 import {
   MAX_ALLOWED_FONT_SIZE,
   MIN_ALLOWED_FONT_SIZE,
@@ -46,6 +47,8 @@ export default function FontSize({
   const [inputChangeFlag, setInputChangeFlag] = React.useState<boolean>(false);
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Enter and Escape belong to the IME while it is composing.
+    if (e.nativeEvent.isComposing) return;
     const inputValueNumber = Number(inputValue);
 
     if (e.key === 'Tab') {
@@ -101,8 +104,8 @@ export default function FontSize({
           updateFontSize(editor, UpdateFontSizeType.decrement, inputValue)
         }
         className="toolbar-item font-decrement p-0 mr-[3px]"
-        aria-label="Decrease font size"
-        title={`Decrease font size (${SHORTCUTS.DECREASE_FONT_SIZE})`}>
+        aria-label={t('Decrease font size')}
+        title={t('Decrease font size ({{shortcut}})', { shortcut: SHORTCUTS.DECREASE_FONT_SIZE })}>
         <i
           className="format minus-icon bg-no-repeat bg-center"
           style={{ backgroundImage: `url(${minusSignIconUrl})` }}
@@ -111,7 +114,7 @@ export default function FontSize({
 
       <input
         type="number"
-        title="Font size"
+        title={t('Font size')}
         value={inputValue}
         disabled={disabled}
         className="toolbar-item font-size-input font-bold text-sm text-[var(--nim-text-muted)] bg-[var(--nim-bg-tertiary)] border border-[var(--nim-border)] rounded-[5px] h-[15px] px-1 py-0.5 text-center w-5 self-center disabled:opacity-20 disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
@@ -133,8 +136,8 @@ export default function FontSize({
           updateFontSize(editor, UpdateFontSizeType.increment, inputValue)
         }
         className="toolbar-item font-increment p-0 ml-[3px]"
-        aria-label="Increase font size"
-        title={`Increase font size (${SHORTCUTS.INCREASE_FONT_SIZE})`}>
+        aria-label={t('Increase font size')}
+        title={t('Increase font size ({{shortcut}})', { shortcut: SHORTCUTS.INCREASE_FONT_SIZE })}>
         <i
           className="format add-icon bg-no-repeat bg-center"
           style={{ backgroundImage: `url(${addSignIconUrl})` }}

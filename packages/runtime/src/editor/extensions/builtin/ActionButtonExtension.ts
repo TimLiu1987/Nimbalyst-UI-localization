@@ -12,6 +12,7 @@ import {
   defineExtension,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $createActionButtonNode, ActionButtonNode, ACTION_BUTTON_TRANSFORMERS } from '../../plugins/ActionButtonPlugin/ActionButtonNode';
 import { INSERT_ACTION_BUTTON_COMMAND } from '../../plugins/ActionButtonPlugin/ActionButtonCommands';
 import '../../plugins/ActionButtonPlugin/actionButtonBlockMenu';
@@ -43,18 +44,18 @@ setExtensionContributions(NAME, {
   markdownTransformers: ACTION_BUTTON_TRANSFORMERS,
   userCommands: [
     {
-      title: 'Start session button',
-      description: 'A button that starts an agent session with a prompt and this page as context',
+      title: t('Start session button'),
+      description: t('A button that starts an agent session with a prompt and this page as context'),
       icon: 'smart_button',
-      keywords: ['button', 'action', 'session', 'agent', 'prompt', 'run'],
+      keywords: ['Start session button', 'button', 'action', 'session', 'agent', 'prompt', 'run'],
       command: INSERT_ACTION_BUTTON_COMMAND,
       payload: { kind: 'session' },
     },
     {
-      title: 'New item button',
-      description: 'A button that creates a typed page under this page',
+      title: t('New item button'),
+      description: t('A button that creates a typed page under this page'),
       icon: 'note_add',
-      keywords: ['button', 'new', 'item', 'create', 'template', 'page'],
+      keywords: ['New item button', 'button', 'new', 'item', 'create', 'template', 'page'],
       command: INSERT_ACTION_BUTTON_COMMAND,
       payload: { kind: 'new-item' },
     },

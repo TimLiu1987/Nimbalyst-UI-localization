@@ -6,6 +6,7 @@
 
 import type { LexicalNode } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $isEmbeddedFileNode, EmbeddedFileNode } from '../EmbedPlugin/EmbeddedFileNodeCore';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
 import { resolveExternalEmbed } from './externalEmbeds';
@@ -36,12 +37,12 @@ const switchTo = (mode: LinkPreviewMode, label: string, icon: string, order: num
     if ($isEmbeddedFileNode(latest)) $setPreviewAttr(latest, LINK_PREVIEW_ATTR, mode);
   }),
 });
-switchTo('card', 'Show as card', 'article', 0);
-switchTo('embed', 'Show player', 'play_circle', 0);
+switchTo('card', t('Show as card'), 'article', 0);
+switchTo('embed', t('Show player'), 'play_circle', 0);
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'link-preview:open',
-  label: 'Open link',
+  label: t('Open link'),
   icon: 'open_in_new',
   nodeTypes: NODE_TYPES,
   order: 1,
@@ -55,7 +56,7 @@ draggableBlockMenuRegistry.registerMenuItem({
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'link-preview:reset-size',
-  label: 'Reset size',
+  label: t('Reset size'),
   icon: 'fit_screen',
   nodeTypes: NODE_TYPES,
   order: 20,

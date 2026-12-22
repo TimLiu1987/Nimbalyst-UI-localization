@@ -21,6 +21,7 @@ import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import type { EmbedAttrs } from '../EmbedPlugin/EmbeddedFileNodeCore';
 import { $isEmbeddedFileNode } from '../EmbedPlugin/EmbeddedFileNodeCore';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
@@ -130,7 +131,7 @@ export function LinkPreviewBlock({ src, label, attrs, nodeKey }: LinkPreviewBloc
       data-testid="link-preview-mode"
       onClick={() => setMode(embed ? 'card' : 'embed')}
     >
-      {embed ? 'Show as card' : 'Show player'}
+      {embed ? t('Show as card') : t('Show player')}
     </button>
   ) : null;
 
@@ -202,7 +203,7 @@ export function LinkPreviewBlock({ src, label, attrs, nodeKey }: LinkPreviewBloc
             <MaterialSymbol icon="link" size={14} />
           )}
           <span className="truncate">{siteName}</span>
-          {metadata === undefined ? <span className="shrink-0">Loading preview...</span> : null}
+          {metadata === undefined ? <span className="shrink-0">{t('Loading preview...')}</span> : null}
           {switchButton}
         </div>
       </div>

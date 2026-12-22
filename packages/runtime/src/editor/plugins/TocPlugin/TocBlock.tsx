@@ -8,6 +8,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $isTocNode, parseTocDepth, setTocDepth } from './TocNodeCore';
 import { $getTocHeadings, type TocHeading } from './tocHeadings';
 
@@ -54,22 +55,22 @@ export function TocBlock({ source, nodeKey }: { source: string; nodeKey: string 
   return (
     <nav className="toc-block my-3 border-l-2 border-nim py-1 pl-4" contentEditable={false}>
       <div className="toc-block-header mb-1 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-nim-faint">
-        <span>Contents</span>
+        <span>{t('Contents')}</span>
         {editable ? (
           <select
             className="toc-block-depth bg-transparent text-xs text-nim-faint"
             value={depth}
             onChange={onDepthChange}
-            aria-label="Heading depth"
+            aria-label={t('Heading depth')}
           >
             {DEPTH_OPTIONS.map((level) => (
-              <option key={level} value={level}>{`Up to H${level}`}</option>
+              <option key={level} value={level}>{t('Up to H{{level}}', { level })}</option>
             ))}
           </select>
         ) : null}
       </div>
       {headings.length === 0 ? (
-        <div className="toc-block-empty text-sm text-nim-faint">Add headings to build the table of contents.</div>
+        <div className="toc-block-empty text-sm text-nim-faint">{t('Add headings to build the table of contents.')}</div>
       ) : (
         <ul className="toc-block-list m-0 list-none p-0">
           {headings.map((heading) => (

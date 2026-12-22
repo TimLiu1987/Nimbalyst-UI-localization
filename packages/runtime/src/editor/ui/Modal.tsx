@@ -11,6 +11,7 @@ import type {JSX} from 'react';
 import {isDOMNode} from 'lexical';
 import {ReactNode, useCallback, useEffect, useRef} from 'react';
 import {createPortal} from 'react-dom';
+import {t} from '../../i18n';
 
 function PortalImpl({
   onClose,
@@ -34,7 +35,8 @@ function PortalImpl({
   useEffect(() => {
     let modalOverlayElement: HTMLElement | null = null;
     const handler = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      // Escape belongs to the IME while it is composing.
+      if (event.key === 'Escape' && !event.isComposing) {
         onClose();
       }
     };
@@ -80,7 +82,7 @@ function PortalImpl({
         </h2>
         <button
           className="Modal__closeButton border-0 absolute right-5 rounded-[20px] flex justify-center items-center w-[30px] h-[30px] text-center cursor-pointer bg-nim-tertiary text-nim hover:bg-nim-hover"
-          aria-label="Close modal"
+          aria-label={t('Close modal')}
           type="button"
           onClick={onClose}>
           X

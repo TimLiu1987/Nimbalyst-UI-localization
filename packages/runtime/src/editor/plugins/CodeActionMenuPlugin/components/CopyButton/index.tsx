@@ -13,6 +13,7 @@ import {
   LexicalEditor,
 } from 'lexical';
 import {useState} from 'react';
+import {t} from '../../../../../i18n';
 import {copyToClipboard} from '../../../../../utils/clipboard';
 
 import {useDebounce} from '../../utils';
@@ -59,7 +60,7 @@ export function CopyButton({editor, getCodeDOMNode}: Props) {
   }
 
   return (
-    <button className="menu-item" onClick={handleClick} aria-label="copy">
+    <button className="menu-item" onClick={handleClick} aria-label={t('copy')}>
       {isCopyCompleted ? (
         <i className="format success" />
       ) : (

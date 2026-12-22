@@ -22,6 +22,13 @@ describe('t', () => {
     expect(t('{{count}} days ago', { count: 1 })).toBe('1 天前');
   });
 
+  it('uses the translation for a context, else the plain one, and never shows the context', () => {
+    expect(t('Text', { context: 'color' })).toBe('Text');
+    setLocale('zh-TW');
+    expect(t('Text', { context: 'color' })).not.toBe(t('Text'));
+    expect(t('Text', { context: 'unknown' })).toBe(t('Text'));
+  });
+
   it('inserts file names literally', () => {
     for (const name of ['$t(Retry).md', '{{count}}.md', "$&$'.md", '<b>&.md']) {
       expect(t('Could not delete {{name}}.', { name, count: 3 })).toBe(`Could not delete ${name}.`);

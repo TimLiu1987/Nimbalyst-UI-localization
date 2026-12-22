@@ -22,13 +22,14 @@ import { $findMatchingParent, $insertNodeToNearestRoot, mergeRegister } from '@l
 import {
   $createEmptyCalloutNode,
   $isCalloutNode,
-  CALLOUT_LABELS,
   CALLOUT_TYPES,
   CalloutNode,
+  setCalloutHeaderLabels,
   type CalloutType,
 } from '../../plugins/CalloutPlugin/CalloutNode';
 import { createCalloutTransformer } from '../../plugins/CalloutPlugin/CalloutTransformer';
 import { INSERT_CALLOUT_COMMAND } from '../../plugins/CalloutPlugin/CalloutCommands';
+import { CALLOUT_TEXT } from '../../plugins/CalloutPlugin/calloutLabels';
 import '../../plugins/CalloutPlugin/calloutBlockMenu';
 import { getEditorTransformers } from '../../markdown';
 import { setExtensionContributions } from '../extensionContributionsStore';
@@ -119,13 +120,21 @@ const CALLOUT_ICONS: Record<CalloutType, string> = {
   caution: 'report',
 };
 
+setCalloutHeaderLabels({
+  note: CALLOUT_TEXT.note.name,
+  tip: CALLOUT_TEXT.tip.name,
+  important: CALLOUT_TEXT.important.name,
+  warning: CALLOUT_TEXT.warning.name,
+  caution: CALLOUT_TEXT.caution.name,
+});
+
 setExtensionContributions(NAME, {
   markdownTransformers: [CALLOUT_TRANSFORMER],
   userCommands: CALLOUT_TYPES.map((type) => ({
-    title: `Callout: ${CALLOUT_LABELS[type]}`,
-    description: `Insert a ${CALLOUT_LABELS[type].toLowerCase()} callout`,
+    title: CALLOUT_TEXT[type].command,
+    description: CALLOUT_TEXT[type].description,
     icon: CALLOUT_ICONS[type],
-    keywords: ['callout', 'alert', 'admonition', 'note', type],
+    keywords: [CALLOUT_TEXT[type].englishCommand, 'callout', 'alert', 'admonition', 'note', type],
     command: INSERT_CALLOUT_COMMAND,
     payload: type,
   })),

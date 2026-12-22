@@ -4,6 +4,8 @@
  * with hardcoded fallbacks for plan/decision.
  */
 
+import { t } from '../../../i18n';
+
 export interface TrackerTypeInfo {
   type: string;
   displayName: string;
@@ -18,13 +20,13 @@ export function getBuiltInFullDocumentTrackerTypes(): TrackerTypeInfo[] {
   return [
     {
       type: 'plan',
-      displayName: 'Plan',
+      displayName: t('Plan'),
       icon: 'flag',
       color: '#3b82f6',
     },
     {
       type: 'decision',
-      displayName: 'Decision',
+      displayName: t('Decision'),
       icon: 'gavel',
       color: '#8b5cf6',
     },

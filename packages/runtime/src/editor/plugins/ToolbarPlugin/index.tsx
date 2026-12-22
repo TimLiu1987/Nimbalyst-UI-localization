@@ -49,6 +49,7 @@ function normalizeCodeLanguageShiki(language: string) {
   return aliases[language] || language;
 }
 import {$isLinkNode, TOGGLE_LINK_COMMAND} from '@lexical/link';
+import {t} from '../../../i18n';
 import { useRuntimeSettings } from '../../context/RuntimeSettingsContext';
 import {$isListNode, ListNode} from '@lexical/list';
 import type { Transformer } from '@lexical/markdown';
@@ -169,32 +170,32 @@ const ELEMENT_FORMAT_OPTIONS: {
   center: {
     icon: 'center-align',
     iconRTL: 'center-align',
-    name: 'Center Align',
+    name: t('Center Align'),
   },
   end: {
     icon: 'right-align',
     iconRTL: 'left-align',
-    name: 'End Align',
+    name: t('End Align'),
   },
   justify: {
     icon: 'justify-align',
     iconRTL: 'justify-align',
-    name: 'Justify Align',
+    name: t('Justify Align'),
   },
   left: {
     icon: 'left-align',
     iconRTL: 'left-align',
-    name: 'Left Align',
+    name: t('Left Align'),
   },
   right: {
     icon: 'right-align',
     iconRTL: 'right-align',
-    name: 'Right Align',
+    name: t('Right Align'),
   },
   start: {
     icon: 'left-align',
     iconRTL: 'right-align',
-    name: 'Start Align',
+    name: t('Start Align'),
   },
 };
 
@@ -223,7 +224,7 @@ function BlockFormatDropDown({
       buttonClassName="toolbar-item block-controls"
       buttonIconClassName={'icon block-type ' + blockType}
       buttonLabel={blockTypeToBlockName[blockType]}
-      buttonAriaLabel="Formatting options for text style">
+      buttonAriaLabel={t('Formatting options for text style')}>
       <DropDownItem
         className={
           'item wide ' + dropDownActiveClass(blockType === 'paragraph')
@@ -231,7 +232,7 @@ function BlockFormatDropDown({
         onClick={() => formatParagraph(editor)}>
         <div className="icon-text-container">
           <i className="icon paragraph" />
-          <span className="text">Normal</span>
+          <span className="text">{t('Normal')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.NORMAL}</span>
       </DropDownItem>
@@ -240,7 +241,7 @@ function BlockFormatDropDown({
         onClick={() => formatHeading(editor, blockType, 'h1')}>
         <div className="icon-text-container">
           <i className="icon h1" />
-          <span className="text">Heading 1</span>
+          <span className="text">{t('Heading 1')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.HEADING1}</span>
       </DropDownItem>
@@ -249,7 +250,7 @@ function BlockFormatDropDown({
         onClick={() => formatHeading(editor, blockType, 'h2')}>
         <div className="icon-text-container">
           <i className="icon h2" />
-          <span className="text">Heading 2</span>
+          <span className="text">{t('Heading 2')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.HEADING2}</span>
       </DropDownItem>
@@ -258,7 +259,7 @@ function BlockFormatDropDown({
         onClick={() => formatHeading(editor, blockType, 'h3')}>
         <div className="icon-text-container">
           <i className="icon h3" />
-          <span className="text">Heading 3</span>
+          <span className="text">{t('Heading 3')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.HEADING3}</span>
       </DropDownItem>
@@ -267,7 +268,7 @@ function BlockFormatDropDown({
         onClick={() => formatNumberedList(editor, blockType)}>
         <div className="icon-text-container">
           <i className="icon numbered-list" />
-          <span className="text">Numbered List</span>
+          <span className="text">{t('Numbered List')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.NUMBERED_LIST}</span>
       </DropDownItem>
@@ -276,7 +277,7 @@ function BlockFormatDropDown({
         onClick={() => formatBulletList(editor, blockType)}>
         <div className="icon-text-container">
           <i className="icon bullet-list" />
-          <span className="text">Bullet List</span>
+          <span className="text">{t('Bullet List')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.BULLET_LIST}</span>
       </DropDownItem>
@@ -285,7 +286,7 @@ function BlockFormatDropDown({
         onClick={() => formatCheckList(editor, blockType)}>
         <div className="icon-text-container">
           <i className="icon check-list" />
-          <span className="text">Check List</span>
+          <span className="text">{t('Check List')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.CHECK_LIST}</span>
       </DropDownItem>
@@ -294,7 +295,7 @@ function BlockFormatDropDown({
         onClick={() => formatQuote(editor, blockType)}>
         <div className="icon-text-container">
           <i className="icon quote" />
-          <span className="text">Quote</span>
+          <span className="text">{t('Quote')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.QUOTE}</span>
       </DropDownItem>
@@ -303,7 +304,7 @@ function BlockFormatDropDown({
         onClick={() => formatCode(editor, blockType)}>
         <div className="icon-text-container">
           <i className="icon code" />
-          <span className="text">Code Block</span>
+          <span className="text">{t('Code Block')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.CODE_BLOCK}</span>
       </DropDownItem>
@@ -342,8 +343,8 @@ function FontDropDown({
 
   const buttonAriaLabel =
     style === 'font-family'
-      ? 'Formatting options for font family'
-      : 'Formatting options for font size';
+      ? t('Formatting options for font family')
+      : t('Formatting options for font size');
 
   return (
     <DropDown
@@ -391,7 +392,7 @@ function ElementFormatDropdown({
         isRTL ? formatOption.iconRTL : formatOption.icon
       }`}
       buttonClassName="toolbar-item spaced alignment"
-      buttonAriaLabel="Formatting options for text alignment">
+      buttonAriaLabel={t('Formatting options for text alignment')}>
       <DropDownItem
         onClick={() => {
           editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'left');
@@ -399,7 +400,7 @@ function ElementFormatDropdown({
         className="item wide">
         <div className="icon-text-container">
           <i className="icon left-align" />
-          <span className="text">Left Align</span>
+          <span className="text">{t('Left Align')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.LEFT_ALIGN}</span>
       </DropDownItem>
@@ -410,7 +411,7 @@ function ElementFormatDropdown({
         className="item wide">
         <div className="icon-text-container">
           <i className="icon center-align" />
-          <span className="text">Center Align</span>
+          <span className="text">{t('Center Align')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.CENTER_ALIGN}</span>
       </DropDownItem>
@@ -421,7 +422,7 @@ function ElementFormatDropdown({
         className="item wide">
         <div className="icon-text-container">
           <i className="icon right-align" />
-          <span className="text">Right Align</span>
+          <span className="text">{t('Right Align')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.RIGHT_ALIGN}</span>
       </DropDownItem>
@@ -432,7 +433,7 @@ function ElementFormatDropdown({
         className="item wide">
         <div className="icon-text-container">
           <i className="icon justify-align" />
-          <span className="text">Justify Align</span>
+          <span className="text">{t('Justify Align')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.JUSTIFY_ALIGN}</span>
       </DropDownItem>
@@ -448,7 +449,7 @@ function ElementFormatDropdown({
               : ELEMENT_FORMAT_OPTIONS.start.icon
           }`}
         />
-        <span className="text">Start Align</span>
+        <span className="text">{t('Start Align')}</span>
       </DropDownItem>
       <DropDownItem
         onClick={() => {
@@ -462,7 +463,7 @@ function ElementFormatDropdown({
               : ELEMENT_FORMAT_OPTIONS.end.icon
           }`}
         />
-        <span className="text">End Align</span>
+        <span className="text">{t('End Align')}</span>
       </DropDownItem>
       <Divider />
       <DropDownItem
@@ -472,7 +473,7 @@ function ElementFormatDropdown({
         className="item wide">
         <div className="icon-text-container">
           <i className={'icon ' + (isRTL ? 'indent' : 'outdent')} />
-          <span className="text">Outdent</span>
+          <span className="text">{t('Outdent')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.OUTDENT}</span>
       </DropDownItem>
@@ -483,7 +484,7 @@ function ElementFormatDropdown({
         className="item wide">
         <div className="icon-text-container">
           <i className={'icon ' + (isRTL ? 'outdent' : 'indent')} />
-          <span className="text">Indent</span>
+          <span className="text">{t('Indent')}</span>
         </div>
         <span className="shortcut">{SHORTCUTS.INDENT}</span>
       </DropDownItem>
@@ -828,8 +829,8 @@ export default function ToolbarPlugin({
         <button
           className="toolbar-item spaced"
           onClick={handleMarkdownToggle}
-          title="Toggle Markdown View"
-          aria-label="Toggle markdown view">
+          title={t('Toggle Markdown View')}
+          aria-label={t('Toggle markdown view')}>
           <i className="format markdown" />
         </button>
       )}
@@ -839,9 +840,9 @@ export default function ToolbarPlugin({
             toggleSetting('showTreeView');
           }}
           className="toolbar-item spaced"
-          title="Toggle Debug Tree View"
+          title={t('Toggle Debug Tree View')}
           type="button"
-          aria-label="Toggle Debug Tree View">
+          aria-label={t('Toggle Debug Tree View')}>
           <i className="format bug" />
         </button>
       )}
@@ -851,10 +852,10 @@ export default function ToolbarPlugin({
         onClick={() => {
           activeEditor.dispatchCommand(UNDO_COMMAND, undefined);
         }}
-        title={IS_APPLE ? 'Undo (⌘Z)' : 'Undo (Ctrl+Z)'}
+        title={t('Undo ({{shortcut}})', { shortcut: IS_APPLE ? '⌘Z' : 'Ctrl+Z' })}
         type="button"
         className="toolbar-item spaced"
-        aria-label="Undo">
+        aria-label={t('Undo')}>
         <i className="format undo" />
       </button>
       <button
@@ -862,10 +863,10 @@ export default function ToolbarPlugin({
         onClick={() => {
           activeEditor.dispatchCommand(REDO_COMMAND, undefined);
         }}
-        title={IS_APPLE ? 'Redo (⇧⌘Z)' : 'Redo (Ctrl+Y)'}
+        title={t('Redo ({{shortcut}})', { shortcut: IS_APPLE ? '⇧⌘Z' : 'Ctrl+Y' })}
         type="button"
         className="toolbar-item"
-        aria-label="Redo">
+        aria-label={t('Redo')}>
         <i className="format redo" />
       </button>
       <div className="divider toolbar-main-divider" />
@@ -896,7 +897,7 @@ export default function ToolbarPlugin({
                         normalizeCodeLanguageShiki(toolbarState.codeLanguage),
                     ) || ['', ''])[1]
                   }
-                  buttonAriaLabel="Select language">
+                  buttonAriaLabel={t('Select language')}>
                   {CODE_LANGUAGE_OPTIONS_SHIKI.map(([value, name]) => {
                     return (
                       <DropDownItem
@@ -943,9 +944,9 @@ export default function ToolbarPlugin({
               className={
                 'toolbar-item spaced ' + (toolbarState.isBold ? 'active' : '')
               }
-              title={`Bold (${SHORTCUTS.BOLD})`}
+              title={t('Bold ({{shortcut}})', { shortcut: SHORTCUTS.BOLD })}
               type="button"
-              aria-label={`Format text as bold. Shortcut: ${SHORTCUTS.BOLD}`}>
+              aria-label={t('Format text as bold. Shortcut: {{shortcut}}', { shortcut: SHORTCUTS.BOLD })}>
               <i className="format bold" />
             </button>
             <button
@@ -956,9 +957,9 @@ export default function ToolbarPlugin({
               className={
                 'toolbar-item spaced ' + (toolbarState.isItalic ? 'active' : '')
               }
-              title={`Italic (${SHORTCUTS.ITALIC})`}
+              title={t('Italic ({{shortcut}})', { shortcut: SHORTCUTS.ITALIC })}
               type="button"
-              aria-label={`Format text as italics. Shortcut: ${SHORTCUTS.ITALIC}`}>
+              aria-label={t('Format text as italics. Shortcut: {{shortcut}}', { shortcut: SHORTCUTS.ITALIC })}>
               <i className="format italic" />
             </button>
             <button
@@ -970,9 +971,9 @@ export default function ToolbarPlugin({
                 'toolbar-item spaced ' +
                 (toolbarState.isUnderline ? 'active' : '')
               }
-              title={`Underline (${SHORTCUTS.UNDERLINE})`}
+              title={t('Underline ({{shortcut}})', { shortcut: SHORTCUTS.UNDERLINE })}
               type="button"
-              aria-label={`Format text to underlined. Shortcut: ${SHORTCUTS.UNDERLINE}`}>
+              aria-label={t('Format text to underlined. Shortcut: {{shortcut}}', { shortcut: SHORTCUTS.UNDERLINE })}>
               <i className="format underline" />
             </button>
             {canViewerSeeInsertCodeButton && (
@@ -984,9 +985,9 @@ export default function ToolbarPlugin({
                 className={
                   'toolbar-item spaced ' + (toolbarState.isCode ? 'active' : '')
                 }
-                title={`Insert code block (${SHORTCUTS.INSERT_CODE_BLOCK})`}
+                title={t('Insert code block ({{shortcut}})', { shortcut: SHORTCUTS.INSERT_CODE_BLOCK })}
                 type="button"
-                aria-label="Insert code block">
+                aria-label={t('Insert code block')}>
                 <i className="format code" />
               </button>
             )}
@@ -996,8 +997,8 @@ export default function ToolbarPlugin({
               className={
                 'toolbar-item spaced ' + (toolbarState.isLink ? 'active' : '')
               }
-              aria-label="Insert link"
-              title={`Insert link (${SHORTCUTS.INSERT_LINK})`}
+              aria-label={t('Insert link')}
+              title={t('Insert link ({{shortcut}})', { shortcut: SHORTCUTS.INSERT_LINK })}
               type="button">
               <i className="format link" />
             </button>
@@ -1015,7 +1016,7 @@ export default function ToolbarPlugin({
               disabled={!isEditable}
               buttonClassName="toolbar-item spaced"
               buttonLabel=""
-              buttonAriaLabel="Formatting options for additional text styles"
+              buttonAriaLabel={t('Formatting options for additional text styles')}
               buttonIconClassName="icon dropdown-more">
             {!markdownOnly && (
               <>
@@ -1026,11 +1027,11 @@ export default function ToolbarPlugin({
                   className={
                     'item wide ' + dropDownActiveClass(toolbarState.isLowercase)
                   }
-                  title="Lowercase"
-                  aria-label="Format text to lowercase">
+                  title={t('Lowercase')}
+                  aria-label={t('Format text to lowercase')}>
                   <div className="icon-text-container">
                     <i className="icon lowercase" />
-                    <span className="text">Lowercase</span>
+                    <span className="text">{t('Lowercase')}</span>
                   </div>
                   <span className="shortcut">{SHORTCUTS.LOWERCASE}</span>
                 </DropDownItem>
@@ -1041,11 +1042,11 @@ export default function ToolbarPlugin({
                   className={
                     'item wide ' + dropDownActiveClass(toolbarState.isUppercase)
                   }
-                  title="Uppercase"
-                  aria-label="Format text to uppercase">
+                  title={t('Uppercase')}
+                  aria-label={t('Format text to uppercase')}>
                   <div className="icon-text-container">
                     <i className="icon uppercase" />
-                    <span className="text">Uppercase</span>
+                    <span className="text">{t('Uppercase')}</span>
                   </div>
                   <span className="shortcut">{SHORTCUTS.UPPERCASE}</span>
                 </DropDownItem>
@@ -1056,11 +1057,11 @@ export default function ToolbarPlugin({
                   className={
                     'item wide ' + dropDownActiveClass(toolbarState.isCapitalize)
                   }
-                  title="Capitalize"
-                  aria-label="Format text to capitalize">
+                  title={t('Capitalize')}
+                  aria-label={t('Format text to capitalize')}>
                   <div className="icon-text-container">
                     <i className="icon capitalize" />
-                    <span className="text">Capitalize</span>
+                    <span className="text">{t('Capitalize')}</span>
                   </div>
                   <span className="shortcut">{SHORTCUTS.CAPITALIZE}</span>
                 </DropDownItem>
@@ -1076,11 +1077,11 @@ export default function ToolbarPlugin({
               className={
                 'item wide ' + dropDownActiveClass(toolbarState.isStrikethrough)
               }
-              title="Strikethrough"
-              aria-label="Format text with a strikethrough">
+              title={t('Strikethrough')}
+              aria-label={t('Format text with a strikethrough')}>
               <div className="icon-text-container">
                 <i className="icon strikethrough" />
-                <span className="text">Strikethrough</span>
+                <span className="text">{t('Strikethrough')}</span>
               </div>
               <span className="shortcut">{SHORTCUTS.STRIKETHROUGH}</span>
             </DropDownItem>
@@ -1093,11 +1094,11 @@ export default function ToolbarPlugin({
                   className={
                     'item wide ' + dropDownActiveClass(toolbarState.isSubscript)
                   }
-                  title="Subscript"
-                  aria-label="Format text with a subscript">
+                  title={t('Subscript')}
+                  aria-label={t('Format text with a subscript')}>
                   <div className="icon-text-container">
                     <i className="icon subscript" />
-                    <span className="text">Subscript</span>
+                    <span className="text">{t('Subscript')}</span>
                   </div>
                   <span className="shortcut">{SHORTCUTS.SUBSCRIPT}</span>
                 </DropDownItem>
@@ -1111,11 +1112,11 @@ export default function ToolbarPlugin({
                   className={
                     'item wide ' + dropDownActiveClass(toolbarState.isSuperscript)
                   }
-                  title="Superscript"
-                  aria-label="Format text with a superscript">
+                  title={t('Superscript')}
+                  aria-label={t('Format text with a superscript')}>
                   <div className="icon-text-container">
                     <i className="icon superscript" />
-                    <span className="text">Superscript</span>
+                    <span className="text">{t('Superscript')}</span>
                   </div>
                   <span className="shortcut">{SHORTCUTS.SUPERSCRIPT}</span>
                 </DropDownItem>
@@ -1126,11 +1127,11 @@ export default function ToolbarPlugin({
                   className={
                     'item wide ' + dropDownActiveClass(toolbarState.isHighlight)
                   }
-                  title="Highlight"
-                  aria-label="Format text with a highlight">
+                  title={t('Highlight')}
+                  aria-label={t('Format text with a highlight')}>
                   <div className="icon-text-container">
                     <i className="icon highlight" />
-                    <span className="text">Highlight</span>
+                    <span className="text">{t('Highlight')}</span>
                   </div>
                 </DropDownItem>
               </>
@@ -1138,11 +1139,11 @@ export default function ToolbarPlugin({
             <DropDownItem
               onClick={() => clearFormatting(activeEditor)}
               className="item wide"
-              title="Clear text formatting"
-              aria-label="Clear all text formatting">
+              title={t('Clear text formatting')}
+              aria-label={t('Clear all text formatting')}>
               <div className="icon-text-container">
                 <i className="icon clear" />
-                <span className="text">Clear Formatting</span>
+                <span className="text">{t('Clear Formatting')}</span>
               </div>
               <span className="shortcut">{SHORTCUTS.CLEAR_FORMATTING}</span>
             </DropDownItem>
@@ -1155,11 +1156,11 @@ export default function ToolbarPlugin({
                 <DropDown
                   disabled={!isEditable}
                   buttonClassName="toolbar-item spaced"
-                  buttonLabel="Insert"
-                  buttonAriaLabel="Insert specialized editor node"
+                  buttonLabel={t('Insert')}
+                  buttonAriaLabel={t('Insert specialized editor node')}
                   buttonIconClassName="icon plus">
-                <DropDownItem className="item" onClick={() => showModal('Ask a question', (onClose) => <InsertDecisionDialog activeEditor={activeEditor} onClose={onClose} />)}>
-                  <span className="text">Decision question</span>
+                <DropDownItem className="item" onClick={() => showModal(t('Ask a question'), (onClose) => <InsertDecisionDialog activeEditor={activeEditor} onClose={onClose} />)}>
+                  <span className="text">{t('Decision question')}</span>
                 </DropDownItem>
                 <DropDownItem
                   onClick={() => {
@@ -1170,7 +1171,7 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon horizontal-rule" />
-                  <span className="text">Horizontal Rule</span>
+                  <span className="text">{t('Horizontal Rule')}</span>
                 </DropDownItem>
                 <DropDownItem
                   onClick={() => {
@@ -1178,11 +1179,11 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon page-break" />
-                  <span className="text">Page Break</span>
+                  <span className="text">{t('Page Break')}</span>
                 </DropDownItem>
                 <DropDownItem
                   onClick={() => {
-                    showModal('Insert Image', (onClose) => (
+                    showModal(t('Insert Image'), (onClose) => (
                       <InsertImageDialog
                         activeEditor={activeEditor}
                         onClose={onClose}
@@ -1191,11 +1192,11 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon image" />
-                  <span className="text">Image</span>
+                  <span className="text">{t('Image')}</span>
                 </DropDownItem>
                 <DropDownItem
                   onClick={() => {
-                    showModal('Insert Table', (onClose) => (
+                    showModal(t('Insert Table'), (onClose) => (
                       <InsertTableDialog
                         activeEditor={activeEditor}
                         onClose={onClose}
@@ -1204,14 +1205,14 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon table" />
-                  <span className="text">Table</span>
+                  <span className="text">{t('Table')}</span>
                 </DropDownItem>
                 {!markdownOnly && (
                   <>
 
                     <DropDownItem
                       onClick={() => {
-                        showModal('Insert Columns Layout', (onClose) => (
+                        showModal(t('Insert Columns Layout'), (onClose) => (
                           <InsertLayoutDialog
                             activeEditor={activeEditor}
                             onClose={onClose}
@@ -1220,7 +1221,7 @@ export default function ToolbarPlugin({
                       }}
                       className="item">
                       <i className="icon columns" />
-                      <span className="text">Columns Layout</span>
+                      <span className="text">{t('Columns Layout')}</span>
                     </DropDownItem>
 
                   </>
@@ -1234,7 +1235,7 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon caret-right" />
-                  <span className="text">Collapsible container</span>
+                  <span className="text">{t('Collapsible container')}</span>
                 </DropDownItem>
                 {/* Disabled until the embed insert handlers are implemented.
                 {!markdownOnly && EmbedConfigs.map((embedConfig) => (

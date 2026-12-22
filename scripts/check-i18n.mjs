@@ -20,14 +20,29 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const LOCALES_DIR = 'packages/runtime/src/i18n/locales';
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 
-/** The literal strings passed to `t()` / `tRich()` in one source file. */
+/** The literal `context` in a call's values; i18next looks it up as `<source>_<context>`. */
+function contextOf(values) {
+  if (!values || !ts.isObjectLiteralExpression(values)) return undefined;
+  const property = values.properties.find((entry) => entry.name?.getText() === 'context');
+  if (!property) return undefined;
+  return ts.isPropertyAssignment(property) && ts.isStringLiteralLike(property.initializer)
+    ? { literal: property.initializer.text } : { literal: null };
+}
+
+/**
+ * The literal strings passed to `t()` / `tRich()` in one source file. A string
+ * with a literal context is a key of its own; with a dynamic one it is not found.
+ */
 export function sourceKeys(fileName, text) {
   const keys = new Set();
   const visit = (node) => {
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)
       && (node.expression.text === 't' || node.expression.text === 'tRich')) {
       const [first] = node.arguments;
-      if (first && ts.isStringLiteralLike(first)) keys.add(first.text);
+      const context = contextOf(node.arguments[node.expression.text === 't' ? 1 : 2]);
+      if (first && ts.isStringLiteralLike(first) && context?.literal !== null) {
+        keys.add(context ? `${first.text}_${context.literal}` : first.text);
+      }
     }
     ts.forEachChild(node, visit);
   };

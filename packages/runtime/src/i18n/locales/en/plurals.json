@@ -30,5 +30,9 @@
   "{{count}} files will not be shared_one": "{{count}} file will not be shared",
   "Share {{count}} documents_one": "Share {{count}} document",
   "Copy {{count}} documents to {{section}}_one": "Copy {{count}} document to {{section}}",
-  "{{count}} subjects will be published here when you send._one": "{{count}} subject will be published here when you send."
+  "{{count}} subjects will be published here when you send._one": "{{count}} subject will be published here when you send.",
+  "Insert {{count}} rows above_one": "Insert row above",
+  "Insert {{count}} rows below_one": "Insert row below",
+  "Insert {{count}} columns left_one": "Insert column left",
+  "Insert {{count}} columns right_one": "Insert column right"
 }

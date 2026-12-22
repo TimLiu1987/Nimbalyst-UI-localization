@@ -11,6 +11,8 @@
  * React-free: the renderer and tests import it; it holds no DOM code.
  */
 
+import { t } from '../../../i18n';
+
 export interface ExternalEmbed {
   /** Stable id, e.g. `youtube`. */
   provider: string;
@@ -47,7 +49,7 @@ function youtubeStartSeconds(url: URL): number | null {
 const PROVIDERS: readonly EmbedProvider[] = [
   {
     provider: 'youtube',
-    contentName: 'YouTube video',
+    contentName: t('YouTube video'),
     // The no-cookie host is the official privacy-enhanced player.
     origin: 'https://www.youtube-nocookie.com',
     aspectRatio: 16 / 9,
@@ -65,7 +67,7 @@ const PROVIDERS: readonly EmbedProvider[] = [
   },
   {
     provider: 'vimeo',
-    contentName: 'Vimeo video',
+    contentName: t('Vimeo video'),
     origin: 'https://player.vimeo.com',
     aspectRatio: 16 / 9,
     hosts: ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'],
@@ -76,7 +78,7 @@ const PROVIDERS: readonly EmbedProvider[] = [
   },
   {
     provider: 'loom',
-    contentName: 'Loom video',
+    contentName: t('Loom video'),
     origin: 'https://www.loom.com',
     aspectRatio: 16 / 9,
     hosts: ['loom.com', 'www.loom.com'],
@@ -88,7 +90,7 @@ const PROVIDERS: readonly EmbedProvider[] = [
   },
   {
     provider: 'figma',
-    contentName: 'Figma file',
+    contentName: t('Figma file'),
     origin: 'https://www.figma.com',
     aspectRatio: 4 / 3,
     hosts: ['figma.com', 'www.figma.com'],

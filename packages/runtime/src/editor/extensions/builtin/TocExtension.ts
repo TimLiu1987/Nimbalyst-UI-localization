@@ -6,6 +6,7 @@
 import { COMMAND_PRIORITY_EDITOR, defineExtension } from 'lexical';
 import { $insertNodeToNearestRoot } from '@lexical/utils';
 
+import { t } from '../../../i18n';
 import { $createTocNode, TocNode, TOC_TRANSFORMER } from '../../plugins/TocPlugin/TocNode';
 import { INSERT_TOC_COMMAND } from '../../plugins/TocPlugin/TocCommands';
 import '../../plugins/TocPlugin/tocBlockMenu';
@@ -31,8 +32,8 @@ setExtensionContributions(NAME, {
   markdownTransformers: [TOC_TRANSFORMER],
   userCommands: [
     {
-      title: 'Table of Contents',
-      description: "Insert a live list of this page's headings",
+      title: t('Table of Contents'),
+      description: t("Insert a live list of this page's headings"),
       icon: 'toc',
       keywords: ['toc', 'table of contents', 'contents', 'outline', 'headings'],
       command: INSERT_TOC_COMMAND,

@@ -55,6 +55,7 @@ import {
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link';
 import { mergeRegister } from '@lexical/utils';
 
+import { t } from '../../../i18n';
 import {
   $createEmbeddedFileNode,
   $isEmbeddedFileNode,
@@ -300,10 +301,10 @@ setExtensionContributions(NAME, {
   markdownTransformers: [NAMED_PAGE_VIEW_TRANSFORMER, EMBED_TRANSFORMER],
   userCommands: [
     {
-      title: 'Link preview',
-      description: 'A card for a web link, or the player for a video or design file',
+      title: t('Link preview'),
+      description: t('A card for a web link, or the player for a video or design file'),
       icon: 'link',
-      keywords: ['link', 'preview', 'bookmark', 'card', 'embed', 'url', 'video', 'youtube', 'figma', 'loom', 'vimeo'],
+      keywords: ['Link preview', 'link', 'preview', 'bookmark', 'card', 'embed', 'url', 'video', 'youtube', 'figma', 'loom', 'vimeo'],
       command: INSERT_LINK_PREVIEW_COMMAND,
     },
   ],

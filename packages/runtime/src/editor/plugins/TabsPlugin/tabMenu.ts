@@ -9,6 +9,7 @@
 
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { computePosition, flip, offset, shift } from '@floating-ui/react';
+import { t } from '../../../i18n';
 
 export type TabActionId = 'add' | 'rename' | 'move-left' | 'move-right' | 'delete';
 
@@ -21,12 +22,12 @@ export interface TabAction {
 /** The actions that apply to the tab at `index` of `count`, in menu order. */
 export function tabActionsFor(index: number, count: number): TabAction[] {
   const actions: TabAction[] = [
-    { id: 'add', label: 'Add tab', icon: 'add' },
-    { id: 'rename', label: 'Rename tab', icon: 'edit' },
+    { id: 'add', label: t('Add tab'), icon: 'add' },
+    { id: 'rename', label: t('Rename tab'), icon: 'edit' },
   ];
-  if (index > 0) actions.push({ id: 'move-left', label: 'Move tab left', icon: 'chevron_left' });
-  if (index < count - 1) actions.push({ id: 'move-right', label: 'Move tab right', icon: 'chevron_right' });
-  actions.push({ id: 'delete', label: count > 1 ? 'Delete tab' : 'Delete tabs block', icon: 'delete' });
+  if (index > 0) actions.push({ id: 'move-left', label: t('Move tab left'), icon: 'chevron_left' });
+  if (index < count - 1) actions.push({ id: 'move-right', label: t('Move tab right'), icon: 'chevron_right' });
+  actions.push({ id: 'delete', label: count > 1 ? t('Delete tab') : t('Delete tabs block'), icon: 'delete' });
   return actions;
 }
 

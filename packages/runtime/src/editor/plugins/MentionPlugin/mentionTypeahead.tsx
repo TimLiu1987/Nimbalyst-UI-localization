@@ -12,7 +12,7 @@ import React from 'react';
 import { $createTextNode, type LexicalEditor, type RangeSelection } from 'lexical';
 
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
-import { dateShortcuts, formatAbsoluteDate } from './mentionDates';
+import { dateShortcuts, formatAbsoluteDate } from './mentionDateLabels';
 import { $createMentionNode, MentionNode } from './MentionNodeCore';
 
 export interface MentionMember {
@@ -52,7 +52,7 @@ export function buildMentionOptions(query: string, members: readonly MentionMemb
       icon: icon('person'),
       keywords: [member.name, member.email],
     }));
-  const dates = ('date'.startsWith(q) ? dateShortcuts('', now) : dateShortcuts(q, now)).map((shortcut): MentionOption => ({
+  const dates = dateShortcuts(q, now).map((shortcut): MentionOption => ({
     id: `${DATE_PREFIX}${shortcut.iso}`,
     label: shortcut.label,
     secondaryText: shortcut.iso,

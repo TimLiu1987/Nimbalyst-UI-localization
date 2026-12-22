@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The window frame, Files mode (file sidebar, tabs and editor header), Quick Open, and the history, share, sign-in and feedback dialogs are translated so far, and the rest stays in English. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
+- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The window frame, Files mode (file sidebar, tabs and editor header), Quick Open, the history, share, sign-in and feedback dialogs, and everyday editing in the Markdown editor (toolbars, slash menu, links, tables, images, find and replace, and more) are translated so far. The editor's advanced blocks and the rest stay in English. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- Bug fixes go here -->
 - Restoring a version from a file's history no longer writes an error message or a different version into the file when the selected snapshot failed to load or was still loading
-- Pressing Enter or Esc while choosing a word in a Chinese, Japanese or Korean input method no longer opens a file from Quick Open or closes the dialog
+- Pressing Enter or Esc while choosing a word in a Chinese, Japanese or Korean input method no longer opens a file from Quick Open or closes the dialog. In the Markdown editor, it no longer submits or closes the fields for links, tab names, callout titles, find and replace, and document properties
 - The search box on the Trackers tab of Quick Open now says it searches trackers instead of files
 
 ### Removed

@@ -5,6 +5,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, NodeKey } from 'lexical';
+import { t } from '../../../i18n';
 import { $isMermaidNode } from './MermaidNode';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTheme } from '../../context/ThemeContext';
@@ -77,11 +78,11 @@ function MermaidDiagram({ content, id, renderKey, onRendered }: { content: strin
 
   return (
     <div className="mermaid-diagram p-6 min-h-[200px] flex flex-col items-center justify-center">
-      {loading && !error && <div className="mermaid-loading text-[var(--nim-text-muted)] text-sm p-8 text-center">Loading diagram...</div>}
+      {loading && !error && <div className="mermaid-loading text-[var(--nim-text-muted)] text-sm p-8 text-center">{t('Loading diagram...')}</div>}
       <div ref={containerRef} className="mermaid-render-container w-full overflow-x-auto" />
       {error && (
         <div className="mermaid-error bg-[color-mix(in_srgb,var(--nim-error)_10%,var(--nim-bg))] border border-[color-mix(in_srgb,var(--nim-error)_30%,transparent)] rounded p-4 m-4 text-[var(--nim-error)]">
-          <strong className="block mb-2">Diagram Error:</strong>
+          <strong className="block mb-2">{t('Diagram Error:')}</strong>
           <pre className="m-0 font-mono text-xs whitespace-pre-wrap break-words">{error}</pre>
         </div>
       )}
@@ -157,22 +158,22 @@ function MermaidComponent({ content: initialContent, nodeKey, className }: Merma
   return (
     <div className={`mermaid-block my-4 border border-[var(--nim-border)] rounded-lg bg-[var(--nim-bg)] overflow-hidden ${className || ''}`}>
       <div className="mermaid-header flex items-center justify-between px-4 py-2 bg-[var(--nim-bg-secondary)] border-b border-[var(--nim-border)]">
-        <span className="mermaid-label font-medium text-[var(--nim-text)] text-sm flex items-center gap-2">Mermaid Diagram</span>
+        <span className="mermaid-label font-medium text-[var(--nim-text)] text-sm flex items-center gap-2">{t('Mermaid Diagram')}</span>
         <div className="mermaid-header-buttons flex gap-2">
           <button
             className="mermaid-open-larger-button py-1 px-3 text-xs border border-[var(--nim-border)] rounded bg-[var(--nim-bg)] text-[var(--nim-text-muted)] cursor-pointer transition-colors hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)] disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={() => setIsLargeOpen(true)}
             disabled={!renderedSvg}
-            title="Open larger"
+            title={t('Open larger')}
           >
-            Open larger
+            {t('Open larger')}
           </button>
           <button
             className="mermaid-redraw-button py-1 px-3 text-xs border border-[var(--nim-border)] rounded bg-[var(--nim-bg)] text-[var(--nim-text-muted)] cursor-pointer transition-colors hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
             onClick={handleRedraw}
-            title="Redraw diagram"
+            title={t('Redraw diagram')}
           >
-            Redraw
+            {t('Redraw')}
           </button>
           <button
             className={`mermaid-edit-button py-1 px-3 text-xs border rounded cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
@@ -182,7 +183,7 @@ function MermaidComponent({ content: initialContent, nodeKey, className }: Merma
             }`}
             onClick={handleToggleEdit}
           >
-            {isEditing ? 'Done' : 'Edit'}
+            {isEditing ? t('Done') : t('Edit')}
           </button>
         </div>
       </div>
@@ -201,7 +202,7 @@ function MermaidComponent({ content: initialContent, nodeKey, className }: Merma
               // Save when textarea loses focus
               saveToNode(editedContent);
             }}
-            placeholder="Enter Mermaid diagram code..."
+            placeholder={t('Enter Mermaid diagram code...')}
             autoFocus
           />
         </div>
@@ -210,11 +211,11 @@ function MermaidComponent({ content: initialContent, nodeKey, className }: Merma
       <ErrorBoundary
         fallback={
           <div className="mermaid-error bg-[color-mix(in_srgb,var(--nim-error)_10%,var(--nim-bg))] border border-[color-mix(in_srgb,var(--nim-error)_30%,transparent)] rounded p-4 m-4 text-[var(--nim-error)]">
-            Failed to render Mermaid diagram
+            {t('Failed to render Mermaid diagram')}
           </div>
         }
       >
-        <React.Suspense fallback={<div className="mermaid-loading text-[var(--nim-text-muted)] text-sm p-8 text-center">Loading...</div>}>
+        <React.Suspense fallback={<div className="mermaid-loading text-[var(--nim-text-muted)] text-sm p-8 text-center">{t('Loading...')}</div>}>
           <MermaidDiagram content={content} id={nodeKey} renderKey={renderKey} onRendered={setRenderedSvg} />
         </React.Suspense>
       </ErrorBoundary>

@@ -33,13 +33,19 @@ import { openCalloutTitleInput } from './calloutTitleInput';
 export const CALLOUT_TYPES = ['note', 'tip', 'important', 'warning', 'caution'] as const;
 export type CalloutType = (typeof CALLOUT_TYPES)[number];
 
-export const CALLOUT_LABELS: Record<CalloutType, string> = {
+/** What a header without its own title shows; never written to the file or the clipboard. */
+let headerLabels: Record<CalloutType, string> = {
   note: 'Note',
   tip: 'Tip',
   important: 'Important',
   warning: 'Warning',
   caution: 'Caution',
 };
+
+/** This module also loads headless, so the editor passes the translated names in. */
+export function setCalloutHeaderLabels(labels: Record<CalloutType, string>): void {
+  headerLabels = labels;
+}
 
 export function isCalloutType(value: string): value is CalloutType {
   return (CALLOUT_TYPES as readonly string[]).includes(value);
@@ -57,7 +63,7 @@ const HEADER_CLASS = 'callout-header';
 const BODY_CLASS = 'callout-body';
 
 function renderHeader(header: HTMLElement, type: CalloutType, title: string): void {
-  header.textContent = title || CALLOUT_LABELS[type];
+  header.textContent = title || headerLabels[type];
 }
 
 /** Opens the title input in a callout's header (a header click, or the block menu's "Edit title"). */
@@ -65,7 +71,7 @@ export function startCalloutTitleEdit(editor: LexicalEditor, key: NodeKey): void
   const header = editor.getElementByKey(key)?.querySelector<HTMLElement>(`:scope > .${HEADER_CLASS}`);
   const current = editor.getEditorState().read(() => {
     const node = $getNodeByKey(key);
-    return $isCalloutNode(node) ? { title: node.getTitle(), label: CALLOUT_LABELS[node.getCalloutType()] } : null;
+    return $isCalloutNode(node) ? { title: node.getTitle(), label: headerLabels[node.getCalloutType()] } : null;
   });
   if (!header || !current) return;
   openCalloutTitleInput(header, current, (title) => editor.update(() => {

@@ -21,6 +21,7 @@ import {COMMAND_PRIORITY_EDITOR} from 'lexical';
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import * as ReactDOM from 'react-dom';
 
+import {t} from '../../../i18n';
 import {
   EXTERNAL_EMBED_PROVIDERS,
   parseWebUrl,
@@ -63,7 +64,7 @@ interface PlaygroundEmbedConfig extends EmbedConfig {
  * provider below wins and its menu offers both the player and the card.
  */
 export const LinkPreviewEmbedConfig: PlaygroundEmbedConfig = {
-  contentName: 'Link preview',
+  contentName: t('Link preview'),
   exampleUrl: 'https://example.com/article',
   keywords: ['link', 'preview', 'bookmark', 'card', 'embed', 'url'],
   parseUrl: (url: string) => (parseWebUrl(url) ? { id: url, url } : null),
@@ -242,7 +243,8 @@ export function AutoEmbedDialog({
             validateText(value);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') {
+            // Enter belongs to the IME while it is composing.
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
               e.preventDefault();
               void submit();
             }
@@ -254,7 +256,7 @@ export function AutoEmbedDialog({
           disabled={!embedResult}
           onClick={onClick}
           data-test-id={`${embedConfig.type}-embed-modal-submit-btn`}>
-          Embed
+          {t('Embed')}
         </Button>
       </DialogActions>
     </div>
@@ -294,14 +296,14 @@ export default function AutoEmbedPlugin(): JSX.Element {
       embedFn();
     };
     const options = [
-      new AutoEmbedOption('Keep as link', {
+      new AutoEmbedOption(t('Keep as link'), {
         onSelect: dismissFn,
       }),
     ];
     if (activeEmbedConfig.type !== LinkPreviewEmbedConfig.type) {
-      options.push(new AutoEmbedOption(`Embed ${activeEmbedConfig.contentName}`, { onSelect: pick('embed') }));
+      options.push(new AutoEmbedOption(t('Embed {{content}}', {content: activeEmbedConfig.contentName}), { onSelect: pick('embed') }));
     }
-    options.push(new AutoEmbedOption('Preview card', { onSelect: pick('card') }));
+    options.push(new AutoEmbedOption(t('Preview card'), { onSelect: pick('card') }));
     return options;
   };
 

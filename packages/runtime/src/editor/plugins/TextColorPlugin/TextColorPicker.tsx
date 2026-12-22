@@ -10,20 +10,33 @@
 import type { JSX } from 'react';
 import type { LexicalEditor } from 'lexical';
 
+import { t } from '../../../i18n';
 import DropDown, { DropDownItem } from '../../ui/DropDown';
 import { $getSelectionTextColor, $setSelectionTextColor } from './textColorActions';
 import {
   TEXT_COLOR_PALETTE,
   textColorCssVariable,
   type TextColorKind,
+  type TextColorName,
   type TextColorStyle,
 } from '../../../core/textColorSyntax';
 import './TextColorPicker.css';
 
 const KINDS: Array<{ kind: TextColorKind; label: string }> = [
-  { kind: 'color', label: 'Text' },
-  { kind: 'background', label: 'Background' },
+  { kind: 'color', label: t('Text', { context: 'color' }) },
+  { kind: 'background', label: t('Background') },
 ];
+
+/** Names for the palette's swatches (`TEXT_COLOR_PALETTE`), which also loads headless. */
+const COLOR_NAMES: Record<TextColorName, string> = {
+  red: t('Red'),
+  orange: t('Orange'),
+  yellow: t('Yellow'),
+  green: t('Green'),
+  blue: t('Blue'),
+  purple: t('Purple'),
+  gray: t('Gray'),
+};
 
 export function TextColorPicker({
   editor,
@@ -45,7 +58,7 @@ export function TextColorPicker({
       disabled={disabled}
       buttonClassName={`${buttonClassName} text-color-picker-button`}
       buttonIconClassName="icon font-color"
-      buttonAriaLabel="Text color"
+      buttonAriaLabel={t('Text color')}
       className="text-color-picker">
       <TextColorSwatches editor={editor} onPick={apply} />
     </DropDown>
@@ -72,18 +85,19 @@ function TextColorSwatches({
           <div className="text-color-picker-row">
             <DropDownItem
               className={`text-color-swatch text-color-swatch--none${currentValue(kind) === null ? ' active' : ''}`}
-              title={kind === 'color' ? 'Default text color' : 'No background'}
+              title={kind === 'color' ? t('Default text color') : t('No background')}
               onClick={() => onPick(kind, null)}>
               <span className="text-color-swatch-chip">A</span>
             </DropDownItem>
             {TEXT_COLOR_PALETTE.map((swatch) => {
               const value = kind === 'color' ? swatch.color : swatch.background;
+              const colorName = COLOR_NAMES[swatch.name];
               const cssVar = `var(${textColorCssVariable(swatch.name, kind)}, ${value})`;
               return (
                 <DropDownItem
                   key={swatch.name}
                   className={`text-color-swatch${currentValue(kind) === value ? ' active' : ''}`}
-                  title={kind === 'color' ? `${swatch.label} text` : `${swatch.label} background`}
+                  title={kind === 'color' ? t('{{color}} text', { color: colorName }) : t('{{color}} background', { color: colorName })}
                   onClick={() => onPick(kind, value)}>
                   <span
                     className="text-color-swatch-chip"

@@ -16,6 +16,7 @@ import {
 } from 'lexical';
 import { $findMatchingParent, mergeRegister } from '@lexical/utils';
 
+import { t } from '../../../i18n';
 import {
   $addTab,
   $deleteTab,
@@ -110,6 +111,8 @@ export function registerTabStrips(editor: LexicalEditor): () => void {
     };
     input.addEventListener('keydown', (event) => {
       event.stopPropagation();
+      // Enter and Escape belong to the IME while it is composing.
+      if (event.isComposing) return;
       if (event.key === 'Enter') finish(true);
       if (event.key === 'Escape') finish(false);
     });
@@ -183,7 +186,7 @@ export function registerTabStrips(editor: LexicalEditor): () => void {
       button.setAttribute('aria-selected', String(tab.key === active?.key));
       button.setAttribute('data-testid', 'tabs-strip-tab');
       button.textContent = tab.name;
-      button.title = editable ? 'Double-click to rename, drag to reorder, right-click for options' : tab.name;
+      button.title = editable ? t('Double-click to rename, drag to reorder, right-click for options') : tab.name;
       button.addEventListener('mousedown', (event) => event.preventDefault());
       button.addEventListener('click', () => select(tabsKey, tab.key));
       if (editable) {
@@ -223,10 +226,10 @@ export function registerTabStrips(editor: LexicalEditor): () => void {
       return;
     }
     // Add sits with the tabs; everything else is in the menu, as on a tab's context menu.
-    children.push(iconButton('add', 'Add tab', 'tabs-strip-add', () => run(tabsKey, active.key, 'add')));
+    children.push(iconButton('add', t('Add tab'), 'tabs-strip-add', () => run(tabsKey, active.key, 'add')));
     const actions = document.createElement('span');
     actions.className = 'tabs-strip-actions';
-    const more = iconButton('more_horiz', 'Tab options', 'tabs-strip-options', () => {
+    const more = iconButton('more_horiz', t('Tab options'), 'tabs-strip-options', () => {
       const index = tabs.indexOf(active);
       openTabMenu(more, tabActionsFor(index, tabs.length), (action) => run(tabsKey, active.key, action));
     });

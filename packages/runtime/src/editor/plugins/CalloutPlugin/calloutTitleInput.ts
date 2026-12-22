@@ -29,6 +29,8 @@ export function openCalloutTitleInput(
   input.addEventListener('click', (event) => event.stopPropagation());
   input.addEventListener('keydown', (event) => {
     event.stopPropagation();
+    // Enter and Escape belong to the IME while it is composing.
+    if (event.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       finish(true);

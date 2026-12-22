@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { t } from '../../../i18n';
 import { FullscreenModal } from '../../../ui/AgentTranscript/components/FullscreenModal';
 
 interface MermaidDiagramModalProps {
@@ -17,17 +18,17 @@ export const MermaidDiagramModal: React.FC<MermaidDiagramModalProps> = ({ svg, i
   <FullscreenModal
     isOpen={isOpen && !!svg}
     onClose={onClose}
-    ariaLabel="Diagram"
+    ariaLabel={t('Diagram')}
     contentClassName="mermaid-diagram-modal flex h-[92dvh] w-[96vw] max-w-[1600px] flex-col overflow-hidden rounded-lg border border-[var(--nim-border)] bg-[var(--nim-bg)] shadow-2xl"
   >
     <div className="mermaid-diagram-modal-header flex items-center justify-between border-b border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] px-3 py-2">
-      <span className="text-sm font-medium text-[var(--nim-text)]">Mermaid Diagram</span>
+      <span className="text-sm font-medium text-[var(--nim-text)]">{t('Mermaid Diagram')}</span>
       <button
         type="button"
         onClick={onClose}
         className="mermaid-diagram-modal-close rounded border border-[var(--nim-border)] bg-[var(--nim-bg)] px-2 py-1 text-xs text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]"
       >
-        Close
+        {t('Close')}
       </button>
     </div>
     <div

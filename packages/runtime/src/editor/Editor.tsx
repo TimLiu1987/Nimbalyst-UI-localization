@@ -18,6 +18,7 @@ import { TablePlugin } from '@lexical/react/LexicalTablePlugin';
 import { CAN_USE_DOM } from '@lexical/utils';
 import type { LexicalEditor } from 'lexical';
 
+import { t } from '../i18n';
 import { $convertToEnhancedMarkdownString } from './markdown';
 
 import { EXTERNAL_CONTENT_UPDATE_TAG } from './applyExternalMarkdown';
@@ -108,7 +109,7 @@ export default function Editor({ config = DEFAULT_EDITOR_CONFIG }: EditorProps):
     forceFloatingToolbar = false,
   } = config;
 
-  const placeholder = isRichText ? 'Enter some rich text...' : 'Enter some plain text...';
+  const placeholder = isRichText ? t('Enter some rich text...') : t('Enter some plain text...');
 
   const [floatingAnchorElem, setFloatingAnchorElem] = useState<HTMLDivElement | null>(null);
   const [isSmallWidthViewport, setIsSmallWidthViewport] = useState<boolean>(false);

@@ -140,6 +140,11 @@ describe('callout editing', () => {
     click();
     const input = root.querySelector<HTMLInputElement>('.callout-title-input')!;
     expect(input.placeholder).toBe('Note');
+    // Confirming an input method candidate is not a save, nor is dismissing it a cancel.
+    for (const key of ['Enter', 'Escape']) {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, isComposing: true }));
+    }
+    expect(root.querySelector('.callout-title-input')).toBe(input);
     input.value = 'Read this first';
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     editor.update(() => {}, { discrete: true });

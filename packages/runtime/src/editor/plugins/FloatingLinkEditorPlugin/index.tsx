@@ -7,6 +7,7 @@
  */
 import type {JSX} from 'react';
 
+import {t} from '../../../i18n';
 import './index.css';
 
 import {
@@ -578,6 +579,8 @@ export default function FloatingLinkEditorPlugin({
   };
 
   const onFieldKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // Enter and Escape belong to the IME while it is composing.
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       saveEdit();
@@ -608,24 +611,24 @@ export default function FloatingLinkEditorPlugin({
         {showForm ? (
           <>
             <label className="link-field">
-              <span className="link-field-label">Text</span>
+              <span className="link-field-label">{t('Text', { context: 'link' })}</span>
               <input
                 className="link-input"
                 value={textValue}
-                aria-label="Link text"
+                aria-label={t('Link text')}
                 onFocus={onFieldFocus}
                 onChange={(event) => setDraftText(event.target.value)}
                 onKeyDown={onFieldKeyDown}
               />
             </label>
             <label className="link-field">
-              <span className="link-field-label">Link</span>
+              <span className="link-field-label">{t('Link')}</span>
               <input
                 ref={urlInputRef}
                 className="link-input"
                 value={urlValue}
-                placeholder="Paste or type a link"
-                aria-label="Link URL"
+                placeholder={t('Paste or type a link')}
+                aria-label={t('Link URL')}
                 onFocus={onFieldFocus}
                 onChange={(event) => setDraftUrl(event.target.value)}
                 onKeyDown={onFieldKeyDown}
@@ -638,7 +641,7 @@ export default function FloatingLinkEditorPlugin({
                 onMouseDown={preventDefault}
                 onClick={removeLink}>
                 <MaterialSymbol icon="link_off" size={16} />
-                Remove link
+                {t('Remove link')}
               </button>
               {isLinkEditMode && (
                 <button
@@ -646,7 +649,7 @@ export default function FloatingLinkEditorPlugin({
                   className="link-editor-text-button link-save"
                   onMouseDown={preventDefault}
                   onClick={saveEdit}>
-                  Save
+                  {t('Save')}
                 </button>
               )}
             </div>
@@ -663,14 +666,14 @@ export default function FloatingLinkEditorPlugin({
                   // The field mounts on the next render.
                   window.setTimeout(() => urlInputRef.current?.focus(), 0);
                 }}>
-                Edit
+                {t('Edit')}
               </button>
             )}
             <button
               type="button"
               className="link-editor-icon-button"
-              title={copied ? 'Copied' : 'Copy link'}
-              aria-label="Copy link"
+              title={copied ? t('Copied') : t('Copy link')}
+              aria-label={t('Copy link')}
               onMouseDown={preventDefault}
               onClick={copyUrl}>
               <MaterialSymbol icon={copied ? 'check' : 'content_copy'} size={16} />

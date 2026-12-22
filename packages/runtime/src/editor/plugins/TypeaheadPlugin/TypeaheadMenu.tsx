@@ -30,6 +30,7 @@ import {
   type VirtualElement,
   useFloating,
 } from '@floating-ui/react';
+import { t } from '../../../i18n';
 import { windowControlsClearance } from '../../../ui/floating/windowControlsClearance';
 import {
   $getSelection,
@@ -59,6 +60,8 @@ import {
     disabled?: boolean;
     type?: 'option' | 'header';
     section?: string; // New: automatically groups options by section
+    /** Shown as the group's header in place of `section`, which also orders the groups. */
+    sectionLabel?: string;
     hidden?: boolean; // Hide this option from the menu
     flag?: 'beta' | 'new' | 'experimental' | 'developer'; // Add visual flags to menu items
     /** Optional tooltip text shown on hover */
@@ -532,7 +535,7 @@ import {
                   <div key={sectionName} className="typeahead-section">
                     {sectionName !== '_default' && (
                       <div className="typeahead-section-header px-2.5 py-1.5 bg-nim-tertiary text-[0.7rem] font-semibold text-nim-muted uppercase tracking-wide m-0 pointer-events-none">
-                        {sectionName}
+                        {sectionOptions[0].sectionLabel ?? sectionName}
                       </div>
                     )}
                     {sectionOptions.map((option) => {
@@ -569,7 +572,7 @@ import {
             )}
             {options.length === 0 && (
               <div className="p-4 text-center text-nim-faint italic">
-                No matches found
+                {t('No matches found')}
               </div>
             )}
           </div>

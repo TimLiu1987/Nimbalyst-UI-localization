@@ -16,6 +16,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import type * as Y from 'yjs';
+import { t } from '../i18n';
 import { MonacoCodeEditor } from './MonacoCodeEditor';
 import { createMonacoCollabBinding } from './monacoCollabBinding';
 import { waitForMonacoModel } from './monacoModelReady';
@@ -221,7 +222,7 @@ export function MonacoEditor({
         }
       } catch (error) {
         if (mounted) {
-          setLoadError(error instanceof Error ? error : new Error('Failed to load content'));
+          setLoadError(error instanceof Error ? error : new Error(t('Failed to load content')));
           setIsLoading(false);
         }
       }
@@ -327,7 +328,7 @@ export function MonacoEditor({
         height: '100%',
         color: 'var(--nim-text-muted)'
       }}>
-        <span>Loading...</span>
+        <span>{t('Loading...')}</span>
       </div>
     );
   }
@@ -342,7 +343,7 @@ export function MonacoEditor({
         height: '100%',
         color: 'var(--nim-error)'
       }}>
-        <span>Failed to load: {loadError.message}</span>
+        <span>{t('Failed to load: {{error}}', { error: loadError.message })}</span>
       </div>
     );
   }

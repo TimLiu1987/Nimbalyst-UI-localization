@@ -13,6 +13,7 @@ import {
   defineExtension,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $createChartNode, ChartNode } from '../../plugins/ChartPlugin/ChartNode';
 import { CHART_TRANSFORMER } from '../../plugins/ChartPlugin/ChartTransformer';
 import { INSERT_CHART_COMMAND } from '../../plugins/ChartPlugin/ChartCommands';
@@ -40,8 +41,8 @@ setExtensionContributions(NAME, {
   markdownTransformers: [CHART_TRANSFORMER],
   userCommands: [
     {
-      title: 'Chart',
-      description: 'A bar, line, area, pie or scatter chart from data you type in',
+      title: t('Chart'),
+      description: t('A bar, line, area, pie or scatter chart from data you type in'),
       icon: 'bar_chart',
       keywords: ['chart', 'graph', 'plot', 'bar', 'line', 'pie', 'scatter', 'area', 'vega'],
       command: INSERT_CHART_COMMAND,

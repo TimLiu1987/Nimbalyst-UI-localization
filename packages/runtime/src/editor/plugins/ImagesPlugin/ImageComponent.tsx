@@ -14,6 +14,7 @@ import type {
 } from 'lexical';
 import type {JSX} from 'react';
 
+import {t} from '../../../i18n';
 import './ImageNode.css';
 
 import type {VirtualElement} from '@floating-ui/react';
@@ -224,7 +225,7 @@ function BrokenImage(): JSX.Element {
         minWidth: 200,
       }}
       role="img"
-      aria-label="Image unavailable"
+      aria-label={t('Image unavailable')}
     >
       <img
         src={brokenImage}
@@ -232,7 +233,7 @@ function BrokenImage(): JSX.Element {
         draggable="false"
         alt=""
       />
-      <span style={{fontSize: 12}}>Image unavailable</span>
+      <span style={{fontSize: 12}}>{t('Image unavailable')}</span>
     </div>
   );
 }
@@ -294,7 +295,7 @@ export function ImageContextMenu({
           className="image-context-menu__item"
           onClick={onCopy}
         >
-          Copy image
+          {t('Copy image')}
         </button>
       </div>
     </FloatingPortal>
@@ -669,7 +670,7 @@ export default function ImageComponent({
     <Suspense fallback={null}>
       <div ref={setContainerRef}>
         {!resolvedSrc ? (
-          <div style={{ width, height, minHeight: 100 }}>Loading...</div>
+          <div style={{ width, height, minHeight: 100 }}>{t('Loading...')}</div>
         ) : (
           <>
             <div draggable={draggable}>
@@ -713,7 +714,7 @@ export default function ImageComponent({
                   <RichTextPlugin
                     contentEditable={
                       <ContentEditable
-                        placeholder="Enter a caption..."
+                        placeholder={t('Enter a caption...')}
                         placeholderClassName="ImageNode__placeholder"
                         className="ImageNode__contentEditable"
                       />

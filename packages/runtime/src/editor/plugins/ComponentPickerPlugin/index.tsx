@@ -29,6 +29,7 @@ import {
   TextNode,
 } from 'lexical';
 
+import {t} from '../../../i18n';
 import useModal from '../../hooks/useModal';
 import {INSERT_COLLAPSIBLE_COMMAND} from '../CollapsiblePlugin';
 import InsertLayoutDialog from '../LayoutPlugin/InsertLayoutDialog';
@@ -85,6 +86,16 @@ export const MaterialIcon: React.FC<{name: string; className?: string; style?: R
 // COMPONENT PICKER OPTIONS
 // ============================================================================
 
+/** `section` groups and orders the menu, so it stays in English; `sectionLabel` is what shows. */
+const SECTIONS = {
+  'Basic blocks': {section: 'Basic blocks', sectionLabel: t('Basic blocks')},
+  Collaboration: {section: 'Collaboration', sectionLabel: t('Collaboration')},
+  Layout: {section: 'Layout', sectionLabel: t('Layout')},
+  Lists: {section: 'Lists', sectionLabel: t('Lists')},
+  Plugins: {section: 'Plugins', sectionLabel: t('Plugins')},
+  Tables: {section: 'Tables', sectionLabel: t('Tables')},
+};
+
 type ShowModal = ReturnType<typeof useModal>[1];
 
 function getDynamicOptions(editor: LexicalEditor, queryString: string): TypeaheadMenuOption[] {
@@ -106,10 +117,10 @@ function getDynamicOptions(editor: LexicalEditor, queryString: string): Typeahea
       ...colOptions.map(
         (columns) => ({
           id: `table-${rows}x${columns}`,
-          label: `${rows}x${columns} Table`,
+          label: t('{{rows}}x{{columns}} Table', {rows, columns}),
           icon: <MaterialIcon name="table" />,
           keywords: ['table'],
-          section: 'Tables',
+          ...SECTIONS.Tables,
           onSelect: () =>
             editor.dispatchCommand(INSERT_TABLE_COMMAND, {columns, rows}),
         }),
@@ -120,12 +131,13 @@ function getDynamicOptions(editor: LexicalEditor, queryString: string): Typeahea
   return options;
 }
 
+/** Labels are translated; the keywords include the English label, so it still finds the block. */
 function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadMenuOption[] {
   return [
     {
-      id: 'decision-block', label: 'Decision question', icon: <MaterialIcon name="how_to_vote" />,
-      keywords: ['decision', 'question', 'feedback', 'poll', 'vote'], section: 'Collaboration',
-      onSelect: () => showModal('Ask a question', (onClose) => <InsertDecisionDialog activeEditor={editor} onClose={onClose} />),
+      id: 'decision-block', label: t('Decision question'), icon: <MaterialIcon name="how_to_vote" />,
+      keywords: ['Decision question', 'decision', 'question', 'feedback', 'poll', 'vote'], ...SECTIONS.Collaboration,
+      onSelect: () => showModal(t('Ask a question'), (onClose) => <InsertDecisionDialog activeEditor={editor} onClose={onClose} />),
     },
     // {
     //   id: 'paragraph',
@@ -143,10 +155,10 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     // },
     {
       id: 'heading-1',
-      label: 'Heading 1',
+      label: t('Heading 1'),
       icon: <MaterialIcon name="title" />,
-      keywords: ['heading', 'header', 'h1'],
-      section: 'Basic blocks',
+      keywords: ['Heading 1', 'heading', 'header', 'h1'],
+      ...SECTIONS['Basic blocks'],
       onSelect: () =>
         editor.update(() => {
           const selection = $getSelection();
@@ -157,10 +169,10 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     },
     {
       id: 'heading-2',
-      label: 'Heading 2',
+      label: t('Heading 2'),
       icon: <MaterialIcon name="title" />,
-      keywords: ['heading', 'header', 'h2'],
-      section: 'Basic blocks',
+      keywords: ['Heading 2', 'heading', 'header', 'h2'],
+      ...SECTIONS['Basic blocks'],
       onSelect: () =>
         editor.update(() => {
           const selection = $getSelection();
@@ -171,10 +183,10 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     },
     {
       id: 'heading-3',
-      label: 'Heading 3',
+      label: t('Heading 3'),
       icon: <MaterialIcon name="title" />,
-      keywords: ['heading', 'header', 'h3'],
-      section: 'Basic blocks',
+      keywords: ['Heading 3', 'heading', 'header', 'h3'],
+      ...SECTIONS['Basic blocks'],
       onSelect: () =>
         editor.update(() => {
           const selection = $getSelection();
@@ -185,48 +197,48 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     },
     {
       id: 'table',
-      label: 'Table',
+      label: t('Table'),
       icon: <MaterialIcon name="table" />,
       keywords: ['table', 'grid', 'spreadsheet', 'rows', 'columns'],
-      section: 'Tables',
+      ...SECTIONS.Tables,
       onSelect: () =>
-        showModal('Insert Table', (onClose) => (
+        showModal(t('Insert Table'), (onClose) => (
           <InsertTableDialog activeEditor={editor} onClose={onClose} />
         )),
     },
     {
       id: 'numbered-list',
-      label: 'Numbered List',
+      label: t('Numbered List'),
       icon: <MaterialIcon name="format_list_numbered" />,
       keywords: ['numbered list', 'ordered list', 'ol'],
-      section: 'Lists',
+      ...SECTIONS.Lists,
       onSelect: () =>
         editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined),
     },
     {
       id: 'bulleted-list',
-      label: 'Bulleted List',
+      label: t('Bulleted List'),
       icon: <MaterialIcon name="format_list_bulleted" />,
       keywords: ['bulleted list', 'unordered list', 'ul'],
-      section: 'Lists',
+      ...SECTIONS.Lists,
       onSelect: () =>
         editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined),
     },
     {
       id: 'check-list',
-      label: 'Check List',
+      label: t('Check List'),
       icon: <MaterialIcon name="checklist" />,
       keywords: ['check list', 'todo list'],
-      section: 'Lists',
+      ...SECTIONS.Lists,
       onSelect: () =>
         editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined),
     },
     {
       id: 'quote',
-      label: 'Quote',
+      label: t('Quote'),
       icon: <MaterialIcon name="format_quote" />,
-      keywords: ['block quote', 'quotation'],
-      section: 'Basic blocks',
+      keywords: ['Quote', 'block quote', 'quotation'],
+      ...SECTIONS['Basic blocks'],
       onSelect: () =>
         editor.update(() => {
           const selection = $getSelection();
@@ -237,10 +249,10 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     },
     {
       id: 'code',
-      label: 'Code Block',
+      label: t('Code Block'),
       icon: <MaterialIcon name="code" />,
-      keywords: ['javascript', 'python', 'js', 'codeblock'],
-      section: 'Basic blocks',
+      keywords: ['Code Block', 'javascript', 'python', 'js', 'codeblock'],
+      ...SECTIONS['Basic blocks'],
       onSelect: () =>
         editor.update(() => {
           const selection = $getSelection();
@@ -259,19 +271,19 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     },
     {
       id: 'divider',
-      label: 'Divider',
+      label: t('Divider'),
       icon: <MaterialIcon name="horizontal_rule" />,
       keywords: ['horizontal rule', 'divider', 'hr'],
-      section: 'Layout',
+      ...SECTIONS.Layout,
       onSelect: () =>
         editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined),
     },
     {
       id: 'page-break',
-      label: 'Page Break',
+      label: t('Page Break'),
       icon: <MaterialIcon name="insert_page_break" />,
       keywords: ['page break', 'divider'],
-      section: 'Layout',
+      ...SECTIONS.Layout,
       onSelect: () => editor.dispatchCommand(INSERT_PAGE_BREAK, undefined),
     },
     // Disabled until the embed insert handlers are implemented.
@@ -288,21 +300,21 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
     // ),
     {
       id: 'collapsible',
-      label: 'Collapsible',
+      label: t('Collapsible'),
       icon: <MaterialIcon name="expand_more" />,
       keywords: ['collapse', 'collapsible', 'toggle'],
-      section: 'Layout',
+      ...SECTIONS.Layout,
       onSelect: () =>
         editor.dispatchCommand(INSERT_COLLAPSIBLE_COMMAND, undefined),
     },
     {
       id: 'columns-layout',
-      label: 'Columns Layout',
+      label: t('Columns Layout'),
       icon: <MaterialIcon name="view_column" />,
-      keywords: ['columns', 'layout', 'grid'],
-      section: 'Layout',
+      keywords: ['Columns Layout', 'columns', 'layout', 'grid'],
+      ...SECTIONS.Layout,
       onSelect: () =>
-        showModal('Insert Columns Layout', (onClose) => (
+        showModal(t('Insert Columns Layout'), (onClose) => (
           <InsertLayoutDialog activeEditor={editor} onClose={onClose} />
         )),
     },
@@ -360,12 +372,25 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal): TypeaheadM
         label: userCommand.title,
         icon: userCommand.icon ? <MaterialIcon name={userCommand.icon} /> : undefined,
         keywords: userCommand.keywords || [],
-        section: 'Plugins',
+        ...SECTIONS.Plugins,
         onSelect: () =>
           editor.dispatchCommand(userCommand.command, userCommand.payload),
       }),
     ),
   ];
+}
+
+/** The base options whose label or keywords match what is typed after `/`. */
+export function findBaseOptions(editor: LexicalEditor, showModal: ShowModal, queryString: string | null): TypeaheadMenuOption[] {
+  const baseOptions = getBaseOptions(editor, showModal);
+  if (!queryString) return baseOptions;
+
+  const regex = new RegExp(queryString, 'i');
+  return baseOptions.filter(
+    (option) =>
+      regex.test(option.label) ||
+      (option.keywords && option.keywords.some((keyword) => regex.test(keyword))),
+  );
 }
 
 // ============================================================================
@@ -411,7 +436,7 @@ export default function ComponentPickerMenuPlugin({
             icon: opt.icon ? <MaterialIcon name={opt.icon} /> : undefined,
             description: opt.description,
             keywords: opt.keywords || [],
-            section: 'Plugins',
+            ...SECTIONS.Plugins,
             onSelect: opt.onSelect,
           }));
           setPluginDynamicOptions(typeaheadOptions);
@@ -429,22 +454,16 @@ export default function ComponentPickerMenuPlugin({
   }, [queryString]);
 
   const options = useMemo(() => {
-    const baseOptions = getBaseOptions(editor, showModal);
+    const baseOptions = findBaseOptions(editor, showModal, queryString);
 
     if (!queryString) {
       return baseOptions;
     }
 
-    const regex = new RegExp(queryString, 'i');
-
     return [
       ...getDynamicOptions(editor, queryString),
       ...pluginDynamicOptions,
-      ...baseOptions.filter(
-        (option) =>
-          regex.test(option.label) ||
-          (option.keywords && option.keywords.some((keyword) => regex.test(keyword))),
-      ),
+      ...baseOptions,
     ];
   }, [editor, queryString, showModal, pluginDynamicOptions, registryVersion]);
 

@@ -7,6 +7,7 @@
  */
 import type {JSX} from 'react';
 
+import {t} from '../../../i18n';
 import './index.css';
 
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
@@ -132,7 +133,7 @@ export default function DraggableBlockPlugin({
       menuComponent={
         <div ref={menuRef} className="icon draggable-block-menu">
           <button
-            title="Click to add below"
+            title={t('Click to add below')}
             className="icon icon-plus"
             onClick={insertBlock}
           />
@@ -141,7 +142,7 @@ export default function DraggableBlockPlugin({
             <div ref={dropdownRef} className="draggable-dropdown">
               <button onClick={deleteNode} className="dropdown-item">
                 <span className="material-symbols-outlined">delete</span>
-                Delete
+                {t('Delete')}
               </button>
               {menuItems.length > 0 && (
                 <>
