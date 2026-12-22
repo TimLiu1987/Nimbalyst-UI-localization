@@ -7,7 +7,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        Have a vague idea or "wouldn't it be cool if..."? Start in [Discussions → Ideas](https://github.com/Nimbalyst/nimbalyst/discussions/categories/ideas) instead.
         This template is for concrete feature requests with a clear problem and proposed solution.
   - type: textarea
     id: request

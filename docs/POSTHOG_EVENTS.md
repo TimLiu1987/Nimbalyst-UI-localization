@@ -1,5 +1,7 @@
 # PostHog Events Reference
 
+The desktop app currently sends none of these events: `ANALYTICS_AVAILABLE` in `packages/electron/src/shared/distribution.ts` is `false`. The rest of this document describes what is sent when it is `true`.
+
 Desktop delivery uses the main-process `AnalyticsService` router. Desktop builds send enabled analytics exclusively to UserCurrent Production. Renderer events use `renderer/analytics/track.ts` over `analytics:track`, and traits use `analytics:set-traits`. Main stamps version, release channel, build type, dev-user flag and a shared session ID. UserCurrent uses the existing anonymous install ID and never receives the `email` trait.
 
 The ingestion classifications below describe PostHog only. UserCurrent receives all client events at 100%; its path bypasses only the volume caps on tracker `field_changed` and `app_foregrounded`. Database-error, file-save-failure and daily-active guards still apply to both providers. Consent and test-environment suppression are enforced centrally in main.
@@ -429,7 +431,7 @@ The `known_error` event uses an `errorId` property to identify specific error co
 | Event Name | File(s) | Trigger | Properties | First Added (Public) | Significant Changes |
 | --- | --- | --- | --- | --- | --- |
 | `feedback_intake_launched` | `FeedbackIntakeDialog.tsx` | User picks a path in the feedback intake dialog (bug or feature). Spawns a guided agent session. | `kind` (`'bug' \ | 'feature'`)<br/>`mayGatherLogs` (boolean — whether the user opted in to log gathering on the intake screen) | (pending release) | (pending release): Replaces the legacy PostHog `survey shown/dismissed/sent` events. |
-| `feedback_external_link_clicked` | `FeedbackIntakeDialog.tsx` | User clicks one of the secondary links in the feedback dialog footer (existing issues, discussions, support email). | `target` (`'issues' \ | 'discussions' \ | 'email'`) | (pending release) |  |
+| `feedback_external_link_clicked` | `FeedbackIntakeDialog.tsx` | User clicks the existing-issues link in the feedback dialog footer. | `target` (`'issues'`) | (pending release) |  |
 
 ### Permissions
 

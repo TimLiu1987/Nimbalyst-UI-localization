@@ -13,6 +13,7 @@ import {isGitAvailable} from "../../utils/gitUtils";
 import {bucketDaysSinceInstall, bucketLaunchNumber, decideLaunch, type BuildType} from "./launchAttribution";
 import {dailyActiveProperties, decideDailyActive} from "./dailyActiveHeartbeat";
 import {isAnalyticsSuppressedByEnv} from "./analyticsSuppression";
+import {ANALYTICS_AVAILABLE} from "../../../shared/distribution";
 
 
 
@@ -85,6 +86,7 @@ export class AnalyticsService {
   public init(): void {
     if (this.initialized) return;
     this.initialized = true;
+    if (!ANALYTICS_AVAILABLE) return;
     const provider = getAnalyticsProvider();
     if (provider !== 'usercurrent') this.postHogSink = new PostHogSink(this.getDistinctId());
     if (provider !== 'posthog') {
@@ -173,7 +175,7 @@ export class AnalyticsService {
    * telemetry, where an unreadable setting must not be treated as consent.
    */
   public canEvaluateRemoteConfig(): boolean {
-    if (isAnalyticsSuppressedByEnv()) return false;
+    if (!ANALYTICS_AVAILABLE || isAnalyticsSuppressedByEnv()) return false;
     try {
       return isAnalyticsEnabled();
     } catch (error) {
@@ -306,7 +308,7 @@ export class AnalyticsService {
   public allowedToSendAnalytics(): boolean {
     // Checked before the setting so the renderer, which takes its consent from
     // here, stays silent too.
-    if (isAnalyticsSuppressedByEnv()) return false;
+    if (!ANALYTICS_AVAILABLE || isAnalyticsSuppressedByEnv()) return false;
     // Check if user has enabled analytics in settings
     try {
       const enabled = isAnalyticsEnabled();

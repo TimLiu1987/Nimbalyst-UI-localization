@@ -1,6 +1,7 @@
 import { track } from '../../analytics/track';
 import React, { useCallback, useState } from 'react';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { ISSUES_URL } from '../../../shared/distribution';
 
 export type FeedbackKind = 'bug' | 'feature';
 
@@ -20,10 +21,6 @@ export interface FeedbackIntakeDialogProps {
   onClose: () => void;
   onLaunch: (options: FeedbackIntakeLaunchOptions) => void;
 }
-
-const ISSUES_URL = 'https://github.com/nimbalyst/nimbalyst/issues';
-const DISCUSSIONS_URL = 'https://github.com/nimbalyst/nimbalyst/discussions';
-const SUPPORT_EMAIL_URL = 'mailto:support@nimbalyst.com';
 
 export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
   isOpen,
@@ -60,14 +57,11 @@ export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
     [mayGatherLogs, shouldCreateMockup],
   );
 
-  const handleOpenExternal = useCallback(
-    (url: string, target: 'issues' | 'discussions' | 'email') => {
-      track('feedback_external_link_clicked', { target });
-      window.electronAPI?.invoke('open-external', url);
-      onClose();
-    },
-    [onClose],
-  );
+  const handleBrowseIssues = useCallback(() => {
+    track('feedback_external_link_clicked', { target: 'issues' });
+    window.electronAPI?.invoke('open-external', ISSUES_URL);
+    onClose();
+  }, [onClose]);
 
   if (!isOpen) return null;
 
@@ -241,14 +235,14 @@ export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
 
         <div className="border-t border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] px-8 pt-4 pb-4.5">
           <p className="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--nim-text-faint)]">
-            Other ways to reach us
+            On GitHub
           </p>
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             <li>
               <button
                 type="button"
                 className="group -ml-1.5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-transparent px-1.5 py-1 text-[13px] text-[var(--nim-text-muted)] transition-colors duration-150 hover:bg-[var(--nim-bg-tertiary)] hover:text-[var(--nim-text)]"
-                onClick={() => handleOpenExternal(ISSUES_URL, 'issues')}
+                onClick={handleBrowseIssues}
                 data-testid="feedback-intake-issues-link"
               >
                 <MaterialSymbol
@@ -257,36 +251,6 @@ export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
                   className="text-[var(--nim-text-faint)] group-hover:text-[var(--nim-primary)]"
                 />
                 Browse existing issues on GitHub
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="group -ml-1.5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-transparent px-1.5 py-1 text-[13px] text-[var(--nim-text-muted)] transition-colors duration-150 hover:bg-[var(--nim-bg-tertiary)] hover:text-[var(--nim-text)]"
-                onClick={() => handleOpenExternal(DISCUSSIONS_URL, 'discussions')}
-                data-testid="feedback-intake-discussions-link"
-              >
-                <MaterialSymbol
-                  icon="forum"
-                  size={16}
-                  className="text-[var(--nim-text-faint)] group-hover:text-[var(--nim-primary)]"
-                />
-                Discuss an idea on GitHub Discussions
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="group -ml-1.5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-transparent px-1.5 py-1 text-[13px] text-[var(--nim-text-muted)] transition-colors duration-150 hover:bg-[var(--nim-bg-tertiary)] hover:text-[var(--nim-text)]"
-                onClick={() => handleOpenExternal(SUPPORT_EMAIL_URL, 'email')}
-                data-testid="feedback-intake-email-link"
-              >
-                <MaterialSymbol
-                  icon="mail"
-                  size={16}
-                  className="text-[var(--nim-text-faint)] group-hover:text-[var(--nim-primary)]"
-                />
-                Email private feedback to support@nimbalyst.com
               </button>
             </li>
           </ul>

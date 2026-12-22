@@ -6,6 +6,7 @@ import { ReleaseNotesDialog } from './ReleaseNotesDialog';
 import { DownloadProgressToast } from './DownloadProgressToast';
 import { UpdateReadyToast } from './UpdateReadyToast';
 import { updateStateAtom } from '../../store/atoms/updateState';
+import { RELEASES_URL } from '../../../shared/distribution';
 
 // Re-export types from atom file for backwards compatibility
 export type { UpdateState, UpdateInfo, DownloadProgress } from '../../store/atoms/updateState';
@@ -209,7 +210,7 @@ export function UpdateToast(): React.ReactElement | null {
               <div className="update-toast-subtitle text-xs text-[var(--nim-text-muted)] leading-normal mb-1" data-testid="error-message">{errorMessage}</div>
               <div className="text-xs text-[var(--nim-text-muted)] leading-normal mb-4">
                 You can <a
-                  href="https://nimbalyst.com/download"
+                  href={RELEASES_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[var(--nim-primary)] hover:underline cursor-pointer"

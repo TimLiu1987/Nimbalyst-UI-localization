@@ -1,7 +1,6 @@
-export const FEEDBACK_REPO = 'nimbalyst/nimbalyst';
-export const FEEDBACK_ISSUES_URL = `https://github.com/${FEEDBACK_REPO}/issues`;
-export const FEEDBACK_DISCUSSIONS_URL = `https://github.com/${FEEDBACK_REPO}/discussions`;
-export const FEEDBACK_SUPPORT_EMAIL = 'support@nimbalyst.com';
+import { DISTRIBUTION_REPO, ISSUES_URL } from '../../../shared/distribution';
+
+export const FEEDBACK_REPO = `${DISTRIBUTION_REPO.owner}/${DISTRIBUTION_REPO.name}`;
 
 export type FeedbackKind = 'bug' | 'feature';
 
@@ -40,7 +39,7 @@ function buildBaseUrl(kind: FeedbackKind, title: string, body?: string): string 
   params.set('template', TEMPLATE_BY_KIND[kind]);
   if (title) params.set('title', title);
   if (body) params.set(BODY_FIELD_BY_KIND[kind], body);
-  return `https://github.com/${FEEDBACK_REPO}/issues/new?${params.toString()}`;
+  return `${ISSUES_URL}/new?${params.toString()}`;
 }
 
 export function buildIssueUrl(input: BuildIssueUrlInput): BuildIssueUrlResult {

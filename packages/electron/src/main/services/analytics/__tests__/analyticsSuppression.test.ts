@@ -27,8 +27,13 @@ describe('isAnalyticsSuppressedByEnv', () => {
 });
 
 
-const state = vi.hoisted(() => ({ ucConstructorThrows: false, enabled: true, provider: 'usercurrent', ph: [] as any[], uc: [] as any[], sessions: [] as string[] }));
+const state = vi.hoisted(() => ({ available: true as boolean | undefined, sinksCreated: 0, ucConstructorThrows: false, enabled: true, provider: 'usercurrent', ph: [] as any[], uc: [] as any[], sessions: [] as string[] }));
 vi.mock('electron', () => ({ app: { getVersion: () => '1.2.3', getPath: () => '/tmp/test-analytics' } }));
+// Undefined means the shipped value; the router tests below need analytics on.
+vi.mock('../../../../shared/distribution', async (importOriginal) => {
+  const shipped = await importOriginal<typeof import('../../../../shared/distribution')>();
+  return { ...shipped, get ANALYTICS_AVAILABLE() { return state.available ?? shipped.ANALYTICS_AVAILABLE; } };
+});
 vi.mock('../../../utils/store', () => ({
   isAnalyticsEnabled: () => state.enabled,
   setAnalyticsEnabled: (enabled: boolean) => { state.enabled = enabled; },
@@ -43,12 +48,13 @@ vi.mock('../../../utils/privateSettingsStore', () => ({ default: class {
   set(k: string, v: any) { this.data[k] = v; }
 } }));
 vi.mock('../PostHogSink', () => ({ PostHogSink: class {
+  constructor() { state.sinksCreated++; }
   track(name: string, props: any) { state.ph.push({ name, props }); }
   setTraits(set: any, setOnce: any) { state.ph.push({ set, setOnce }); }
   setSessionId() {} setConsent() {} flush() {} shutdown() {}
 } }));
 vi.mock('../UserCurrentSink', () => ({ UserCurrentSink: class {
-  constructor() { if (state.ucConstructorThrows) throw new Error('already owns this directory'); }
+  constructor() { state.sinksCreated++; if (state.ucConstructorThrows) throw new Error('already owns this directory'); }
   track(name: string, props: any) { state.uc.push({ name, props }); }
   setTraits(set: any, setOnce: any) { state.uc.push({ set, setOnce }); }
   setSessionId(id: string) { state.sessions.push(id); }
@@ -65,6 +71,7 @@ describe('main analytics router', () => {
     vi.stubEnv('NODE_ENV', 'development');
     vi.stubEnv('PLAYWRIGHT', '0');
     vi.stubEnv('NIMBALYST_DISABLE_ANALYTICS', '0');
+    state.available = true; state.sinksCreated = 0;
     state.ucConstructorThrows = false; state.enabled = true; state.provider = 'usercurrent'; state.ph = []; state.uc = []; state.sessions = [];
   });
   async function rendererEvent() {
@@ -75,6 +82,21 @@ describe('main analytics router', () => {
     expect(handler).toBeTypeOf('function');
     handler!({} as any, 'editor_type_opened', { editor_category: 'markdown' });
   }
+  it('sends nothing in the shipped build, even for a user who opted in', async () => {
+    state.available = undefined; state.provider = 'both';
+    await rendererEvent();
+    const { AnalyticsService } = await import('../AnalyticsService');
+    const service = AnalyticsService.getInstance();
+    service.rendererLoaded();
+    service.maybeEmitDailyActive();
+    service.setTraits({ developer_mode: true });
+    await service.optIn();
+    expect(state.sinksCreated).toBe(0);
+    expect([...state.ph, ...state.uc]).toEqual([]);
+    expect(service.allowedToSendAnalytics()).toBe(false);
+    expect(service.canEvaluateRemoteConfig()).toBe(false);
+    expect(state.enabled).toBe(true);
+  });
   it('routes a renderer event once with attribution and a main-owned session', async () => {
     await rendererEvent();
     const events = state.uc.filter(e => e.name === 'editor_type_opened');

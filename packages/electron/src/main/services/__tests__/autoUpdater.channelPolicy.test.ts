@@ -12,6 +12,14 @@ vi.mock('../../utils/store', () => ({
   },
 }));
 vi.mock('../../utils/ipcRegistry', () => ({ safeHandle: vi.fn(), safeOn: vi.fn() }));
+const openExternalInBackground = vi.hoisted(() => vi.fn<(url: string) => void>());
+vi.mock('../../utils/systemShell', () => ({ openExternalInBackground }));
+// Undefined means the shipped value.
+const distribution = vi.hoisted(() => ({ autoUpdate: undefined as boolean | undefined }));
+vi.mock('../../../shared/distribution', async (importOriginal) => {
+  const shipped = await importOriginal<typeof import('../../../shared/distribution')>();
+  return { ...shipped, get AUTO_UPDATE_AVAILABLE() { return distribution.autoUpdate ?? shipped.AUTO_UPDATE_AVAILABLE; } };
+});
 const electronApp = vi.hoisted(() => ({
   version: '0.78.1',
   quitListeners: [] as Array<(event: unknown, exitCode: number) => void>,
@@ -28,6 +36,7 @@ vi.mock('electron', () => {
   };
   return {
     app: {
+      isPackaged: true,
       removeAllListeners: vi.fn(),
       getPath: () => '/nonexistent-user-data',
       getVersion: () => electronApp.version,
@@ -73,6 +82,7 @@ vi.mock('electron-updater', async () => {
 import { autoUpdater } from 'electron-updater';
 import { AutoUpdaterService } from '../autoUpdater';
 import { isInstallingUpdate } from '../../window/windowState';
+import packageJson from '../../../../package.json';
 
 const realPlatform = process.platform;
 function setPlatform(platform: NodeJS.Platform) {
@@ -101,6 +111,8 @@ beforeEach(() => {
   autoUpdater.removeAllListeners();
   settings.channel = 'stable';
   persisted.clear();
+  distribution.autoUpdate = undefined;
+  openExternalInBackground.mockReset();
   // Process-lifetime in the app; set by any test that reaches quit-and-install.
   (AutoUpdaterService as unknown as { isUpdating: boolean }).isUpdating = false;
   electronApp.version = '0.78.1';
@@ -111,6 +123,47 @@ beforeEach(() => {
   quitSteps.stopAllBackendTerminals.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); setPlatform(realPlatform); });
+
+it('reads updates from this distribution, and packages the same repository', () => {
+  vi.mocked(autoUpdater.setFeedURL).mockClear();
+  new AutoUpdaterService();
+  const ours = { provider: 'github', owner: 'TimLiu1987', repo: 'Nimbalyst-UI-localization' };
+  expect(autoUpdater.setFeedURL).toHaveBeenCalledExactlyOnceWith(ours);
+  expect(packageJson.build.publish).toEqual([expect.objectContaining(ours)]);
+});
+
+it('never polls while this distribution has no releases', async () => {
+  vi.useFakeTimers();
+  const check = vi.spyOn(autoUpdater, 'checkForUpdatesAndNotify').mockResolvedValue(null);
+  new AutoUpdaterService().startAutoUpdateCheck();
+  await vi.advanceTimersByTimeAsync(5 * 60 * 60 * 1000);
+  expect(check).not.toHaveBeenCalled();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('polls after launch and every hour once releases are published', async () => {
+  distribution.autoUpdate = true;
+  vi.useFakeTimers();
+  const check = vi.spyOn(autoUpdater, 'checkForUpdatesAndNotify').mockResolvedValue(null);
+  const service = new AutoUpdaterService();
+  service.startAutoUpdateCheck();
+  await vi.advanceTimersByTimeAsync(2 * 60 * 60 * 1000);
+  service.stopAutoUpdateCheck();
+  expect(check).toHaveBeenCalledTimes(3);
+});
+
+it('opens the releases page for a manual check until releases are published', async () => {
+  const check = vi.spyOn(autoUpdater, 'checkForUpdates').mockResolvedValue(null);
+  const service = new AutoUpdaterService();
+  await service.checkForUpdatesWithUI();
+  expect(openExternalInBackground).toHaveBeenCalledExactlyOnceWith('https://github.com/TimLiu1987/Nimbalyst-UI-localization/releases');
+  expect(check).not.toHaveBeenCalled();
+
+  distribution.autoUpdate = true;
+  await service.checkForUpdatesWithUI();
+  expect(check).toHaveBeenCalledOnce();
+  expect(openExternalInBackground).toHaveBeenCalledOnce();
+});
 
 it('refuses older releases through launch, repeated checks, and channel changes', async () => {
   const dependency = autoUpdater as unknown as { isUpdateAvailable(info: { version: string }): Promise<boolean> };
@@ -218,6 +271,7 @@ it('opens the Windows installer on the relaunch after a silent install left the 
 });
 
 it('reports an install-on-quit that left the old version in place, once per launch', () => {
+  distribution.autoUpdate = true;
   vi.useFakeTimers();
   setPlatform('win32');
 

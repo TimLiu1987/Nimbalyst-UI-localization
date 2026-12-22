@@ -5,6 +5,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { getReleaseChannel, store } from '../utils/store';
 import { safeHandle, safeOn } from '../utils/ipcRegistry';
+import { openExternalInBackground } from '../utils/systemShell';
+import { AUTO_UPDATE_AVAILABLE, DISTRIBUTION_REPO, RELEASES_URL } from '../../shared/distribution';
 import { AnalyticsService } from './analytics/AnalyticsService';
 import { boundedAnalyticsShutdown } from './analytics/boundedAnalyticsShutdown';
 import { hasActiveStreamingSessions } from '../ipc/SessionStateHandlers';
@@ -48,8 +50,8 @@ export { classifyUpdateError, categorizeDownloadDuration, isWindowsRenameLockErr
 const REMINDER_SUPPRESSION_DURATION_MS = 24 * 60 * 60 * 1000;
 const GITHUB_UPDATE_PROVIDER = {
   provider: 'github' as const,
-  owner: 'nimbalyst',
-  repo: 'nimbalyst'
+  owner: DISTRIBUTION_REPO.owner,
+  repo: DISTRIBUTION_REPO.name
 };
 
 // classifyUpdateError, categorizeDownloadDuration, isWindowsRenameLockError
@@ -525,6 +527,8 @@ export class AutoUpdaterService {
 
   private setupIpcHandlers() {
     safeHandle('check-for-updates', async () => {
+      // Null is also what electron-updater returns when it cannot update.
+      if (!AUTO_UPDATE_AVAILABLE) return null;
       if (this.isCheckingForUpdate) {
         return { checking: true };
       }
@@ -706,6 +710,11 @@ export class AutoUpdaterService {
   }
 
   public startAutoUpdateCheck(intervalMinutes = 60) {
+    if (!AUTO_UPDATE_AVAILABLE) {
+      log.info('Automatic update checks are off: this distribution has no releases');
+      return;
+    }
+
     this.reportFailedInstall();
 
     // Initial check after 30 seconds
@@ -745,6 +754,11 @@ export class AutoUpdaterService {
   }
 
   public async checkForUpdatesWithUI() {
+    if (!AUTO_UPDATE_AVAILABLE) {
+      openExternalInBackground(RELEASES_URL);
+      return;
+    }
+
     if (this.isCheckingForUpdate) {
       // Already checking, don't show anything - the checking toast is already visible
       return;

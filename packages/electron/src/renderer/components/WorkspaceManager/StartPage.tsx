@@ -22,6 +22,7 @@ import {
   trackStartPageShown,
   type ProjectOpenMethod,
 } from './startPageAnalytics';
+import { ANALYTICS_AVAILABLE } from '../../../shared/distribution';
 
 const MOVE_PHASE_LABELS: Record<NonNullable<ProjectMoveJob['phase']>, string> = {
   backup: 'Backing up database',
@@ -452,8 +453,8 @@ export const StartPage: React.FC<StartPageProps> = ({ setupPending, safeMode = f
 
   const legalText = (
     <p className="start-page-fineprint m-0 text-[11px] leading-relaxed text-[var(--nim-text-faint)]">
-      We collect usage data to improve Nimbalyst. No prompts or content is ever collected. You can opt out of analytics any time in Settings.
-      {' '}By continuing, you agree to our{' '}
+      {ANALYTICS_AVAILABLE && 'We collect usage data to improve Nimbalyst. No prompts or content is ever collected. You can opt out of analytics any time in Settings. '}
+      By continuing, you agree to our{' '}
       <a href="https://nimbalyst.com/terms-of-service" target="_blank" rel="noopener noreferrer" className="text-[var(--nim-primary)] hover:underline">Terms of Service</a>
       {' '}and{' '}
       <a href="https://nimbalyst.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-[var(--nim-primary)] hover:underline">Privacy Policy</a>.
@@ -523,10 +524,11 @@ export const StartPage: React.FC<StartPageProps> = ({ setupPending, safeMode = f
           <AgentReadinessPanel />
 
           {/* Apart from the mode choice on purpose: this one is a question for
-              us, so it sits with the note about usage data. */}
+              us, so it sits with the note about usage data. The answer only
+              goes to analytics. */}
           {setupPending && (
             <div className="flex flex-col gap-2">
-              <FirstRunReferral />
+              {ANALYTICS_AVAILABLE && <FirstRunReferral />}
               {legalText}
             </div>
           )}

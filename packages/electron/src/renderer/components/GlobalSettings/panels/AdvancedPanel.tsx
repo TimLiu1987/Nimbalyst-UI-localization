@@ -35,6 +35,7 @@ import {
   restorePreviousProjectsAtom,
   allowUnlimitedProjectsAtom,
 } from '../../../store/atoms/openProjects';
+import { ANALYTICS_AVAILABLE } from '../../../../shared/distribution';
 
 /** Reusable compact dropdown row */
 function DropdownRow({
@@ -464,12 +465,14 @@ export function AdvancedPanel() {
 
         <RestorePreviousProjectsToggle />
 
-        <SettingsToggle
-          checked={analyticsEnabled}
-          onChange={(checked) => updateSettings({ analyticsEnabled: checked })}
-          name="Send Anonymous Usage Data"
-          description="Help improve Nimbalyst by sending anonymous usage data. No prompts or personal info collected."
-        />
+        {ANALYTICS_AVAILABLE && (
+          <SettingsToggle
+            checked={analyticsEnabled}
+            onChange={(checked) => updateSettings({ analyticsEnabled: checked })}
+            name="Send Anonymous Usage Data"
+            description="Help improve Nimbalyst by sending anonymous usage data. No prompts or personal info collected."
+          />
+        )}
 
         <SettingsToggle
           checked={spellcheckEnabled}

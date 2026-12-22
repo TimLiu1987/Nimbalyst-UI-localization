@@ -19,7 +19,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nimbalyst/nimbalyst.git"
+    "url": "https://github.com/TimLiu1987/Nimbalyst-UI-localization.git"
   },
   "scripts": {
     "build": "pnpm --dir packages/runtime run build",

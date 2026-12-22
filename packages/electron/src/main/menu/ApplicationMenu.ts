@@ -59,6 +59,7 @@ import { logger } from '../utils/logger';
 import { getFocusedWindow } from '../utils/windowFocus';
 import { showSplashScreen } from '../window/SplashScreen';
 import { autoUpdaterService } from '../services/autoUpdater';
+import { ISSUES_URL } from '../../shared/distribution';
 import { notifyWindowMenuChanged } from './menuBarBridge';
 import { getHasOrganizationsForMenu, registerOrganizationMenuRebuild } from './organizationMenuState';
 import { AnalyticsService } from '../services/analytics/AnalyticsService';
@@ -1842,17 +1843,7 @@ export async function createApplicationMenu() {
                             helpType: 'github_issues',
                             context: 'menu',
                         });
-                        openExternalInBackground('https://github.com/nimbalyst/nimbalyst/issues');
-                    }
-                },
-                {
-                    label: 'GitHub Discussions',
-                    click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'github_discussions',
-                            context: 'menu',
-                        });
-                        openExternalInBackground('https://github.com/nimbalyst/nimbalyst/discussions');
+                        openExternalInBackground(ISSUES_URL);
                     }
                 },
                 { type: 'separator' },
@@ -2011,17 +2002,7 @@ export async function createApplicationMenu() {
                             helpType: 'github_issues',
                             context: 'menu',
                         });
-                        openExternalInBackground('https://github.com/nimbalyst/nimbalyst/issues');
-                    }
-                },
-                {
-                    label: 'GitHub Discussions',
-                    click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'github_discussions',
-                            context: 'menu',
-                        });
-                        openExternalInBackground('https://github.com/nimbalyst/nimbalyst/discussions');
+                        openExternalInBackground(ISSUES_URL);
                     }
                 },
                 { type: 'separator' },

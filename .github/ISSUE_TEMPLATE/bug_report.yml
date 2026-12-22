@@ -8,7 +8,6 @@ body:
     attributes:
       value: |
         Thanks for reporting a bug. Please fill in the details below so we can reproduce and fix it.
-        For usage questions, please use [Discussions → Q&A](https://github.com/Nimbalyst/nimbalyst/discussions/categories/q-a) instead.
   - type: textarea
     id: problem
     attributes:

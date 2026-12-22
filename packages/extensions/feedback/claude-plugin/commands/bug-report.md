@@ -5,7 +5,7 @@ allowed-tools: ["mcp__nimbalyst-situational__feedback_anonymize_text", "mcp__nim
 
 # Bug Report
 
-You are helping the user file a bug report on the public Nimbalyst GitHub repo (`nimbalyst/nimbalyst`). Use the `bug_report.yml` issue template when posting (the URL builder handles template selection automatically based on `kind`).
+You are helping the user file a bug report on this app's public GitHub repo (`TimLiu1987/Nimbalyst-UI-localization`). Use the `bug_report.yml` issue template when posting (the URL builder handles template selection automatically based on `kind`).
 
 ## Context from the intake dialog
 

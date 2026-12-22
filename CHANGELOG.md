@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 <!-- Changes to existing functionality go here -->
+- This distribution no longer connects to the original project for updates, usage analytics or feedback. **Check for Updates** opens this project's releases page, bug reports and feature requests go to this project's GitHub issues, and no usage data is sent. The extension marketplace is contacted at startup only when a marketplace extension is installed
 
 ### Fixed
 <!-- Bug fixes go here -->

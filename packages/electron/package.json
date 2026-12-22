@@ -205,8 +205,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "nimbalyst",
-        "repo": "nimbalyst",
+        "owner": "TimLiu1987",
+        "repo": "Nimbalyst-UI-localization",
         "releaseType": "release"
       }
     ],

@@ -5,6 +5,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('../../../analytics/track', () => ({ track, analyticsClient: { capture: track, people: { set: vi.fn() } } }));
+// Undefined means the shipped value.
+const distribution = vi.hoisted(() => ({ analytics: undefined as boolean | undefined }));
+vi.mock('../../../../shared/distribution', async (importOriginal) => {
+  const shipped = await importOriginal<typeof import('../../../../shared/distribution')>();
+  return { ...shipped, get ANALYTICS_AVAILABLE() { return distribution.analytics ?? shipped.ANALYTICS_AVAILABLE; } };
+});
 vi.mock('../../AgentReadiness/AgentReadinessPanel', () => ({ AgentReadinessPanel: () => null }));
 // Settings itself is large; these tests check what opens it and with which scope.
 const settingsProps = vi.hoisted(() => [] as Array<Record<string, unknown>>);
@@ -55,6 +61,7 @@ const recent = [{ path: '/projects/alpha', name: 'alpha', lastOpened: Date.now()
 
 beforeEach(() => {
   vi.clearAllMocks();
+  distribution.analytics = undefined;
   ipc.results.clear();
   settingsProps.length = 0;
   window.localStorage.clear();
@@ -89,7 +96,15 @@ describe('StartPage on first launch', () => {
     expect(api.workspaceManager.openWorkspace).not.toHaveBeenCalled();
   });
 
+  it('asks nothing for analytics when this build has none, and keeps the legal links', async () => {
+    render(<StartPage setupPending />);
+    await screen.findByRole('link', { name: 'Terms of Service' });
+    expect(screen.queryByText(/usage data/i)).toBeNull();
+    expect(screen.queryByLabelText(/how did you hear about nimbalyst/i)).toBeNull();
+  });
+
   it('preselects Developer and keeps the answers for when the first project opens', async () => {
+    distribution.analytics = true;
     render(<StartPage setupPending />);
 
     const developer = await screen.findByRole('radio', { name: /developer/i });

@@ -614,14 +614,14 @@ Companion app; pairs with a desktop over encrypted sync. Voice mode is not inclu
 - Dock badge for sessions needing attention
 - OS notifications for session events
 - Sound notifications
-- Auto-updater with toast notification
+- Auto-updater with toast notification. Off until this repository publishes releases: the app never checks on its own, and **Check for Updates** opens the releases page
 - Deferred restart (waits for active AI sessions)
 - Linux `.deb` package for Debian and Ubuntu, which starts on Ubuntu 24.04 and later where the AppImage is blocked by AppArmor's user-namespace restriction
 - SQLite for new installs and migration from existing PGLite databases, retaining original data and recovery copies; databases up to 3 GiB are migrated automatically at startup and larger ones are offered a one-time migration prompt at launch and can migrate from Database settings, which every install still on PGLite can see; backup and recovery controls in Database settings
 
 ## Onboarding & Help
 
-- First-run setup on the start page: Developer or Standard mode (Developer preselected, with what it adds) and an optional "How did you hear about Nimbalyst?"; nothing has to be answered before opening a project
+- First-run setup on the start page: Developer or Standard mode (Developer preselected, with what it adds); nothing has to be answered before opening a project
 - Agent readiness: Nimbalyst detects which coding agents are installed and signed in and shows them on the start page ("Your agents"), in the composer when the selected agent is signed out, and in the model picker; detected OpenCode and Copilot get an Enable button
 - One-click Claude sign-in from the start page, the composer and the login prompt in a transcript, with the terminal sign-in kept as "More sign-in options"
 - A first session starts on Codex, with a line saying so, when Claude Agent is signed out and Codex is ready
@@ -641,12 +641,12 @@ Companion app; pairs with a desktop over encrypted sync. Voice mode is not inclu
 - Inline log-gathering consent checkbox with anonymization warning
 - Each path launches a guided Claude agent session via the `nimbalyst-feedback` claude-plugin (`/nimbalyst-feedback:bug-report` and `/nimbalyst-feedback:feature-request`)
 - Two-pass anonymization: regex pass via `feedback_anonymize_text` MCP tool, then LLM second-pass review before any redacted text is shown to the user
-- Issue posting via `feedback_open_github_issue` MCP tool, which opens a pre-filled `github.com/nimbalyst/nimbalyst/issues/new` URL using the right issue-form template (`bug_report.yml` or `feature_request.yml`) and routes the body into the template's primary textarea field; the template's frontmatter applies the GitHub issue type and `status:needs-triage` label automatically. Falls back to copy-paste when the body exceeds the safe URL length
-- Secondary links: Browse existing issues, Discuss on GitHub Discussions, Email private feedback to support@nimbalyst.com
+- Issue posting via `feedback_open_github_issue` MCP tool, which opens a pre-filled `github.com/TimLiu1987/Nimbalyst-UI-localization/issues/new` URL using the right issue-form template (`bug_report.yml` or `feature_request.yml`) and routes the body into the template's primary textarea field; the template's frontmatter applies the GitHub issue type and `status:needs-triage` label automatically. Falls back to copy-paste when the body exceeds the safe URL length
+- Secondary link: Browse existing issues
 
 ## Analytics
 
-- Desktop, iOS, and web console analytics use the shared UserCurrent Production project. Android has no active analytics transport.
+- The desktop app sends no usage analytics. iOS and web console analytics use the shared UserCurrent Production project. Android has no active analytics transport.
 - AI usage report with historical graph and activity heatmap
 - Year in Review report (Window -> Year in Review) with cross-agent activity grid (colored by dominant agent or classic green/blue), monthly profanity/politeness trend, model scoreboard, tool breakdown, achievements, and animated GIF / Markdown export
 - Claude model-specific weekly usage percentages and reset times, including Fable

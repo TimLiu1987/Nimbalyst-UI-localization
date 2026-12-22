@@ -1,5 +1,62 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment node
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const env = vi.hoisted(() => ({ installs: {} as Record<string, unknown>, extensionsDir: '', fetch: vi.fn() }));
+vi.mock('electron', () => ({ net: { fetch: env.fetch }, BrowserWindow: { getAllWindows: () => [] } }));
+vi.mock('../../utils/logger', () => ({ logger: { main: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } } }));
+vi.mock('../../utils/ipcRegistry', () => ({ safeHandle: vi.fn() }));
+vi.mock('../../utils/privateSettingsStore', () => ({ default: class {} }));
+vi.mock('../../utils/store', () => ({
+  getMarketplaceInstalls: () => env.installs,
+  getMarketplaceInstall: (id: string) => env.installs[id],
+  addMarketplaceInstall: vi.fn(),
+  removeMarketplaceInstall: vi.fn(),
+  updateMarketplaceInstall: vi.fn(),
+}));
+vi.mock('../ExtensionHandlers', () => ({
+  getUserExtensionsDirectory: async () => env.extensionsDir,
+  initializeExtensionFileTypes: vi.fn(),
+}));
+vi.mock('../../extensions/AgentProviderRegistry', () => ({ getAgentProviderRegistry: vi.fn() }));
+
 import { isManifestOnlyExtension } from '../ExtensionMarketplaceHandlers';
+
+describe('runExtensionAutoUpdate', () => {
+  const LEGACY_ID = 'com.developer.nimbalyst-mindmap';
+
+  beforeEach(() => {
+    vi.resetModules(); // The registry is cached per module instance.
+    env.installs = {};
+    env.extensionsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nim-ext-update-'));
+    env.fetch.mockReset().mockResolvedValue({ ok: true, json: async () => ({ extensions: [], categories: [] }) });
+  });
+  afterEach(() => fs.rmSync(env.extensionsDir, { recursive: true, force: true }));
+
+  async function run() {
+    const { runExtensionAutoUpdate } = await import('../ExtensionMarketplaceHandlers');
+    await runExtensionAutoUpdate();
+  }
+
+  it('makes no request when nothing came from the marketplace', async () => {
+    await run();
+    expect(env.fetch).not.toHaveBeenCalled();
+  });
+
+  it('checks the registry when a marketplace extension is installed', async () => {
+    env.installs = { 'com.example.one': { version: '1.0.0' } };
+    await run();
+    expect(env.fetch).toHaveBeenCalledOnce();
+  });
+
+  it('checks the registry when a renamed extension is on disk without a record', async () => {
+    fs.mkdirSync(path.join(env.extensionsDir, LEGACY_ID));
+    await run();
+    expect(env.fetch).toHaveBeenCalledOnce();
+  });
+});
 
 describe('isManifestOnlyExtension', () => {
   it('returns true for a themes-only manifest with no main field', () => {

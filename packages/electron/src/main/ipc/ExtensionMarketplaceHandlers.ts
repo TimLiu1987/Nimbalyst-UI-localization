@@ -832,26 +832,26 @@ async function checkForUpdates(): Promise<Array<{ extensionId: string; currentVe
   return updates;
 }
 
-async function migrateRenamedExtensions(registry: RegistryData): Promise<void> {
+/** Old ids of renamed extensions that are still on disk or recorded as installed. */
+async function findLegacyExtensions(): Promise<string[]> {
+  const installs = getMarketplaceInstalls();
+  const extensionsDir = await getUserExtensionsDirectory();
+  const found: string[] = [];
+  for (const legacyId of Object.keys(RENAMED_EXTENSION_IDS)) {
+    const onDisk = await fs.access(path.join(extensionsDir, legacyId)).then(() => true, () => false);
+    if (onDisk || installs[legacyId]) found.push(legacyId);
+  }
+  return found;
+}
+
+async function migrateRenamedExtensions(registry: RegistryData, legacyIds: string[]): Promise<void> {
   const installs = getMarketplaceInstalls();
   const extensionsDir = await getUserExtensionsDirectory();
 
-  for (const [legacyId, replacementId] of Object.entries(RENAMED_EXTENSION_IDS)) {
+  for (const legacyId of legacyIds) {
+    const replacementId = RENAMED_EXTENSION_IDS[legacyId];
     const legacyInstallPath = path.join(extensionsDir, legacyId);
     const replacementInstallPath = path.join(extensionsDir, replacementId);
-    const legacyRecord = installs[legacyId];
-
-    let legacyInstalledOnDisk = false;
-    try {
-      await fs.access(legacyInstallPath);
-      legacyInstalledOnDisk = true;
-    } catch {
-      legacyInstalledOnDisk = false;
-    }
-
-    if (!legacyInstalledOnDisk && !legacyRecord) {
-      continue;
-    }
 
     let replacementInstalledOnDisk = false;
     try {
@@ -945,8 +945,12 @@ export function queueMarketplaceInstallRequest(extensionId: string): void {
  */
 export async function runExtensionAutoUpdate(): Promise<void> {
   try {
+    // Skip the request when there is nothing it could update or migrate.
+    const legacyIds = await findLegacyExtensions();
+    if (legacyIds.length === 0 && Object.keys(getMarketplaceInstalls()).length === 0) return;
+
     const registry = await fetchRegistry();
-    await migrateRenamedExtensions(registry);
+    await migrateRenamedExtensions(registry, legacyIds);
 
     const updates = await checkForUpdates();
     if (updates.length === 0) return;

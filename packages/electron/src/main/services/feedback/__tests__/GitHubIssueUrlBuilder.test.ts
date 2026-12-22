@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { buildIssueUrl, FEEDBACK_REPO } from '../GitHubIssueUrlBuilder';
+import { buildIssueUrl } from '../GitHubIssueUrlBuilder';
 
 describe('GitHubIssueUrlBuilder', () => {
   it('builds a bug-report URL targeting the bug issue form', () => {
     const r = buildIssueUrl({ kind: 'bug', title: 'Crash on save', body: 'Steps...' });
     expect(r.ok).toBe(true);
-    expect(r.url).toContain(`github.com/${FEEDBACK_REPO}/issues/new`);
+    expect(r.url).toContain('https://github.com/TimLiu1987/Nimbalyst-UI-localization/issues/new?');
     expect(r.url).toContain('template=bug_report.yml');
     expect(r.url).toContain('title=Crash+on+save');
     expect(r.url).toContain('problem=Steps...');
