@@ -1,0 +1,15 @@
+{
+  "name": "@nimbalyst/extension-dev-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "node ../../../scripts/tsc-native.mjs --noEmit"
+  },
+  "devDependencies": {
+    "@nimbalyst/extension-sdk": "workspace:*",
+    "typescript": "^6.0.3",
+    "vite": "^7.1.12"
+  }
+}

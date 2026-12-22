@@ -1,0 +1,62 @@
+{
+  "id": "com.nimbalyst.planning",
+  "name": "Planning",
+  "version": "1.0.4",
+  "description": "Plans, tracking, and multi-session orchestration with a run sheet and the Progress pane.",
+  "author": "Nimbalyst",
+  "apiVersion": "1.0.0",
+  "marketplace": {
+    "changelog": "1.0.4: /launch-new-session nests a worker that reports back under the session that started it, and moving a session no longer appoints or messages a manager.\n1.0.3: /implement keeps the plan checklist current as phases land, and the skill refers to the Wiki section by its new name.\n1.0.2: New /planning:nimbalyst-coach command reviews your project and recent sessions and suggests extensions, features, and agent-instruction changes.",
+    "categories": ["ai-tools"],
+    "tags": ["planning", "tracker", "implementation", "frontmatter", "workflow"],
+    "icon": "checklist",
+    "featured": false,
+    "tagline": "Plan, implement, track, and orchestrate work across AI sessions",
+    "longDescription": "Planning adds the structured workflows behind Nimbalyst's design, implementation, and tracker commands. Use it to create plan documents, execute them with progress tracking, and manage bugs, tasks, and decisions with consistent YAML-backed structure. When agents work together, use the Progress pane to follow outcomes, answer questions and change priorities in a shared checklist.",
+    "highlights": [
+      "Structured design and implementation workflows",
+      "Tracker commands for bugs, tasks, ideas, and decisions",
+      "Progress-aware plan execution in AI sessions",
+      "Multi-session orchestration with a run sheet and the Progress pane",
+      "Markdown and YAML frontmatter that stay git-friendly"
+    ]
+  },
+  "permissions": {
+    "filesystem": true,
+    "ai": true
+  },
+  "contributions": {
+    "claudePlugin": {
+      "path": "claude-plugin",
+      "displayName": "Planning Tools",
+      "description": "Plans, tracking, and multi-session orchestration with a run sheet and the Progress pane.",
+      "enabledByDefault": true,
+      "commands": [
+        {
+          "name": "design",
+          "description": "Create a structured plan document"
+        },
+        {
+          "name": "implement",
+          "description": "Execute a plan with progress tracking"
+        },
+        {
+          "name": "track",
+          "description": "Track bugs, tasks, ideas, and other items"
+        },
+        {
+          "name": "launch-new-session",
+          "description": "Spin off a sibling AI session to keep working in parallel"
+        },
+        {
+          "name": "session-cleanup",
+          "description": "Tidy your Sessions board -- fix phases, mark work complete, flag old sessions to archive"
+        },
+        {
+          "name": "nimbalyst-coach",
+          "description": "Review this project and your recent sessions, then suggest extensions, features, and agent-instruction changes"
+        }
+      ]
+    }
+  }
+}

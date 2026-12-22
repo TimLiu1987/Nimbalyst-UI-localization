@@ -1,0 +1,39 @@
+{
+  "openaiApiKey": "",
+  "voiceMode": {
+    "voice": "marin",
+    "submitDelayMs": 1200,
+    "engine": "live",
+    "liveVoice": "marin",
+    "liveControllerModel": "gpt-5.6-terra"
+  },
+  "availableModels": [
+    {
+      "id": "claude-code:opus",
+      "name": "Claude Opus",
+      "provider": "claude-code",
+      "shortName": "Opus 5.5"
+    }
+  ],
+  "defaultModel": "claude-code:opus",
+  "metaAgentEnabled": true,
+  "preferredAgentLanguage": "en",
+  "providers": [
+    {
+      "id": "claude-code",
+      "label": "Claude Agent",
+      "kind": "agent",
+      "accent": "primary"
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "kind": "chat",
+      "accent": "green"
+    }
+  ],
+  "modelLabels": {
+    "claude-code:opus-4-6": "Opus 4.6"
+  },
+  "version": 1789232410000
+}
