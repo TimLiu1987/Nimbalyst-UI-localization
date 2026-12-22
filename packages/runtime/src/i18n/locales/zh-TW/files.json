@@ -171,5 +171,11 @@
   "Loading plans...": "正在載入計畫…",
   "No plans match your filters": "沒有符合篩選條件的計畫",
   "No plan documents found": "找不到計畫文件",
-  "Go to {{name}} in file tree": "在檔案樹中前往 {{name}}"
+  "Go to {{name}} in file tree": "在檔案樹中前往 {{name}}",
+  "Just now": "剛剛",
+  "{{count}} mins ago": "{{count}} 分鐘前",
+  "{{count}} hrs ago": "{{count}} 小時前",
+  "{{count}} weeks ago": "{{count}} 週前",
+  "{{count}} months ago": "{{count}} 個月前",
+  "{{count}} years ago": "{{count}} 年前"
 }

@@ -20,6 +20,8 @@ Then run `pnpm check:i18n --missing`. The code editor (Monaco) ships its own tra
 | `shell.json` | Navigation gutter and its menus (usage, permissions, account), project trust notice, title bar, project rail, welcome screen |
 | `files.json` | File tree, new file dialogs, plans list, short relative times |
 | `editor.json` | Tabs, editor header, AI change review, conflicts, shared document status |
+| `quick-open.json` | Quick Open and its filters |
+| `dialogs.json` | History, share and feedback dialogs |
 | `native.json` | Native context menu, file dialogs, main-process file errors |
 | `settings.json` | The Language page |
 
@@ -50,4 +52,4 @@ The locale is fixed for the life of a window, so `t()` works at module level and
 
 ## Coverage
 
-Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, and the native menus and dialogs they open. Not yet: the application menu, most Settings pages, the Markdown editor, history and quick open dialogs, the AI chat and transcript, tips and walkthroughs, and extensions.
+Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, Quick Open, and the history, share and feedback dialogs. Not yet: the application menu, most Settings pages, the Markdown editor, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.

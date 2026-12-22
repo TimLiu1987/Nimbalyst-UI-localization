@@ -19,6 +19,7 @@ import { HistoryDialog } from './HistoryDialog';
 import { CollabHistoryDialog } from './CollabHistoryDialog';
 import { restoreHistoryToPersonalPage } from '../CollabMode/usePersonalPageBody';
 import { errorNotificationService } from '../../services/ErrorNotificationService';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface GlobalHistoryDialogProps {
   theme: string;
@@ -41,7 +42,7 @@ export const GlobalHistoryDialog: React.FC<GlobalHistoryDialogProps> = ({ theme,
     } catch (error) {
       console.error('[GlobalHistoryDialog] Failed to restore content:', error);
       errorNotificationService.showError(
-        'Version not restored',
+        t('Version not restored'),
         error instanceof Error ? error.message : String(error),
       );
     }

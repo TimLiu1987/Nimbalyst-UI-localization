@@ -28,6 +28,7 @@ import {
 } from '@floating-ui/react';
 import { windowControlsClearance } from '@nimbalyst/runtime/ui/floating/windowControlsClearance';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface FilterChipOption {
   /** Stored / submitted value, e.g. ".ts" or "bug". */
@@ -78,7 +79,7 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
       options = [],
       history = [],
       freeText = false,
-      placeholder = 'Filter...',
+      placeholder = t('Filter...'),
       onAddToHistory,
       onRemoveFromHistory,
       resolveLabel,
@@ -142,11 +143,11 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
             : 'bg-nim-secondary border-nim text-nim-muted hover:text-nim hover:bg-nim-hover'
         }`}
         onClick={() => setOpen((o) => !o)}
-        title={value ? `${label}: ${displayValue}` : label}
+        title={value ? t('{{label}}: {{value}}', { label, value: displayValue ?? '' }) : label}
         tabIndex={-1}
       >
-        <span className="font-medium">{label}:</span>
-        <span className="truncate max-w-[140px]">{displayValue ?? 'Any'}</span>
+        <span className="font-medium">{t('{{label}}:', { label })}</span>
+        <span className="truncate max-w-[140px]">{displayValue ?? t('Any')}</span>
         {value && (
           <span
             role="button"
@@ -156,7 +157,7 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
               e.stopPropagation();
               handlePick(null);
             }}
-            title="Clear filter"
+            title={t('Clear filter')}
           >
             <MaterialSymbol icon="close" size={10} />
           </span>
@@ -177,12 +178,12 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
               className="w-full text-left px-3 py-1.5 text-sm rounded cursor-pointer text-nim-muted hover:bg-nim-hover hover:text-nim"
               onClick={() => handlePick(null)}
             >
-              Any
+              {t('Any')}
             </button>
 
             {options.length > 0 && (
               <>
-                <MenuHeader>Options</MenuHeader>
+                <MenuHeader>{t('Options')}</MenuHeader>
                 {options.map((opt) => (
                   <button
                     key={opt.value}
@@ -212,7 +213,7 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
 
             {history.length > 0 && (
               <>
-                <MenuHeader>Recent</MenuHeader>
+                <MenuHeader>{t('Recent')}</MenuHeader>
                 {history.map((entry) => (
                   <div
                     key={entry}
@@ -234,7 +235,7 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
                           e.stopPropagation();
                           onRemoveFromHistory(entry);
                         }}
-                        title="Remove from history"
+                        title={t('Remove from history')}
                       >
                         <MaterialSymbol icon="close" size={12} />
                       </button>
@@ -246,7 +247,7 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
 
             {freeText && (
               <>
-                <MenuHeader>Custom</MenuHeader>
+                <MenuHeader>{t('Custom')}</MenuHeader>
                 <div className="px-2 pb-1">
                   <input
                     type="text"
@@ -256,6 +257,8 @@ export const FilterChip = forwardRef<FilterChipHandle, FilterChipProps>(
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
+                      // Enter and Escape belong to the IME while it is composing.
+                      if (e.nativeEvent.isComposing) return;
                       if (e.key === 'Enter') {
                         e.preventDefault();
                         handleCommitDraft();

@@ -70,6 +70,7 @@ import { getTypeIcon } from '@nimbalyst/runtime/plugins/TrackerPlugin/components
 import { revealEditorPosition } from './TabEditor/editorRevealCommand';
 import { parseFileMask, matchesFileMask } from '@nimbalyst/extension-sdk/file-mask';
 import type { TrackerItem } from '@nimbalyst/runtime/core/DocumentService';
+import { DEFAULT_LOCALE, getLocale, t } from '@nimbalyst/runtime/i18n';
 
 import { attachWorkspaceFolderWithPicker } from '../store/actions/workspaceFolders';
 import { openFolderAsProject, switchToProject, PROJECT_LIMIT_WARNING } from '../store/actions/railProjects';
@@ -109,23 +110,23 @@ interface DisabledTabSpec {
 // engine is running (soft launch — hidden otherwise).
 const MEMORY_TAB_SPEC: TabSpec = {
   id: 'search',
-  label: 'Memory',
+  label: t('Memory'),
   shortcut: KeyboardShortcuts.window.globalSearch,
 };
 
 const TEAM_TAB_SPEC: TabSpec = {
   id: 'team',
-  label: 'Team',
+  label: t('Team'),
   shortcut: KeyboardShortcuts.window.teamQuickOpen,
 };
 
 const TAB_SPECS: TabSpec[] = [
-  { id: 'files', label: 'Files', shortcut: KeyboardShortcuts.file.open },
-  { id: 'in-files', label: 'In Files', shortcut: KeyboardShortcuts.window.contentSearch },
-  { id: 'sessions', label: 'Sessions', shortcut: KeyboardShortcuts.window.sessionQuickOpen },
-  { id: 'prompts', label: 'Prompts', shortcut: KeyboardShortcuts.window.promptQuickOpen },
-  { id: 'projects', label: 'Projects', shortcut: KeyboardShortcuts.window.projectQuickOpen },
-  { id: 'trackers', label: 'Trackers' },
+  { id: 'files', label: t('Files'), shortcut: KeyboardShortcuts.file.open },
+  { id: 'in-files', label: t('In Files'), shortcut: KeyboardShortcuts.window.contentSearch },
+  { id: 'sessions', label: t('Sessions'), shortcut: KeyboardShortcuts.window.sessionQuickOpen },
+  { id: 'prompts', label: t('Prompts'), shortcut: KeyboardShortcuts.window.promptQuickOpen },
+  { id: 'projects', label: t('Projects'), shortcut: KeyboardShortcuts.window.projectQuickOpen },
+  { id: 'trackers', label: t('Trackers') },
 ];
 
 const FUTURE_TABS: DisabledTabSpec[] = [];
@@ -164,24 +165,24 @@ const FILE_EXT_OPTIONS: FilterChipOption[] = [
   { value: '*.js,*.jsx,*.mjs,*.cjs', label: 'JavaScript' },
   { value: '*.md,*.mdx', label: 'Markdown' },
   { value: '*.json', label: 'JSON' },
-  { value: '*.css,*.scss,*.less', label: 'Styles' },
+  { value: '*.css,*.scss,*.less', label: t('Styles') },
   { value: '*.html,*.htm', label: 'HTML' },
   { value: '*.py', label: 'Python' },
   { value: '*.go', label: 'Go' },
   { value: '*.rs', label: 'Rust' },
   { value: '*.swift', label: 'Swift' },
-  { value: '*.yaml,*.yml,*.toml', label: 'Config' },
+  { value: '*.yaml,*.yml,*.toml', label: t('Config') },
 ];
 
 // Default tracker types shown in the Trackers tab filter chip. Fetched
 // dynamically from `trackerSchema.getAll()` at runtime; this is the fallback.
 const DEFAULT_TRACKER_TYPE_OPTIONS: FilterChipOption[] = [
-  { value: 'bug', label: 'Bug', icon: 'bug_report' },
-  { value: 'task', label: 'Task', icon: 'task_alt' },
-  { value: 'plan', label: 'Plan', icon: 'flag' },
-  { value: 'idea', label: 'Idea', icon: 'lightbulb' },
-  { value: 'decision', label: 'Decision', icon: 'gavel' },
-  { value: 'feature', label: 'Feature', icon: 'auto_awesome' },
+  { value: 'bug', label: t('Bug'), icon: 'bug_report' },
+  { value: 'task', label: t('Task'), icon: 'task_alt' },
+  { value: 'plan', label: t('Plan'), icon: 'flag' },
+  { value: 'idea', label: t('Idea'), icon: 'lightbulb' },
+  { value: 'decision', label: t('Decision'), icon: 'gavel' },
+  { value: 'feature', label: t('Feature'), icon: 'auto_awesome' },
 ];
 
 const RECENT_FILE_EXT_KEY = 'unifiedQuickOpen.recentFileMasks';
@@ -199,14 +200,14 @@ interface SemanticSearchScopeSpec {
 }
 
 const SEMANTIC_SEARCH_SCOPES: SemanticSearchScopeSpec[] = [
-  { id: 'all', label: 'All' },
+  { id: 'all', label: t('All') },
   {
     id: 'docs',
-    label: 'Docs',
+    label: t('Docs'),
     sourceClasses: ['design', 'docs', 'plans', 'claude', 'facts'],
   },
-  { id: 'trackers', label: 'Trackers', sourceClasses: ['trackers'] },
-  { id: 'sessions', label: 'Sessions', sourceClasses: ['sessions'] },
+  { id: 'trackers', label: t('Trackers'), sourceClasses: ['trackers'] },
+  { id: 'sessions', label: t('Sessions'), sourceClasses: ['sessions'] },
 ];
 
 // Files-tab source scope. Only rendered for team workspaces that actually have
@@ -214,9 +215,9 @@ const SEMANTIC_SEARCH_SCOPES: SemanticSearchScopeSpec[] = [
 type FileSourceScope = 'all' | 'local' | 'shared';
 
 const FILE_SOURCE_SCOPES: ReadonlyArray<ScopeBubbleSpec<FileSourceScope>> = [
-  { id: 'all', label: 'All' },
-  { id: 'local', label: 'Local' },
-  { id: 'shared', label: 'Shared' },
+  { id: 'all', label: t('All') },
+  { id: 'local', label: t('Local') },
+  { id: 'shared', label: t('Shared') },
 ];
 
 function toFileSourceScope(stored: string | null): FileSourceScope {
@@ -535,6 +536,8 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Keys belong to the IME while it is composing. Each pane checks this too.
+      if (e.isComposing) return;
       // Cycle tabs with Tab / Shift+Tab
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -603,23 +606,25 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
   const placeholder =
     activeTab === 'search'
       ? memoryScope === 'trackers'
-        ? 'Search trackers by title, key, or meaning...'
+        ? t('Search trackers by title, key, or meaning...')
         : memoryScope === 'docs'
-          ? 'Search indexed docs by meaning...'
+          ? t('Search indexed docs by meaning...')
           : memoryScope === 'sessions'
-            ? 'Search indexed sessions by meaning...'
-            : 'Search project memory — docs, trackers, sessions...'
+            ? t('Search indexed sessions by meaning...')
+            : t('Search project memory — docs, trackers, sessions...')
       : activeTab === 'team'
-        ? 'Search shared team documents...'
+        ? t('Search shared team documents...')
       : activeTab === 'projects'
-        ? 'Search projects...'
+        ? t('Search projects...')
         : activeTab === 'in-files'
-          ? 'Search in file contents...'
+          ? t('Search in file contents...')
           : activeTab === 'sessions'
-            ? 'Search sessions... (@ to filter by file edited)'
+            ? t('Search sessions... (@ to filter by file edited)')
             : activeTab === 'prompts'
-              ? 'Search prompts...'
-              : 'Search files...';
+              ? t('Search prompts...')
+              : activeTab === 'trackers'
+                ? t('Search trackers...')
+                : t('Search files...');
 
   return (
     <>
@@ -705,11 +710,11 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
             <div
               key={tab.id}
               className="unified-quick-open-tab future flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-1.5 text-[13px] font-medium whitespace-nowrap border-b-2 border-transparent text-nim-faint italic cursor-not-allowed opacity-60"
-              title="Coming soon"
+              title={t('Coming soon')}
             >
               <span>{tab.label}</span>
               <span className="text-[9px] uppercase tracking-wide text-nim-faint not-italic">
-                soon
+                {t('soon')}
               </span>
             </div>
           ))}
@@ -735,17 +740,17 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
                 (sessionContentStatus === 'searching' ? (
                   <span className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-nim-faint pointer-events-none">
                     <MaterialSymbol icon="progress_activity" size={13} className="animate-spin" />
-                    Searching messages...
+                    {t('Searching messages...')}
                   </span>
                 ) : sessionContentStatus === 'results' ? (
                   <button
                     type="button"
                     className="unified-quick-open-content-search-active absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-[var(--nim-primary)] bg-transparent border-none cursor-pointer px-2 py-1 rounded transition-colors duration-150 hover:bg-nim-hover"
                     onClick={() => setSessionContentClearNonce((n) => n + 1)}
-                    title="Back to title search"
+                    title={t('Back to title search')}
                   >
                     <MaterialSymbol icon="manage_search" size={13} />
-                    Message matches
+                    {t('Message matches')}
                     <MaterialSymbol icon="close" size={12} />
                   </button>
                 ) : (
@@ -753,15 +758,15 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
                     type="button"
                     className="unified-quick-open-content-search-hint absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-nim-muted bg-transparent border-none cursor-pointer px-2 py-1 rounded transition-colors duration-150 hover:bg-nim-hover hover:text-[var(--nim-primary)]"
                     onClick={() => setSessionContentNonce((n) => n + 1)}
-                    title="Press Shift+Tab to search message contents"
+                    title={t('Press Shift+Tab to search message contents')}
                   >
-                    ⇧⇥ Search contents
+                    ⇧⇥ {t('Search contents')}
                   </button>
                 ))}
             </div>
             {(activeTab === 'files' || activeTab === 'in-files') && (
               <FilterChip
-                label="Mask"
+                label={t('Mask')}
                 value={fileExtFilter}
                 onChange={setFileExtFilter}
                 options={FILE_EXT_OPTIONS}
@@ -776,7 +781,7 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
               (activeTab === 'search' && memoryScope === 'trackers')) && (
               <FilterChip
                 ref={trackerTypeFilterRef}
-                label="Type"
+                label={t('Type')}
                 value={trackerTypeFilter}
                 onChange={setTrackerTypeFilter}
                 options={DEFAULT_TRACKER_TYPE_OPTIONS}
@@ -830,7 +835,7 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
                 <ScopeBubbles
                   rootClassName="files-source-scopes"
                   itemClassName="files-source-scope"
-                  label="Show"
+                  label={t('Show')}
                   scopes={FILE_SOURCE_SCOPES}
                   scope={fileSourceScope}
                   defaultScope="all"
@@ -931,17 +936,17 @@ export const UnifiedQuickOpen: React.FC<UnifiedQuickOpenProps> = ({
         {/* Footer */}
         <div className="unified-quick-open-footer flex justify-between gap-3 px-4 py-2 border-t border-nim bg-nim-secondary">
           <div className="flex gap-4 flex-wrap">
-            <FooterHint kbd="↑↓" label="Navigate" />
+            <FooterHint kbd="↑↓" label={t('Navigate')} />
             <FooterHint
               kbd="Enter"
-              label={activeTab === 'prompts' ? 'Open at this prompt' : 'Open'}
+              label={activeTab === 'prompts' ? t('Open at this prompt') : t('Open')}
             />
-            <FooterHint kbd="Tab" label="Next tab" />
+            <FooterHint kbd="Tab" label={t('Next tab')} />
             {(activeTab === 'trackers' ||
               (activeTab === 'search' && memoryScope === 'trackers')) && (
-              <FooterHint kbd="Ctrl+T" label="Type" />
+              <FooterHint kbd="Ctrl+T" label={t('Type')} />
             )}
-            <FooterHint kbd="Esc" label="Close" />
+            <FooterHint kbd="Esc" label={t('Close')} />
           </div>
         </div>
       </div>
@@ -1061,6 +1066,7 @@ const SharedDocsPane: React.FC<SharedDocsPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'ArrowDown':
@@ -1096,7 +1102,7 @@ const SharedDocsPane: React.FC<SharedDocsPaneProps> = memo(({
     >
       {displayDocuments.length === 0 ? (
         <div className="p-10 text-center text-nim-faint">
-          {query ? 'No matching team documents' : 'No shared team documents yet'}
+          {query ? t('No matching team documents') : t('No shared team documents yet')}
         </div>
       ) : (
         <ul
@@ -1135,15 +1141,15 @@ const SharedDocsPane: React.FC<SharedDocsPaneProps> = memo(({
                 {isChanged && (
                   <span
                     className="shared-docs-quick-open-unread w-2 h-2 rounded-full bg-[var(--nim-primary)] shrink-0"
-                    aria-label="New or changed"
-                    title="New or changed"
+                    aria-label={t('New or changed')}
+                    title={t('New or changed')}
                   />
                 )}
                 {isFavorite && (
                   <span
                     className="shared-docs-quick-open-favorite shrink-0 text-[var(--nim-warning)]"
-                    aria-label="Favorite"
-                    title="Favorite"
+                    aria-label={t('Favorite')}
+                    title={t('Favorite')}
                   >
                     <MaterialSymbol icon="star" size={16} fill />
                   </span>
@@ -1393,6 +1399,7 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'ArrowDown':
@@ -1422,10 +1429,10 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
       {displayFiles.length === 0 ? (
         <div className="p-10 text-center text-nim-faint">
           {isSearching
-            ? 'Searching...'
+            ? t('Searching...')
             : sourceScope === 'shared'
-              ? query ? 'No shared documents found' : 'No shared documents'
-              : query ? 'No files found' : 'No recent files'}
+              ? query ? t('No shared documents found') : t('No shared documents')
+              : query ? t('No files found') : t('No recent files')}
         </div>
       ) : (
         <ul
@@ -1460,7 +1467,7 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
                       : file.path;
                     onShowFileSessions(relativePath);
                   }}
-                  title="Show sessions that edited this file"
+                  title={t('Show sessions that edited this file')}
                 >
                   <MaterialSymbol icon="history" size={16} />
                 </button>
@@ -1477,15 +1484,15 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
                 )}
                 {file.type === 'directory' ? file.name + '/' : file.name}
                 {file.source === 'shared' && (
-                  <span className="nim-badge-primary text-[10px]">Shared</span>
+                  <span className="nim-badge-primary text-[10px]">{t('Shared')}</span>
                 )}
                 {file.isRecent && !query && (
-                  <span className="nim-badge-primary text-[10px]">Recent</span>
+                  <span className="nim-badge-primary text-[10px]">{t('Recent')}</span>
                 )}
               </div>
               <div className="text-xs mt-0.5 overflow-hidden text-ellipsis whitespace-nowrap text-nim-faint">
                 {file.source === 'shared'
-                  ? getCollabParentPath(file.path) || 'Team'
+                  ? getCollabParentPath(file.path) || t('Team')
                   : getRelativeDir(file.path, workspacePath)}
               </div>
             </li>
@@ -1651,6 +1658,7 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'ArrowDown':
@@ -1680,12 +1688,12 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
       {displayResults.length === 0 ? (
         <div className="p-10 text-center text-nim-faint">
           {isSearching
-            ? 'Searching file contents...'
+            ? t('Searching file contents...')
             : query
               ? extFilter
-                ? `No matches with ${extFilter}`
-                : 'No matches'
-              : 'Type to search file contents'}
+                ? t('No matches with {{filter}}', { filter: extFilter })
+                : t('No matches')
+              : t('Type to search file contents')}
         </div>
       ) : (
         <ul
@@ -1709,7 +1717,7 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
                 {file.name}
                 {file.matches && file.matches.length > 0 && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded text-white font-semibold uppercase bg-[var(--nim-accent-purple)]">
-                    {file.matches.length} match{file.matches.length > 1 ? 'es' : ''}
+                    {t('{{count}} matches', { count: file.matches.length })}
                   </span>
                 )}
               </div>
@@ -1723,7 +1731,7 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
                       key={i}
                       className="text-xs leading-snug mb-1 block overflow-hidden text-ellipsis whitespace-nowrap text-nim-muted"
                     >
-                      <span className="mr-2 font-medium text-nim-faint">Line {m.line}:</span>
+                      <span className="mr-2 font-medium text-nim-faint">{t('Line {{number}}:', { number: m.line })}</span>
                       <span>
                         {m.text.substring(0, m.start)}
                         <mark className="px-0.5 rounded font-semibold bg-[var(--nim-highlight-bg)] text-[var(--nim-highlight-text)]">
@@ -1735,7 +1743,7 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
                   ))}
                   {file.matches.length > 2 && (
                     <div className="text-[11px] italic mt-1 text-nim-faint">
-                      ...and {file.matches.length - 2} more
+                      {t('...and {{count}} more', { count: file.matches.length - 2 })}
                     </div>
                   )}
                 </div>
@@ -1759,27 +1767,30 @@ const SessionStatusIndicator = memo<{ sessionId: string }>(({ sessionId }) => {
 
   if (isProcessing) {
     return (
-      <div className="flex items-center justify-center w-5 h-5 text-[var(--nim-primary)] opacity-80" title="Processing...">
+      <div className="flex items-center justify-center w-5 h-5 text-[var(--nim-primary)] opacity-80" title={t('Processing...')}>
         <MaterialSymbol icon="progress_activity" size={14} className="animate-spin" />
       </div>
     );
   }
   if (hasPendingPrompt) {
     return (
-      <div className="flex items-center justify-center w-5 h-5 text-[var(--nim-warning)] animate-pulse" title="Waiting for your response">
+      <div className="flex items-center justify-center w-5 h-5 text-[var(--nim-warning)] animate-pulse" title={t('Waiting for your response')}>
         <MaterialSymbol icon="help" size={14} />
       </div>
     );
   }
   if (hasUnread) {
     return (
-      <div className="flex items-center justify-center w-5 h-5 text-[var(--nim-primary)]" title="Unread response">
+      <div className="flex items-center justify-center w-5 h-5 text-[var(--nim-primary)]" title={t('Unread response')}>
         <MaterialSymbol icon="circle" size={8} fill />
       </div>
     );
   }
   return null;
 });
+
+/** Shown for a session without a title, and what a title search matches it by. */
+const UNTITLED_SESSION_LABEL = t('New conversation');
 
 interface SessionsPaneProps {
   isOpen: boolean;
@@ -1954,7 +1965,7 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
     if (!visibleQuery.trim()) return allSessions;
     const q = visibleQuery.toLowerCase();
     return allSessions.filter((s) =>
-      (s.title || 'New conversation').toLowerCase().includes(q),
+      (s.title || UNTITLED_SESSION_LABEL).toLowerCase().includes(q),
     );
   }, [allSessions, visibleQuery, fileFilter, fileFilteredIds, isFileSearchMode, contentResults]);
 
@@ -1995,6 +2006,7 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (showTypeahead) {
         switch (e.key) {
@@ -2065,7 +2077,7 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
     <div className="sessions-pane flex-1 flex flex-col overflow-hidden">
       {fileFilter && (
         <div className="flex items-center gap-2 px-4 py-1.5 text-xs text-nim-muted border-b border-nim bg-[var(--nim-accent-subtle)]">
-          <span className="text-nim-faint">Filtered to sessions that edited:</span>
+          <span className="text-nim-faint">{t('Filtered to sessions that edited:')}</span>
           <span
             className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[rgba(0,122,255,0.15)] text-[var(--nim-primary)] text-xs max-w-[60%]"
             title={fileFilter}
@@ -2078,7 +2090,7 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
                 setFileFilter(null);
                 setQuery('');
               }}
-              title="Clear file filter"
+              title={t('Clear file filter')}
             >
               <MaterialSymbol icon="close" size={12} />
             </button>
@@ -2090,7 +2102,7 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
           <ul className={`list-none m-0 p-0 ${mouseHasMoved ? '' : 'pointer-events-none'}`}>
             {fileOptions.length === 0 ? (
               <li className="py-6 px-4 text-center text-nim-faint text-sm">
-                {fileSearchQuery ? 'No files found' : 'Type to search files...'}
+                {fileSearchQuery ? t('No files found') : t('Type to search files...')}
               </li>
             ) : (
               fileOptions.slice(0, 20).map((option, index) => (
@@ -2128,10 +2140,10 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
         ) : displaySessions.length === 0 ? (
           <div className="p-10 text-center text-nim-faint">
             {fileFilter
-              ? `No sessions edited ${fileFilter}`
+              ? t('No sessions edited {{file}}', { file: fileFilter })
               : query
-                ? 'No sessions found'
-                : 'No recent sessions'}
+                ? t('No sessions found')
+                : t('No recent sessions')}
           </div>
         ) : (
           <ul
@@ -2156,20 +2168,20 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-nim flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-                    {session.title || 'New conversation'}
+                    {session.title || UNTITLED_SESSION_LABEL}
                     {session.parentSessionId && (
                       <span className="shrink-0 text-[10px] py-0.5 px-1.5 rounded font-semibold bg-[var(--nim-primary)] text-white">
-                        In Workstream
+                        {t('In Workstream')}
                       </span>
                     )}
                     {session.worktreeId && (
                       <span className="shrink-0 text-[10px] py-0.5 px-1.5 rounded font-semibold bg-[var(--nim-success)] text-white">
-                        Worktree
+                        {t('Worktree')}
                       </span>
                     )}
                     {session.messageCount > 0 && (
                       <span className="shrink-0 text-[10px] py-0.5 px-1.5 rounded font-semibold bg-nim-faint text-white">
-                        {session.messageCount} msg{session.messageCount !== 1 ? 's' : ''}
+                        {t('{{count}} msgs', { count: session.messageCount })}
                       </span>
                     )}
                   </div>
@@ -2181,7 +2193,7 @@ const SessionsPane: React.FC<SessionsPaneProps> = memo(({
                   {session.uncommittedCount !== undefined && session.uncommittedCount > 0 && (
                     <span
                       className="shrink-0 text-[10px] py-0.5 px-1.5 rounded font-semibold bg-[rgba(245,158,11,0.15)] text-[var(--nim-warning)]"
-                      title={`${session.uncommittedCount} uncommitted change${session.uncommittedCount !== 1 ? 's' : ''}`}
+                      title={t('{{count}} uncommitted changes', { count: session.uncommittedCount })}
                     >
                       {session.uncommittedCount}
                     </span>
@@ -2215,9 +2227,9 @@ interface PromptItem {
 type PromptActorScope = 'all' | 'human' | 'agent';
 
 const PROMPT_ACTOR_SCOPES: Array<{ id: PromptActorScope; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'human', label: 'Me' },
-  { id: 'agent', label: 'Agents' },
+  { id: 'all', label: t('All') },
+  { id: 'human', label: t('Me') },
+  { id: 'agent', label: t('Agents') },
 ];
 
 interface PromptActorBubblesProps {
@@ -2232,9 +2244,9 @@ const PromptActorBubbles: React.FC<PromptActorBubblesProps> = memo(({
   <div
     className="prompt-actor-scopes shrink-0 flex items-center gap-1.5 px-3 py-2 border-b border-nim bg-nim-secondary"
     role="group"
-    aria-label="Prompts from"
+    aria-label={t('Prompts from')}
   >
-    <span className="mr-1 text-xs text-nim-faint">Prompts from</span>
+    <span className="mr-1 text-xs text-nim-faint">{t('Prompts from')}</span>
     {PROMPT_ACTOR_SCOPES.map((candidate) => {
       const active = candidate.id === scope;
       return (
@@ -2383,6 +2395,7 @@ const PromptsPane: React.FC<PromptsPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         const p = displayPrompts[selectedIndex];
@@ -2422,16 +2435,16 @@ const PromptsPane: React.FC<PromptsPaneProps> = memo(({
             className="absolute top-2 left-1/2 -translate-x-1/2 z-10 py-1 px-3 rounded-full text-[11px] font-medium bg-[var(--nim-success)] text-white shadow"
             data-testid="prompt-quick-open-copied-toast"
           >
-            Copied to clipboard
+            {t('Copied to clipboard')}
           </div>
         )}
         {displayPrompts.length === 0 ? (
           <div className="p-10 text-center text-nim-faint">
             {isLoading
-              ? 'Loading...'
+              ? t('Loading...')
               : query || actorScope !== 'all'
-                ? 'No prompts found'
-                : 'No recent prompts'}
+                ? t('No prompts found')
+                : t('No recent prompts')}
           </div>
         ) : (
           <ul
@@ -2463,7 +2476,7 @@ const PromptsPane: React.FC<PromptsPaneProps> = memo(({
                     {prompt.sessionTitle}
                     {prompt.parentSessionId && (
                       <span className="shrink-0 text-[10px] py-0.5 px-1.5 bg-[var(--nim-primary)] text-white rounded font-semibold">
-                        In Workstream
+                        {t('In Workstream')}
                       </span>
                     )}
                   </span>
@@ -2583,10 +2596,13 @@ const ProjectsPane: React.FC<ProjectsPaneProps> = memo(({
       project,
     }));
     const q = visibleQuery.trim().toLowerCase();
-    const matches = (keywords: string[]) => !q || keywords.some((word) => word.includes(q));
+    // The keywords are English, so a translated title has to be searchable itself.
+    const matches = (keywords: string[], { title }: { title: string }) => !q
+      || keywords.some((word) => word.includes(q))
+      || (getLocale() !== DEFAULT_LOCALE && title.toLowerCase().includes(q));
     const actions: ProjectsPaneRow[] = [];
-    if (currentWorkspacePath && matches(ATTACH_FOLDER_KEYWORDS)) actions.push({ kind: 'attach' });
-    if (matches(OPEN_FOLDER_KEYWORDS)) actions.push({ kind: 'open-folder' });
+    if (currentWorkspacePath && matches(ATTACH_FOLDER_KEYWORDS, PROJECTS_PANE_ACTIONS.attach)) actions.push({ kind: 'attach' });
+    if (matches(OPEN_FOLDER_KEYWORDS, PROJECTS_PANE_ACTIONS['open-folder'])) actions.push({ kind: 'open-folder' });
     return [...actions, ...projectRows];
   }, [displayProjects, currentWorkspacePath, visibleQuery]);
 
@@ -2628,6 +2644,7 @@ const ProjectsPane: React.FC<ProjectsPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'ArrowDown':
@@ -2656,7 +2673,7 @@ const ProjectsPane: React.FC<ProjectsPaneProps> = memo(({
     <div className="projects-pane flex-1 overflow-y-auto">
       {rows.length === 0 ? (
         <div className="p-10 text-center text-nim-faint">
-          {query ? 'No projects found' : 'No recent projects'}
+          {query ? t('No projects found') : t('No recent projects')}
         </div>
       ) : (
         <ul
@@ -2694,14 +2711,14 @@ const PROJECTS_PANE_ACTIONS = {
   attach: {
     className: 'projects-pane-attach',
     icon: 'create_new_folder',
-    title: 'Attach Folder to Workspace...',
-    subtitle: 'Browse it here and let agents read it, without leaving this project',
+    title: t('Attach Folder to Workspace...'),
+    subtitle: t('Browse it here and let agents read it, without leaving this project'),
   },
   'open-folder': {
     className: 'projects-pane-open-folder',
     icon: 'folder_open',
-    title: 'Open Folder as Project...',
-    subtitle: 'Choose a folder to open as its own project',
+    title: t('Open Folder as Project...'),
+    subtitle: t('Choose a folder to open as its own project'),
   },
 } as const;
 
@@ -2763,12 +2780,12 @@ const ProjectRow: React.FC<{
                   {project.name}
                   {project.isCurrent && (
                     <span className="shrink-0 text-[10px] py-0.5 px-1.5 rounded font-semibold bg-[var(--nim-primary)] text-white">
-                      Current
+                      {t('Current')}
                     </span>
                   )}
                   {project.isOpen && !project.isCurrent && (
                     <span className="shrink-0 text-[10px] py-0.5 px-1.5 rounded font-semibold bg-[var(--nim-success)] text-white">
-                      Open
+                      {t('Open')}
                     </span>
                   )}
                 </div>
@@ -2791,7 +2808,7 @@ const MemoryScopeBubbles: React.FC<{
   <ScopeBubbles
     rootClassName="memory-search-scopes"
     itemClassName="memory-search-scope"
-    label="Search in"
+    label={t('Search in')}
     scopes={SEMANTIC_SEARCH_SCOPES}
     scope={scope}
     defaultScope="all"
@@ -2811,14 +2828,28 @@ interface SearchPaneProps {
   onClose: () => void;
 }
 
+const SEMANTIC_SEARCH_PROMPT: Record<SemanticSearchScope, string> = {
+  all: t('Search trackers, documents, and sessions by meaning'),
+  docs: t('Search indexed documents by meaning'),
+  trackers: t('Search trackers by meaning'),
+  sessions: t('Search sessions by meaning'),
+};
+
+const NO_SEMANTIC_MATCHES: Record<SemanticSearchScope, string> = {
+  all: t('No semantic matches in trackers, documents, and sessions'),
+  docs: t('No semantic matches in indexed documents'),
+  trackers: t('No semantic matches in trackers'),
+  sessions: t('No semantic matches in sessions'),
+};
+
 function refTypeLabel(result: SemanticSearchResult): string {
   switch (result.refType) {
     case 'tracker':
-      return 'Tracker';
+      return t('Tracker');
     case 'session':
-      return 'Session';
+      return t('Session');
     case 'doc-file':
-      return 'Document';
+      return t('Document');
     default:
       return result.sourceClass || result.refType;
   }
@@ -2970,6 +3001,7 @@ const SearchPane: React.FC<SearchPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'ArrowDown':
@@ -2995,22 +3027,16 @@ const SearchPane: React.FC<SearchPaneProps> = memo(({
   }, [isOpen, isActive, results, selectedIndex, handleSelect, onClose]);
 
   const hasQuery = !!visibleQuery.trim();
-  const emptySearchLabel =
-    scope === 'all'
-      ? 'trackers, documents, and sessions'
-      : scope === 'docs'
-        ? 'indexed documents'
-        : scope;
 
   return (
     <div className="search-pane flex-1 overflow-y-auto">
       {results.length === 0 ? (
         <div className="p-10 text-center text-nim-faint">
           {!hasQuery
-            ? `Search ${emptySearchLabel} by meaning`
+            ? SEMANTIC_SEARCH_PROMPT[scope]
             : isLoading
-              ? 'Searching...'
-              : `No semantic matches in ${emptySearchLabel}`}
+              ? t('Searching...')
+              : NO_SEMANTIC_MATCHES[scope]}
         </div>
       ) : (
         <ul
@@ -3049,7 +3075,7 @@ const SearchPane: React.FC<SearchPaneProps> = memo(({
               {result.signals?.dense && (
                 <div
                   className="shrink-0 mt-0.5 text-nim-faint"
-                  title="Semantic match"
+                  title={t('Semantic match')}
                 >
                   <MaterialSymbol icon="auto_awesome" size={13} />
                 </div>
@@ -3212,6 +3238,7 @@ const TrackersPane: React.FC<TrackersPaneProps> = memo(({
   useEffect(() => {
     if (!isOpen || !isActive) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'ArrowDown':
@@ -3241,12 +3268,12 @@ const TrackersPane: React.FC<TrackersPaneProps> = memo(({
       {displayItems.length === 0 ? (
         <div className="p-10 text-center text-nim-faint">
           {isLoading
-            ? 'Loading trackers...'
+            ? t('Loading trackers...')
             : isSemanticSearching
-              ? 'Searching trackers...'
+              ? t('Searching trackers...')
             : query || typeFilter
-              ? 'No matching trackers'
-              : 'No trackers yet'}
+              ? t('No matching trackers')
+              : t('No trackers yet')}
         </div>
       ) : (
         <ul

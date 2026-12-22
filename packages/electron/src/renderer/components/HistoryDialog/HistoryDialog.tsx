@@ -1,6 +1,8 @@
 import { track } from '../../analytics/track';
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { ProviderIcon, MarkdownEditor, MonacoEditor } from '@nimbalyst/runtime';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { ProviderIcon } from '@nimbalyst/runtime/ui/icons/ProviderIcons';
+import { MarkdownEditor } from '@nimbalyst/runtime/editors/MarkdownEditor';
+import { MonacoEditor } from '@nimbalyst/runtime/editors/MonacoEditor';
 import { useHistory } from '../../hooks/useHistory';
 import { DiffPreviewEditor, type DiffNavigationState } from './DiffPreviewEditor';
 import { TextDiffViewer, type TextDiffNavigationState } from './TextDiffViewer';
@@ -12,6 +14,8 @@ import { getFileName } from '../../utils/pathUtils';
 import { getRelativeTimeString } from '../../utils/dateFormatting';
 import { nimAssetUrl } from '../../utils/assetUrl';
 import { requestConfirmation } from '../../dialogs/requestConfirmation';
+import { t } from '@nimbalyst/runtime/i18n';
+import { formatVersionLabel, snapshotTypeLabel } from './snapshotLabels';
 
 interface HistoryDialogProps {
   isOpen: boolean;
@@ -34,10 +38,17 @@ const getSnapshotId = (snapshot: { timestamp: string; baseMarkdownHash: string }
   return `${snapshot.timestamp}-${snapshot.baseMarkdownHash}-${index}`;
 };
 
+/** The list position is the last segment of a snapshot ID. */
+const snapshotIndex = (snapshotId: string) => parseInt(snapshotId.slice(snapshotId.lastIndexOf('-') + 1));
+
 export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'light', workspacePath, onOpenSessionInChat }: HistoryDialogProps) {
   const { snapshots, loading, refreshSnapshots, loadSnapshot, deleteSnapshot } = useHistory(filePath);
   const [selectedVersions, setSelectedVersions] = useState<VersionSelection[]>([]);
-  const [previewContent, setPreviewContent] = useState<string>('');
+  // Tied to its snapshot, so Restore can never write a version other than the selected one.
+  const [loadedVersion, setLoadedVersion] = useState<{ timestamp: string; content: string } | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  // Responses to anything but the latest request are ignored.
+  const previewRequestRef = useRef(0);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [diffMode, setDiffMode] = useState(false);
   const [richView, setRichView] = useState(true);
@@ -137,7 +148,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
           for (const session of sessions) {
             if (sessionIds.has(session.id)) {
               info[session.id] = {
-                title: session.title || 'Untitled Session',
+                title: session.title || t('Untitled Session'),
                 provider: session.provider || 'claude'
               };
             }
@@ -155,19 +166,16 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
   }, [isOpen, workspacePath, snapshots]);
 
   useEffect(() => {
-    // Reset selection when dialog opens/closes
-    if (!isOpen) {
-      setSelectedVersions([]);
-      setPreviewContent('');
-      setDiffMode(false);
-      setRichView(true);
-      setViewMode('changes');
-      setVersionAContent('');
-      setVersionBContent('');
-      setVersionAMeta(null);
-      setVersionBMeta(null);
-    }
-  }, [isOpen]);
+    // Reset selection when dialog opens/closes or shows another file
+    setSelectedVersions([]);
+    clearPreview();
+    setRichView(true);
+    setViewMode('changes');
+    setVersionAContent('');
+    setVersionBContent('');
+    setVersionAMeta(null);
+    setVersionBMeta(null);
+  }, [isOpen, filePath]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     // Handle Escape key to close dialog
@@ -191,32 +199,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
     if (selectedVersions.length !== 1) return;
 
     const selection = selectedVersions[0];
-    const idParts = selection.snapshotId.split('-');
-    const selectedIndex = parseInt(idParts[idParts.length - 1]);
-    const previousSnapshot = displayedSnapshots[selectedIndex + 1];
-
-    const reloadPreview = async () => {
-      if (viewMode === 'changes' && previousSnapshot) {
-        await loadDiffMode(previousSnapshot.timestamp, selection.timestamp);
-      } else {
-        // Version mode or no previous - just show content
-        setDiffMode(false);
-        setLoadingPreview(true);
-        try {
-          const content = await loadSnapshot(selection.timestamp);
-          if (content) {
-            setPreviewContent(content);
-          }
-        } catch (error) {
-          console.error('Failed to load snapshot:', error);
-          setPreviewContent('Failed to load snapshot');
-        } finally {
-          setLoadingPreview(false);
-        }
-      }
-    };
-
-    reloadPreview();
+    void loadSelection(selection, snapshotIndex(selection.snapshotId));
   }, [viewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSnapshotSelect = async (snapshotId: string, timestamp: string, clickedIndex: number, isCommandClick: boolean) => {
@@ -227,35 +210,11 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
       // Deselect this version
       const newSelections = selectedVersions.filter(v => v.snapshotId !== snapshotId);
       setSelectedVersions(newSelections);
-      setDiffMode(false);
+      clearPreview();
 
       // If we still have one selection, load based on view mode
       if (newSelections.length === 1) {
-        const remainingSelection = newSelections[0];
-        // Parse the index from the snapshotId (last segment after final dash)
-        const idParts = remainingSelection.snapshotId.split('-');
-        const remainingIndex = parseInt(idParts[idParts.length - 1]);
-        const previousSnapshot = displayedSnapshots[remainingIndex + 1];
-
-        if (viewMode === 'changes' && previousSnapshot) {
-          await loadDiffMode(previousSnapshot.timestamp, remainingSelection.timestamp);
-        } else {
-          // Version mode or no previous - just show content
-          setLoadingPreview(true);
-          try {
-            const content = await loadSnapshot(remainingSelection.timestamp);
-            if (content) {
-              setPreviewContent(content);
-            }
-          } catch (error) {
-            console.error('Failed to load snapshot:', error);
-            setPreviewContent('Failed to load snapshot');
-          } finally {
-            setLoadingPreview(false);
-          }
-        }
-      } else {
-        setPreviewContent('');
+        await loadSelection(newSelections[0], snapshotIndex(newSelections[0].snapshotId));
       }
       return;
     }
@@ -269,7 +228,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
 
         if (newSelections.length === 2) {
           // Two selections - load both and enter diff mode
-          await loadDiffMode(newSelections[0].timestamp, newSelections[1].timestamp);
+          await loadDiff(newSelections[0].timestamp, newSelections[1].timestamp);
         }
       }
       return;
@@ -278,119 +237,111 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
     // Regular click: reset to single selection
     setSelectedVersions([{ snapshotId, timestamp, label: 'A' }]);
 
-    if (viewMode === 'changes') {
-      // Changes mode: show diff with previous version
-      const previousSnapshot = displayedSnapshots[clickedIndex + 1];
-      if (previousSnapshot) {
-        await loadDiffMode(previousSnapshot.timestamp, timestamp);
-      } else {
-        // No previous version - just show the content
-        setDiffMode(false);
-        setLoadingPreview(true);
-        try {
-          const content = await loadSnapshot(timestamp);
-          if (content) {
-            setPreviewContent(content);
-          }
-        } catch (error) {
-          console.error('Failed to load snapshot:', error);
-          setPreviewContent('Failed to load snapshot');
-        } finally {
-          setLoadingPreview(false);
-        }
-      }
-    } else {
-      // Version mode: just show the content
-      setDiffMode(false);
-      setLoadingPreview(true);
-      try {
-        const content = await loadSnapshot(timestamp);
-        if (content) {
-          setPreviewContent(content);
-        }
-      } catch (error) {
-        console.error('Failed to load snapshot:', error);
-        setPreviewContent('Failed to load snapshot');
-      } finally {
-        setLoadingPreview(false);
-      }
-    }
+    await loadSelection({ timestamp }, clickedIndex);
   };
 
-  const loadDiffMode = async (olderTimestamp: string, newerTimestamp: string) => {
+  const clearPreview = () => {
+    previewRequestRef.current += 1;
+    setLoadedVersion(null);
+    setPreviewFailed(false);
+    setLoadingPreview(false);
+    setDiffMode(false);
+  };
+
+  /** Show one selected snapshot: its diff with the previous version, or its content. */
+  const loadSelection = async ({ timestamp }: { timestamp: string }, index: number) => {
+    const previousSnapshot = displayedSnapshots[index + 1];
+    if (viewMode === 'changes' && previousSnapshot) {
+      await loadDiff(previousSnapshot.timestamp, timestamp);
+      return;
+    }
+    setDiffMode(false);
+    await loadPreview(async () => {
+      const content = await loadSnapshot(timestamp);
+      if (content == null) throw new Error('Snapshot has no content');
+      return () => setLoadedVersion({ timestamp, content });
+    });
+  };
+
+  /**
+   * Run a load and show its result, unless a newer one has started since.
+   * Nothing can be restored until it succeeds.
+   */
+  const loadPreview = async (load: () => Promise<() => void>) => {
+    const requestId = ++previewRequestRef.current;
+    setLoadedVersion(null);
+    setPreviewFailed(false);
     setLoadingPreview(true);
     try {
-      // Determine which is older (A should be older)
-      const indexOlder = snapshots.findIndex(s => s.timestamp === olderTimestamp);
-      const indexNewer = snapshots.findIndex(s => s.timestamp === newerTimestamp);
-
-      let actualOlderTimestamp = olderTimestamp;
-      let actualNewerTimestamp = newerTimestamp;
-
-      // In the snapshots list, newer versions come first (index 0 is newest)
-      // So higher index means older
-      if (indexOlder < indexNewer) {
-        actualOlderTimestamp = newerTimestamp;
-        actualNewerTimestamp = olderTimestamp;
-      }
-
-      const snapshotA = snapshots.find(s => s.timestamp === actualOlderTimestamp);
-      const snapshotB = snapshots.find(s => s.timestamp === actualNewerTimestamp);
-
-      const [contentA, contentB] = await Promise.all([
-        loadSnapshot(actualOlderTimestamp),
-        loadSnapshot(actualNewerTimestamp),
-      ]);
-
-      if (contentA != null && contentB != null && snapshotA && snapshotB) {
-        setVersionAContent(contentA);
-        setVersionBContent(contentB);
-        setVersionAMeta({ type: snapshotA.type, timestamp: snapshotA.timestamp });
-        setVersionBMeta({ type: snapshotB.type, timestamp: snapshotB.timestamp });
-        // Set preview content to the newer version for restore functionality
-        setPreviewContent(contentB);
-        setDiffMode(true);
-      } else {
-        console.warn('[HistoryDialog] Diff load skipped: missing content or metadata', {
-          hasContentA: contentA != null,
-          hasContentB: contentB != null,
-          hasSnapshotA: !!snapshotA,
-          hasSnapshotB: !!snapshotB,
-        });
-      }
+      const show = await load();
+      if (requestId !== previewRequestRef.current) return;
+      show();
     } catch (error) {
-      console.error('Failed to load snapshots for diff:', error);
-    } finally {
-      setLoadingPreview(false);
+      console.error('Failed to load snapshot:', error);
+      if (requestId !== previewRequestRef.current) return;
+      setDiffMode(false);
+      setPreviewFailed(true);
     }
+    setLoadingPreview(false);
   };
 
-  const handleRestore = () => {
-    console.log('[HistoryDialog] handleRestore called', {
-      hasPreviewContent: !!previewContent,
-      hasOnRestore: !!onRestore,
-      contentLength: previewContent?.length
-    });
-    if (previewContent && onRestore) {
-      // Track file history restore
-      track('file_history_restored', {
-        fileType,
-      });
-      onRestore(previewContent);
-      onClose();
-    } else {
-      console.error('[HistoryDialog] Cannot restore:', {
-        previewContent: previewContent ? 'exists' : 'missing',
-        onRestore: onRestore ? 'exists' : 'missing'
-      });
+  const loadDiff = (olderTimestamp: string, newerTimestamp: string) => loadPreview(async () => {
+    // Determine which is older (A should be older)
+    const indexOlder = snapshots.findIndex(s => s.timestamp === olderTimestamp);
+    const indexNewer = snapshots.findIndex(s => s.timestamp === newerTimestamp);
+
+    let actualOlderTimestamp = olderTimestamp;
+    let actualNewerTimestamp = newerTimestamp;
+
+    // In the snapshots list, newer versions come first (index 0 is newest)
+    // So higher index means older
+    if (indexOlder < indexNewer) {
+      actualOlderTimestamp = newerTimestamp;
+      actualNewerTimestamp = olderTimestamp;
     }
+
+    const snapshotA = snapshots.find(s => s.timestamp === actualOlderTimestamp);
+    const snapshotB = snapshots.find(s => s.timestamp === actualNewerTimestamp);
+
+    const [contentA, contentB] = await Promise.all([
+      loadSnapshot(actualOlderTimestamp),
+      loadSnapshot(actualNewerTimestamp),
+    ]);
+    if (contentA == null || contentB == null || !snapshotA || !snapshotB) {
+      throw new Error('Missing content or metadata for a diff');
+    }
+
+    return () => {
+      setVersionAContent(contentA);
+      setVersionBContent(contentB);
+      setVersionAMeta({ type: snapshotA.type, timestamp: snapshotA.timestamp });
+      setVersionBMeta({ type: snapshotB.type, timestamp: snapshotB.timestamp });
+      // The newer version is the one Restore writes
+      setLoadedVersion({ timestamp: actualNewerTimestamp, content: contentB });
+      setDiffMode(true);
+    };
+  });
+
+  // Null while loading, after a failure, and while two versions are compared.
+  const selectedContent = selectedVersions.length === 1 && loadedVersion?.timestamp === selectedVersions[0].timestamp
+    ? loadedVersion.content
+    : null;
+
+  const handleRestore = () => {
+    if (!selectedContent || !onRestore) return;
+    // Track file history restore
+    track('file_history_restored', {
+      fileType,
+    });
+    onRestore(selectedContent);
+    onClose();
   };
 
   const handleDelete = async (snapshotId: string, timestamp: string) => {
     const confirmed = await requestConfirmation({
-      title: 'Delete snapshot?',
-      message: 'Are you sure you want to delete this snapshot?',
-      confirmLabel: 'Delete',
+      title: t('Delete snapshot?'),
+      message: t('Are you sure you want to delete this snapshot?'),
+      confirmLabel: t('Delete'),
       destructive: true,
     });
     if (confirmed) {
@@ -399,51 +350,9 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
       const newSelections = selectedVersions.filter(v => v.snapshotId !== snapshotId);
       if (newSelections.length !== selectedVersions.length) {
         setSelectedVersions(newSelections);
-        setPreviewContent('');
-        setDiffMode(false);
+        clearPreview();
       }
     }
-  };
-
-  const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-
-    // Less than 1 hour
-    if (diff < 3600000) {
-      const minutes = Math.floor(diff / 60000);
-      return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-    }
-
-    // Less than 24 hours
-    if (diff < 86400000) {
-      const hours = Math.floor(diff / 3600000);
-      return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-    }
-
-    // Less than 7 days
-    if (diff < 604800000) {
-      const days = Math.floor(diff / 86400000);
-      return `${days} day${days !== 1 ? 's' : ''} ago`;
-    }
-
-    // Show full date
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
-  };
-
-  const formatVersionLabel = (type: string, timestamp: string) => {
-    const typeLabel = type === 'ai-diff' ? 'AI Edit'
-      : type === 'pre-apply' ? 'Pre-edit'
-      : type === 'pre-edit' ? 'AI Session Start'
-      : type === 'incremental-approval' ? 'Partial Review'
-      : type === 'manual' ? 'Manual Save'
-      : type === 'auto-save' ? 'Auto-save'
-      : type === 'external-change' ? 'External Change'
-      : type;
-
-    const timeLabel = formatTimestamp(timestamp);
-    return `${typeLabel} ${timeLabel}`;
   };
 
   const getSnapshotIcon = (type: string) => {
@@ -497,7 +406,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
       <div className="history-dialog flex flex-col overflow-hidden rounded-xl bg-[var(--nim-bg)] border border-[var(--nim-border)] shadow-[0_20px_60px_rgba(0,0,0,0.3)] w-[90vw] max-w-[1200px] h-[80vh] max-h-[800px]" onClick={(e) => e.stopPropagation()}>
         <div className="history-dialog-header flex items-center justify-between py-3 px-4 border-b border-[var(--nim-border)]">
           <div className="history-dialog-title flex flex-col gap-0.5 min-w-0 flex-1">
-            <h2 className="m-0 text-base font-semibold text-[var(--nim-text)] whitespace-nowrap overflow-hidden text-ellipsis">{filePath ? getFileName(filePath) : 'Document History'}</h2>
+            <h2 className="m-0 text-base font-semibold text-[var(--nim-text)] whitespace-nowrap overflow-hidden text-ellipsis">{filePath ? getFileName(filePath) : t('Document History')}</h2>
             {filePath && <span className="history-dialog-path text-[11px] text-[var(--nim-text-muted)] whitespace-nowrap overflow-hidden text-ellipsis">{filePath}</span>}
           </div>
           <div className="history-dialog-header-right flex items-center gap-3">
@@ -506,16 +415,16 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                 <button
                   className={`view-mode-button py-1 px-3 text-[11px] font-medium border-none rounded cursor-pointer transition-all duration-200 ${richView ? 'text-white bg-[var(--nim-primary)]' : 'text-[var(--nim-text-muted)] hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]'}`}
                   onClick={() => setRichView(true)}
-                  title="Rendered view"
+                  title={t('Rendered view')}
                 >
-                  Rich
+                  {t('Rich')}
                 </button>
                 <button
                   className={`view-mode-button py-1 px-3 text-[11px] font-medium border-none rounded cursor-pointer transition-all duration-200 ${!richView ? 'text-white bg-[var(--nim-primary)]' : 'text-[var(--nim-text-muted)] hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]'}`}
                   onClick={() => setRichView(false)}
-                  title="Raw source"
+                  title={t('Raw source')}
                 >
-                  Raw
+                  {t('Raw')}
                 </button>
               </div>
             )}
@@ -523,16 +432,16 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
               <button
                 className={`view-mode-button py-1 px-3 text-[11px] font-medium border-none rounded cursor-pointer transition-all duration-200 ${viewMode === 'changes' ? 'text-white bg-[var(--nim-primary)]' : 'text-[var(--nim-text-muted)] hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]'}`}
                 onClick={() => setViewMode('changes')}
-                title="Show diff with previous version"
+                title={t('Show diff with previous version')}
               >
-                Diff
+                {t('Diff')}
               </button>
               <button
                 className={`view-mode-button py-1 px-3 text-[11px] font-medium border-none rounded cursor-pointer transition-all duration-200 ${viewMode === 'version' ? 'text-white bg-[var(--nim-primary)]' : 'text-[var(--nim-text-muted)] hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]'}`}
                 onClick={() => setViewMode('version')}
-                title="View full content"
+                title={t('View full content')}
               >
-                Full
+                {t('Full')}
               </button>
             </div>
             <button className="history-dialog-close nim-btn-icon" onClick={onClose}>
@@ -545,14 +454,16 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
           <div className="history-list w-[350px] border-r border-[var(--nim-border)] flex flex-col">
             <div className="history-list-header py-2 px-3 border-b border-[var(--nim-border)] flex items-center justify-between bg-[var(--nim-bg-secondary)]">
               <div className="history-list-header-left flex items-center gap-2">
-                <h3 className="m-0 text-xs font-semibold text-[var(--nim-text-muted)] uppercase tracking-wider">Snapshots ({displayedSnapshots.length}{compactView && snapshots.length !== displayedSnapshots.length ? ` of ${snapshots.length}` : ''})</h3>
-                {loading && <span className="history-loading text-xs text-[var(--nim-text-muted)]">Loading...</span>}
+                <h3 className="m-0 text-xs font-semibold text-[var(--nim-text-muted)] uppercase tracking-wider">{compactView && snapshots.length !== displayedSnapshots.length
+                  ? t('Snapshots ({{count}} of {{total}})', { count: displayedSnapshots.length, total: snapshots.length })
+                  : t('Snapshots ({{count}})', { count: displayedSnapshots.length })}</h3>
+                {loading && <span className="history-loading text-xs text-[var(--nim-text-muted)]">{t('Loading...')}</span>}
               </div>
               {snapshots.length > 5 && (
                 <button
                   className="history-compact-toggle nim-btn-icon"
                   onClick={() => setCompactView(!compactView)}
-                  title={compactView ? 'Show all versions' : 'Hide minor auto-saves'}
+                  title={compactView ? t('Show all versions') : t('Hide minor auto-saves')}
                 >
                   <span className="material-symbols-outlined text-lg">
                     {compactView ? 'unfold_more' : 'unfold_less'}
@@ -563,7 +474,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
 
             {displayedSnapshots.length === 0 ? (
               <div className="history-empty py-10 px-5 text-center text-[var(--nim-text-muted)] text-sm">
-                No history available for this document
+                {t('No history available for this document')}
               </div>
             ) : (
               <div className="history-items nim-scrollbar flex-1 overflow-y-auto p-1">
@@ -598,7 +509,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                         <span className={`history-item-icon material-symbols-outlined text-lg shrink-0 ${isSelected ? 'text-white' : 'text-[var(--nim-text-muted)]'}`}>{getSnapshotIcon(snapshot.type)}</span>
                         <div className="history-item-info flex flex-col gap-0.5 min-w-0 flex-1">
                           <div className="history-item-type-row flex items-center justify-between gap-2">
-                            <span className={`history-item-type text-xs font-medium capitalize whitespace-nowrap ${isSelected ? 'text-white' : 'text-[var(--nim-text)]'}`}>{snapshot.type.replace('-', ' ')}</span>
+                            <span className={`history-item-type text-xs font-medium capitalize whitespace-nowrap ${isSelected ? 'text-white' : 'text-[var(--nim-text)]'}`}>{snapshotTypeLabel(snapshot.type)}</span>
                             <span className={`history-item-time text-[11px] whitespace-nowrap shrink-0 ${isSelected ? 'text-white' : 'text-[var(--nim-text-faint)]'}`}>{relativeTime}</span>
                           </div>
                           {isAIEdit && session && (
@@ -606,7 +517,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                               className={`history-item-session-link flex items-center gap-1 text-[11px] cursor-pointer transition-colors duration-150 max-w-full overflow-hidden no-underline ${isSelected ? 'text-white/80 hover:text-white' : 'text-[var(--nim-link)] hover:text-[var(--nim-link-hover)]'}`}
                             >
                               <ProviderIcon provider={session.provider} size={11} />
-                              <a title="Open AI session in chat"
+                              <a title={t('Open AI session in chat')}
                                   onClick={handleSessionClick}
                                   className="history-item-session-name whitespace-nowrap overflow-hidden text-ellipsis hover:underline">{session.title}</a>
                             </span>
@@ -621,7 +532,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                             e.stopPropagation();
                             handleDelete(snapshotId, snapshot.timestamp);
                           }}
-                          title="Delete snapshot"
+                          title={t('Delete snapshot')}
                         >
                           <span className={`material-symbols-outlined text-base ${isSelected ? 'text-white' : 'text-[var(--nim-text-muted)]'} [.history-item-delete:hover_&]:text-[var(--nim-error)]`}>delete</span>
                         </button>
@@ -637,7 +548,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
           <div className="history-preview flex-1 flex flex-col relative min-w-0 overflow-hidden">
             <div className="history-preview-header py-2 px-3 border-b border-[var(--nim-border)] flex items-center justify-between bg-[var(--nim-bg-secondary)] gap-3">
               <div className="history-preview-header-left flex items-center gap-3 min-w-0 flex-1 overflow-hidden flex-wrap">
-                <h3 className="m-0 text-xs font-semibold text-[var(--nim-text-muted)] uppercase tracking-wider">{diffMode ? 'Diff Preview' : 'Preview'}</h3>
+                <h3 className="m-0 text-xs font-semibold text-[var(--nim-text-muted)] uppercase tracking-wider">{diffMode ? t('Diff Preview') : t('Preview')}</h3>
                 {diffMode && versionAMeta && versionBMeta && (
                   <div className="diff-version-labels flex items-center gap-2 text-[11px] text-[var(--nim-text-muted)]">
                     <span className="diff-version-label diff-version-old py-0.5 px-2 rounded bg-[var(--nim-bg-tertiary)] font-medium text-[var(--nim-error)]">
@@ -657,7 +568,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                           className="diff-nav-button w-6 h-6 p-0 border border-[var(--nim-border)] bg-[var(--nim-bg)] rounded cursor-pointer flex items-center justify-center text-[var(--nim-text-muted)] transition-all duration-200 hover:not-disabled:bg-[var(--nim-bg-hover)] hover:not-disabled:text-[var(--nim-text)] disabled:opacity-40 disabled:cursor-not-allowed"
                           onClick={handleNavigatePrevious}
                           disabled={!navigationState.canGoPrevious}
-                          title="Previous change"
+                          title={t('Previous change')}
                         >
                           <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                             <path d="M6 9L3 6L6 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -670,7 +581,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                           className="diff-nav-button w-6 h-6 p-0 border border-[var(--nim-border)] bg-[var(--nim-bg)] rounded cursor-pointer flex items-center justify-center text-[var(--nim-text-muted)] transition-all duration-200 hover:not-disabled:bg-[var(--nim-bg-hover)] hover:not-disabled:text-[var(--nim-text)] disabled:opacity-40 disabled:cursor-not-allowed"
                           onClick={handleNavigateNext}
                           disabled={!navigationState.canGoNext}
-                          title="Next change"
+                          title={t('Next change')}
                         >
                           <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                             <path d="M6 3L9 6L6 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -691,9 +602,9 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                 <button
                   className="history-restore-button py-1.5 px-4 bg-[var(--nim-primary)] text-white border-none rounded-md text-[13px] font-medium cursor-pointer transition-all duration-200 shrink-0 whitespace-nowrap hover:not-disabled:bg-[var(--nim-primary-hover)] hover:not-disabled:-translate-y-px hover:not-disabled:shadow-[0_2px_8px_rgba(59,130,246,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={handleRestore}
-                  disabled={!previewContent}
+                  disabled={!selectedContent}
                 >
-                  Restore This Version
+                  {t('Restore This Version')}
                 </button>
               )}
             </div>
@@ -741,11 +652,15 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                   />
                 )}
               </div>
-            ) : selectedVersions.length === 1 ? (
+            ) : previewFailed ? (
+              <div className="history-preview-failed flex-1 flex items-center justify-center text-[var(--nim-text-muted)] text-sm">
+                {t('Failed to load snapshot')}
+              </div>
+            ) : selectedContent !== null ? (
               <div className="history-preview-content nim-scrollbar flex-1 overflow-auto [&:has(.monaco-editor)]:overflow-hidden [&:has(.nimbalyst-editor-root)]:overflow-hidden">
                 {fileType === 'image' ? (
                   <div className="image-preview flex items-center justify-center w-full h-full bg-[var(--nim-bg-tertiary)] p-4 [&_img]:max-w-full [&_img]:max-h-full [&_img]:object-contain">
-                    <img src={nimAssetUrl(filePath || '')} alt="Preview" />
+                    <img src={nimAssetUrl(filePath || '')} alt={t('Preview')} />
                   </div>
                 ) : fileType === 'markdown' && richView ? (
                   <div className="markdown-preview h-full">
@@ -755,7 +670,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                         filePath: filePath || '',
                         fileName: getFileName(filePath || ''),
                         theme: theme || 'light',
-                        content: previewContent,
+                        content: selectedContent,
                       })}
                       config={{
                         theme: theme,
@@ -769,7 +684,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                       filePath: filePath || '',
                       fileName: getFileName(filePath || ''),
                       theme: theme || 'light',
-                      content: previewContent,
+                      content: selectedContent,
                     })}
                     fileName={getFileName(filePath || '')}
                     config={{
@@ -782,8 +697,8 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
             ) : (
               <div className="history-preview-empty flex-1 flex items-center justify-center text-[var(--nim-text-muted)] text-sm">
                 {viewMode === 'changes'
-                  ? 'Select a snapshot to see diff, or Cmd+Click two to compare'
-                  : 'Select a snapshot to view'}
+                  ? t('Select a snapshot to see diff, or Cmd+Click two to compare')
+                  : t('Select a snapshot to view')}
               </div>
             )}
 
@@ -791,7 +706,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
               <div className="history-preview-loading absolute inset-0 flex flex-col items-center justify-center bg-[var(--nim-bg)] z-10 gap-3">
                 <div className="history-preview-loading-spinner w-10 h-10 border-[3px] border-[var(--nim-border)] border-t-[var(--nim-primary)] rounded-full animate-spin" />
                 <div className="history-preview-loading-text text-[var(--nim-text-muted)] text-sm">
-                  {selectedVersions.length === 2 ? 'Loading diff...' : 'Loading preview...'}
+                  {selectedVersions.length === 2 ? t('Loading diff...') : t('Loading preview...')}
                 </div>
               </div>
             )}

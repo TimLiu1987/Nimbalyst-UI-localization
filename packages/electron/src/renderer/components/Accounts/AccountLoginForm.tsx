@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { t } from '@nimbalyst/runtime/i18n';
+import { tRich } from '@nimbalyst/runtime/i18n/rich';
 
 import type { PersonalAccountSummary } from '../../store/atoms/settingsDomains';
 
@@ -30,22 +32,22 @@ export interface AccountLoginFormProps {
 
 const COPY: Record<AccountLoginMode, { title: string; description: string }> = {
   'first-sign-in': {
-    title: 'Sign in to get started',
-    description: 'Sign in to sync sessions, drafts, and settings across your devices, and to collaborate with your team.',
+    title: t('Sign in to get started'),
+    description: t('Sign in to sync sessions, drafts, and settings across your devices, and to collaborate with your team.'),
   },
   // Deliberately not "sign in": the same two buttons create an account, and a
   // first-time user must not be told to sign in to one they do not have.
   'org-onboarding': {
-    title: 'Sign in, or create your account',
-    description: 'An organization belongs to a Nimbalyst account — either method works, new or existing.',
+    title: t('Sign in, or create your account'),
+    description: t('An organization belongs to a Nimbalyst account — either method works, new or existing.'),
   },
   'add-account': {
-    title: 'Add another account',
-    description: "This account will be available on this device. It won't change your sync account or affect any workspace's team access.",
+    title: t('Add another account'),
+    description: t("This account will be available on this device. It won't change your sync account or affect any workspace's team access."),
   },
   reauth: {
-    title: 'Reconnect this account',
-    description: 'Your other accounts stay signed in while this account reconnects.',
+    title: t('Reconnect this account'),
+    description: t('Your other accounts stay signed in while this account reconnects.'),
   },
 };
 
@@ -70,7 +72,7 @@ async function resolveFlowOptions(
   if (mode === 'add-account') return { intent: 'add-account' };
   if (mode === 'reauth') {
     if (!account?.personalOrgId) {
-      throw new Error('Reconnecting an account requires the account to reconnect.');
+      throw new Error(t('Reconnecting an account requires the account to reconnect.'));
     }
     return { intent: 'reauth', targetPersonalOrgId: account.personalOrgId };
   }
@@ -119,7 +121,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
         : await window.electronAPI.stytch.sendMagicLink(targetEmail, options);
       if (!result?.success) {
         setError(result?.error ?? (
-          method === 'google' ? 'Could not start sign-in.' : 'Could not send the sign-in link.'
+          method === 'google' ? t('Could not start sign-in.') : t('Could not send the sign-in link.')
         ));
         return false;
       }
@@ -154,8 +156,8 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
     if (await beginSignIn(attempt.method, attempt.email)) {
       setResendNotice(
         attempt.method === 'magicLink'
-          ? `Another sign-in link is on its way to ${attempt.email}.`
-          : 'Sign-in reopened in your browser.',
+          ? t('Another sign-in link is on its way to {{email}}.', { email: attempt.email })
+          : t('Sign-in reopened in your browser.'),
       );
     }
   };
@@ -193,7 +195,9 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
             {(account.email?.[0] ?? '?').toUpperCase()}
           </span>
           <p className="m-0 select-text text-xs text-[var(--nim-text-muted)]">
-            Signing back in for <strong className="text-[var(--nim-warning)]">{account.email}</strong>.
+            {tRich('Signing back in for {{email}}.', {
+              email: <strong className="text-[var(--nim-warning)]">{account.email}</strong>,
+            })}
           </p>
         </div>
       )}
@@ -211,12 +215,11 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
             />
             <p className="m-0 select-text text-[12px] leading-relaxed text-[var(--nim-text)]">
               {attempt.method === 'magicLink' ? (
-                <>
-                  <strong>Check {attempt.email}</strong> — we sent a sign-in link. Open it on
-                  this device and you will come straight back here.
-                </>
+                tRich('{{checkEmail}} — we sent a sign-in link. Open it on this device and you will come straight back here.', {
+                  checkEmail: <strong>{t('Check {{email}}', { email: attempt.email })}</strong>,
+                })
               ) : (
-                <>Finish signing in with Google in your browser. You will come straight back here.</>
+                t('Finish signing in with Google in your browser. You will come straight back here.')
               )}
             </p>
           </div>
@@ -228,10 +231,10 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
             />
             <span>
               <span className="block text-[13px] font-medium text-[var(--nim-text)]">
-                Waiting for you to finish…
+                {t('Waiting for you to finish…')}
               </span>
               <span className="block text-[11px] text-[var(--nim-text-muted)]">
-                This step continues on its own.
+                {t('This step continues on its own.')}
               </span>
             </span>
           </div>
@@ -252,7 +255,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
               data-testid="account-login-restart"
               onClick={handleRestart}
             >
-              Use a different method
+              {t('Use a different method')}
             </button>
             <button
               type="button"
@@ -261,7 +264,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
               data-testid="account-login-resend"
               onClick={() => void handleResend()}
             >
-              {attempt.method === 'magicLink' ? 'Resend link' : 'Open sign-in again'}
+              {attempt.method === 'magicLink' ? t('Resend link') : t('Open sign-in again')}
             </button>
           </div>
         </div>
@@ -292,7 +295,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
                   onClick={() => void handleGoogle()}
                 >
                   <MaterialSymbol icon="login" size={embedded ? 16 : 18} />
-                  {mode === 'reauth' && account?.email ? `Continue as ${account.email}` : 'Continue with Google'}
+                  {mode === 'reauth' && account?.email ? t('Continue as {{email}}', { email: account.email }) : t('Continue with Google')}
                 </button>
 
                 <div
@@ -300,7 +303,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
                     embedded ? 'mb-3' : 'mb-4'
                   }`}
                 >
-                  or
+                  {t('or')}
                 </div>
                 <form className="account-login-magic-link" onSubmit={handleMagicLink}>
                   <label
@@ -309,7 +312,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
                     }`}
                     htmlFor="account-login-email"
                   >
-                    Email
+                    {t('Email')}
                   </label>
                   <input
                     id="account-login-email"
@@ -333,14 +336,14 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
                     }`}
                     disabled={loading || !email.trim()}
                   >
-                    {loading ? 'Sending…' : mode === 'reauth' ? `Send magic link to ${account?.email}` : 'Send magic link'}
+                    {loading ? t('Sending…') : mode === 'reauth' ? t('Send magic link to {{email}}', { email: account?.email ?? '' }) : t('Send magic link')}
                   </button>
                 </form>
               </>
             ) : (
               <div className="account-login-sent rounded-md border border-[var(--nim-success)] bg-[color-mix(in_srgb,var(--nim-success)_8%,transparent)] p-4 text-center">
                 <MaterialSymbol icon="mark_email_read" size={24} className="mx-auto text-[var(--nim-success)]" />
-                <p className="mb-0 mt-2 select-text text-sm">Check {attempt.email} for the sign-in link.</p>
+                <p className="mb-0 mt-2 select-text text-sm">{t('Check {{email}} for the sign-in link.', { email: attempt.email })}</p>
               </div>
             )}
           </div>
@@ -353,7 +356,7 @@ export function AccountLoginForm({ mode, account, variant = 'card', reason }: Ac
       {!embedded && (
         <div className="account-login-security mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-[var(--nim-text-faint)]">
           <MaterialSymbol icon="lock" size={14} className="shrink-0 text-[var(--nim-success)]" />
-          Sessions synced to your phone are end-to-end encrypted with a key that never reaches our servers.
+          {t('Sessions synced to your phone are end-to-end encrypted with a key that never reaches our servers.')}
         </div>
       )}
     </section>

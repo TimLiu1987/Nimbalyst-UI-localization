@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { getFileIcon } from '@nimbalyst/runtime/ui/icons/fileIcons';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface WorkspaceFile {
   path: string;
@@ -180,7 +181,7 @@ export function WorkspaceHistoryFileTree({
           {getFileIcon(node.name)}
         </span>
         <span className="workspace-history-tree-name">{node.name}</span>
-        {isDeleted && <span className="workspace-history-deleted-label">(deleted)</span>}
+        {isDeleted && <span className="workspace-history-deleted-label">{t('(deleted)')}</span>}
       </div>
     );
   };
@@ -188,7 +189,7 @@ export function WorkspaceHistoryFileTree({
   if (files.length === 0) {
     return (
       <div className="workspace-history-tree-empty">
-        No files with history in this workspace
+        {t('No files with history in this workspace')}
       </div>
     );
   }

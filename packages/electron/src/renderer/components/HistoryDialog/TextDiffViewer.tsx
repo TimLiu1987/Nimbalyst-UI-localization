@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useCallback, useEffect } from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { diffLines } from 'diff';
 import { generateUnifiedDiff } from '@nimbalyst/runtime';
 
@@ -257,7 +258,7 @@ export function TextDiffViewer({
       <div className="text-diff-panels flex flex-1 overflow-hidden">
         <div className="text-diff-panel text-diff-old flex-1 flex flex-col overflow-hidden">
           <div className="text-diff-header px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.5px] border-b border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] text-red-600">
-            Old Version
+            {t('Old Version')}
           </div>
           <div
             className="text-diff-content flex-1 overflow-auto nim-scrollbar"
@@ -305,7 +306,7 @@ export function TextDiffViewer({
         </div>
         <div className="text-diff-panel text-diff-new flex-1 flex flex-col overflow-hidden border-l border-[var(--nim-border)]">
           <div className="text-diff-header px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.5px] border-b border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] text-green-600">
-            New Version
+            {t('New Version')}
           </div>
           <div
             className="text-diff-content flex-1 overflow-auto nim-scrollbar"

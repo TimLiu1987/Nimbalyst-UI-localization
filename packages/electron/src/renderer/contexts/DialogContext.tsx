@@ -245,6 +245,8 @@ export function DialogProvider({
   // ESC key to close topmost dialog
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Escape belongs to the IME while it is composing.
+      if (e.isComposing) return;
       if (e.key === 'Escape' && activeDialogsRef.current.size > 0) {
         e.preventDefault();
         e.stopPropagation();

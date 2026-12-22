@@ -343,6 +343,29 @@ describe('UnifiedQuickOpen — Projects tab', () => {
     expect(screen.queryByText('roadmap.md')).toBeNull();
   });
 
+  it('leaves keys to the input method while it is composing', async () => {
+    (window.electronAPI.searchWorkspaceFileNames as ReturnType<typeof vi.fn>)
+      .mockResolvedValue([{ path: `${WORKSPACE}/docs/roadmap.md`, type: 'file', isFileNameMatch: true }]);
+    const onFileSelect = vi.fn();
+    const onClose = vi.fn();
+    renderQuickOpen({ initialTab: 'files', onFileSelect, onClose });
+    typeSearch('roadmap');
+    await screen.findByText('roadmap.md');
+    // The key listener picks up the new results in an effect after they are painted.
+    await act(async () => {});
+    const input = screen.getByTestId('unified-quick-open-search');
+
+    for (const key of ['Enter', 'Escape', 'Tab']) {
+      fireEvent.keyDown(input, { key, isComposing: true });
+    }
+    expect(onFileSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('tab', { name: 'Files' }).getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onFileSelect).toHaveBeenCalledWith(`${WORKSPACE}/docs/roadmap.md`);
+  });
+
   it('hides the Files source row when the workspace has no shared documents', async () => {
     renderQuickOpen({ initialTab: 'files' });
 

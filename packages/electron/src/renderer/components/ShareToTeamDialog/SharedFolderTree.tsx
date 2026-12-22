@@ -10,6 +10,7 @@
 
 import React from 'react';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { ShareFolderNode } from './shareFolderTree';
 
 export interface SharedFolderTreeProps {
@@ -36,7 +37,7 @@ export const SharedFolderTree: React.FC<SharedFolderTreeProps> = ({
   expandedFolders,
   onToggleFolder,
   highlightFolderId,
-  highlightLabel = 'last used',
+  highlightLabel = t('last used'),
   newFolderParentId,
   newFolderName = '',
   onNewFolderNameChange,
@@ -87,7 +88,7 @@ export const SharedFolderTree: React.FC<SharedFolderTreeProps> = ({
             className={`w-4 h-4 inline-flex items-center justify-center text-[var(--nim-text-faint)] ${
               hasChildren ? 'cursor-pointer' : 'cursor-default invisible'
             }`}
-            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            aria-label={isExpanded ? t('Collapse') : t('Expand')}
           >
             <MaterialSymbol icon={isExpanded ? 'expand_more' : 'chevron_right'} size={16} />
           </button>
@@ -114,6 +115,8 @@ export const SharedFolderTree: React.FC<SharedFolderTreeProps> = ({
               value={newFolderName}
               onChange={(e) => onNewFolderNameChange?.(e.target.value)}
               onKeyDown={(e) => {
+                // Enter and Escape belong to the IME while it is composing.
+                if (e.nativeEvent.isComposing) return;
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   onCommitNewFolder?.();
@@ -123,7 +126,7 @@ export const SharedFolderTree: React.FC<SharedFolderTreeProps> = ({
                 }
               }}
               onBlur={() => onCommitNewFolder?.()}
-              placeholder="Folder name"
+              placeholder={t('Folder name')}
               className="flex-1 bg-[var(--nim-bg)] border border-[var(--nim-primary)] rounded text-[13px] text-[var(--nim-text)] px-2 py-1 outline-none"
             />
           </div>

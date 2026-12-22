@@ -17,6 +17,7 @@
 import React, { useCallback, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { t } from '@nimbalyst/runtime/i18n';
 import { activeCollabScopeAtom, createSharedFolder, getPersonalCollabDocsSession } from '../../store/atoms/collabDocuments';
 import { activeWorkspacePathAtom } from '../../store/atoms/openProjects';
 import { normalizeCollabPath } from '../CollabMode/collabTree';
@@ -45,7 +46,7 @@ export function SharedFolderPickerPanel({
 }: SharedFolderPickerPanelProps) {
   const collabScope = useAtomValue(activeCollabScopeAtom);
   const workspacePath = useAtomValue(activeWorkspacePathAtom);
-  const rootLabel = section === 'personal' ? 'Top of Personal' : 'Top of Team';
+  const rootLabel = section === 'personal' ? t('Top of Personal') : t('Top of Team');
   const {
     isRefreshing,
     refreshFailed,
@@ -113,7 +114,7 @@ export function SharedFolderPickerPanel({
     <div className="shared-folder-picker-panel">
       <div className="flex items-center justify-between mb-1.5">
         <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--nim-text-faint)]">
-          Inside
+          {t('Inside')}
         </div>
         <button
           type="button"
@@ -122,18 +123,18 @@ export function SharedFolderPickerPanel({
           className="text-[11px] text-[var(--nim-primary)] hover:underline inline-flex items-center gap-1 disabled:opacity-50 disabled:no-underline"
         >
           <MaterialSymbol icon="note_add" size={13} />
-          New page
+          {t('New page')}
         </button>
       </div>
       <div className="share-to-team-tree bg-[var(--nim-bg-secondary)] border border-[var(--nim-border-subtle,var(--nim-border))] rounded-md p-1 mb-3 max-h-[240px] overflow-y-auto">
         {isRefreshing ? (
           <div className="flex items-center justify-center gap-2 px-3 py-6 text-[12px] text-[var(--nim-text-muted)]">
             <MaterialSymbol icon="progress_activity" size={16} className="animate-spin" />
-            Refreshing pages…
+            {t('Refreshing pages…')}
           </div>
         ) : refreshFailed ? (
           <div className="px-3 py-6 text-center text-[12px] text-[var(--nim-text-muted)]">
-            The wiki could not be refreshed. Close this dialog and try again.
+            {t('The wiki could not be refreshed. Close this dialog and try again.')}
           </div>
         ) : (
           <>
@@ -168,7 +169,7 @@ export function SharedFolderPickerPanel({
               <span className="flex-1 truncate">{rootLabel}</span>
               {highlightFolderId === null && (
                 <span className="text-[10px] font-medium uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-[var(--nim-primary)]/15 text-[var(--nim-primary)]">
-                  last used
+                  {t('last used')}
                 </span>
               )}
             </div>
@@ -197,6 +198,8 @@ export function SharedFolderPickerPanel({
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   onKeyDown={(e) => {
+                    // Enter and Escape belong to the IME while it is composing.
+                    if (e.nativeEvent.isComposing) return;
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       void commitNewFolder();
@@ -206,7 +209,7 @@ export function SharedFolderPickerPanel({
                     }
                   }}
                   onBlur={() => { void commitNewFolder(); }}
-                  placeholder="Page name"
+                  placeholder={t('Page name')}
                   className="flex-1 bg-[var(--nim-bg)] border border-[var(--nim-primary)] rounded text-[13px] text-[var(--nim-text)] px-2 py-1 outline-none"
                 />
               </div>

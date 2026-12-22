@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MaterialSymbol, copyToClipboard } from '@nimbalyst/runtime';
+import { t } from '@nimbalyst/runtime/i18n';
 import {
   addSessionShareAtom,
   sessionShareAtom,
@@ -27,9 +28,9 @@ type ExpirationOption = {
 };
 
 const EXPIRATION_OPTIONS: ExpirationOption[] = [
-  { label: '1 day', value: 1 },
-  { label: '7 days', value: 7 },
-  { label: '30 days', value: 30 },
+  { label: t('{{count}} days', { count: 1 }), value: 1 },
+  { label: t('{{count}} days', { count: 7 }), value: 7 },
+  { label: t('{{count}} days', { count: 30 }), value: 30 },
 ];
 
 type ShareState = 'ready' | 'sharing' | 'success' | 'error';
@@ -159,11 +160,11 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
           });
         }
       } else {
-        setErrorMessage(result?.error ?? 'Failed to share');
+        setErrorMessage(result?.error ?? t('Failed to share'));
         setShareState('error');
       }
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'An unexpected error occurred');
+      setErrorMessage(error instanceof Error ? error.message : t('An unexpected error occurred'));
       setShareState('error');
     }
   }, [contentType, sessionId, filePath, expirationDays, selectedPersonalOrgId, title, addShare]);
@@ -177,7 +178,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
 
   if (!isOpen) return null;
 
-  const contentLabel = contentType === 'session' ? 'session' : 'file';
+  const isSession = contentType === 'session';
   const isAlreadyShared = !!existingShare;
   const needsAuth = authState?.isAuthenticated === false;
 
@@ -194,7 +195,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
         <button
           className="absolute top-4 right-4 w-8 h-8 p-0 flex items-center justify-center bg-transparent border-none text-[28px] leading-none cursor-pointer rounded-md z-[1] text-[var(--nim-text-muted)] transition-[color,transform] duration-200 hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)] hover:scale-110"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('Close')}
         >
           &times;
         </button>
@@ -206,7 +207,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
               <MaterialSymbol icon="share" size={22} />
             </div>
             <h2 className="m-0 text-lg font-semibold text-[var(--nim-text)]">
-              Share {contentLabel}
+              {isSession ? t('Share session') : t('Share file')}
             </h2>
           </div>
 
@@ -214,7 +215,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
           {needsAuth ? (
             <div className="share-dialog-login flex flex-col gap-4">
               <p className="m-0 text-[0.8125rem] text-[var(--nim-text-muted)]">
-                Sign in to share encrypted links.
+                {t('Sign in to share encrypted links.')}
               </p>
               <AccountLoginForm mode="first-sign-in" />
               <div className="flex justify-end">
@@ -223,7 +224,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                   className="rounded-lg border-none bg-transparent px-4 py-2.5 text-[0.8125rem] text-[var(--nim-text-muted)] hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
                   onClick={onClose}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </div>
@@ -234,12 +235,14 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                 <MaterialSymbol icon="lock" size={18} className="shrink-0 mt-0.5 text-[var(--nim-text-muted)]" />
                 <div>
                   <p className="m-0 text-[0.8125rem] text-[var(--nim-text)]">
-                    Anyone with the link can view this {contentLabel}
+                    {isSession
+                      ? t('Anyone with the link can view this session')
+                      : t('Anyone with the link can view this file')}
                   </p>
                   <p className="m-0 mt-1 text-[0.75rem] text-[var(--nim-text-faint)]">
-                    Content is end-to-end encrypted.
+                    {t('Content is end-to-end encrypted.')}
                     <br />
-                    No one without the link -- including Nimbalyst Servers -- can see it.
+                    {t('No one without the link -- including Nimbalyst Servers -- can see it.')}
                   </p>
                 </div>
               </div>
@@ -257,7 +260,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                   )}
                   <div>
                   <label className="block text-[0.75rem] font-medium text-[var(--nim-text-muted)] mb-1.5">
-                    Link expires after
+                    {t('Link expires after')}
                   </label>
                   <select
                     className="w-full px-3 py-2 text-[0.8125rem] rounded-lg border border-[var(--nim-border)] bg-[var(--nim-bg)] text-[var(--nim-text)] cursor-pointer outline-none transition-colors duration-150 focus:border-[var(--nim-primary)] [&>option]:bg-[var(--nim-bg)] [&>option]:text-[var(--nim-text)]"
@@ -273,7 +276,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                     ))}
                   </select>
                   <p className="m-0 mt-1.5 text-[0.6875rem] text-[var(--nim-text-faint)]">
-                    Your choice will be remembered for next time
+                    {t('Your choice will be remembered for next time')}
                   </p>
                   </div>
                 </div>
@@ -283,7 +286,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
               {shareState === 'success' && shareUrl && (
                 <div className="mb-5">
                   <label className="block text-[0.75rem] font-medium text-[var(--nim-text-muted)] mb-1.5">
-                    Share link
+                    {t('Share link')}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -299,7 +302,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                       onClick={handleCopyUrl}
                     >
                       <MaterialSymbol icon={urlCopied ? 'check' : 'content_copy'} size={14} />
-                      {urlCopied ? 'Copied' : 'Copy'}
+                      {urlCopied ? t('Copied') : t('Copy')}
                     </button>
                   </div>
                 </div>
@@ -319,7 +322,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                     className="px-5 py-2.5 rounded-lg border-none text-[0.8125rem] font-medium cursor-pointer text-[var(--nim-text)] bg-[var(--nim-bg-hover)] transition-colors duration-150 hover:bg-[var(--nim-border)]"
                     onClick={onClose}
                   >
-                    Done
+                    {t('Done')}
                   </button>
                 ) : (
                   <>
@@ -327,7 +330,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                       className="px-4 py-2.5 rounded-lg border-none text-[0.8125rem] cursor-pointer text-[var(--nim-text-muted)] bg-transparent transition-colors duration-150 hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]"
                       onClick={onClose}
                     >
-                      Cancel
+                      {t('Cancel')}
                     </button>
                     <button
                       className="flex items-center gap-2 px-5 py-2.5 rounded-lg border-none text-[0.8125rem] font-medium cursor-pointer text-white bg-[var(--nim-primary)] transition-all duration-150 hover:brightness-110 disabled:opacity-50 disabled:cursor-default"
@@ -337,19 +340,19 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                       {shareState === 'sharing' ? (
                         <>
                           <MaterialSymbol icon="progress_activity" size={14} className="animate-spin" />
-                          Sharing...
+                          {t('Sharing...')}
                         </>
                       ) : shareState === 'error' ? (
-                        'Retry'
+                        t('Retry')
                       ) : isAlreadyShared ? (
                         <>
                           <MaterialSymbol icon="link" size={14} />
-                          Update link
+                          {t('Update link')}
                         </>
                       ) : (
                         <>
                           <MaterialSymbol icon="link" size={14} />
-                          Copy link
+                          {t('Copy link')}
                         </>
                       )}
                     </button>

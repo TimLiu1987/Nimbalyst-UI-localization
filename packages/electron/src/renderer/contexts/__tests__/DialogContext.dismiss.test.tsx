@@ -41,4 +41,17 @@ describe('DialogProvider dismissal', () => {
     act(() => dialogRef.current?.open('probe-b', {}));
     expect(displaced).toHaveBeenCalledTimes(1);
   });
+
+  it('leaves ESC to the input method while it is composing', () => {
+    registerProbe('probe-ime');
+    render(<DialogProvider workspacePath="/workspace"><div /></DialogProvider>);
+    const onDismiss = vi.fn();
+    act(() => dialogRef.current?.open('probe-ime', { onDismiss }));
+
+    fireEvent.keyDown(window, { key: 'Escape', isComposing: true });
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
 });
