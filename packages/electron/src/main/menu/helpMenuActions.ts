@@ -4,6 +4,7 @@
  * loading the whole menu module's dependency graph.
  */
 import { dialog } from 'electron';
+import { t } from '@nimbalyst/runtime/i18n';
 import { logger } from '../utils/logger';
 import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import { startTutorialProject } from '../window/startPageHandlers';
@@ -22,8 +23,8 @@ export async function launchTutorialFromMenu(): Promise<void> {
     if (!result.success) {
         logger.menu.error('Failed to launch tutorial:', result.error);
         dialog.showErrorBox(
-            'Tutorial Unavailable',
-            `The tutorial project could not be opened.\n\n${result.error}`
+            t('Tutorial Unavailable'),
+            t('The tutorial project could not be opened.\n\n{{error}}', { error: String(result.error) })
         );
     }
 }

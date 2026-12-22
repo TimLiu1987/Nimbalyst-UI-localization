@@ -1,5 +1,6 @@
 import { app, BrowserWindow, nativeTheme } from 'electron';
 import { join } from 'path';
+import { t } from '@nimbalyst/runtime/i18n';
 import { getPreloadPath } from '../utils/appPaths';
 import { getTheme } from '../utils/store';
 
@@ -21,7 +22,7 @@ export function createAboutWindow() {
         minimizable: false,
         maximizable: false,
         fullscreenable: false,
-        title: 'About Nimbalyst',
+        title: t('About Nimbalyst'),
         show: false,
         backgroundColor: isDarkTheme ? '#2d2d2d' : '#ffffff',
         titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
@@ -32,6 +33,9 @@ export function createAboutWindow() {
             webviewTag: false
         }
     });
+
+    // about.html has an English <title>, which would replace the one above.
+    aboutWindow.on('page-title-updated', (event) => event.preventDefault());
 
     // Load the about.html file
     // In production, the file is copied to the renderer output directory

@@ -186,6 +186,8 @@ vi.mock('../TrayManager', async (importOriginal) => {
   return actual; // we want the real TrayManager; nothing to override at module level
 });
 
+import { setLocale } from '@nimbalyst/runtime/i18n';
+import { notifyUiLanguageApplied } from '../../services/uiLanguageEvents';
 import { TrayManager, groupTraySessions } from '../TrayManager';
 import { STALL_AFTER_MS } from '../fleetSnapshot';
 import { windows } from '../../window/windowState';
@@ -203,6 +205,33 @@ function stubPlatform(value: NodeJS.Platform): () => void {
   Object.defineProperty(process, 'platform', { value, configurable: true });
   return () => Object.defineProperty(process, 'platform', original);
 }
+
+describe('tray menu language', () => {
+  it('is rebuilt in the applied language, with the state after each session title', async () => {
+    resetSingleton();
+    isShowTrayIconMock.mockReturnValue(true);
+    const tm = TrayManager.getInstance();
+    const cache = (tm as unknown as { sessionCache: Map<string, unknown> }).sessionCache;
+    const session = (sessionId: string, title: string, state: object) => cache.set(sessionId, {
+      sessionId, title, workspacePath: '/w', status: 'running', provider: 'claude', updatedAt: Date.now(),
+      isStreaming: false, hasPendingPrompt: false, hasUnread: false, ...state,
+    });
+    const shown = () => (menuBuildFromTemplate.mock.calls.at(-1)?.[0] ?? []).map((item: any) => item.label).filter(Boolean);
+    try {
+      await tm.initialize();
+      session('a', 'Fix login', { hasPendingPrompt: true });
+      session('b', 'Untitled Session', { isStreaming: true });
+      setLocale('zh-TW');
+      notifyUiLanguageApplied();
+      await vi.waitFor(() => expect(shown()).toContain('新增工作階段'));
+      expect(shown()).toEqual(expect.arrayContaining(['Fix login（等待回應）', '未命名的工作階段（回應中…）']));
+    } finally {
+      setLocale('en');
+      tm.shutdown();
+      isShowTrayIconMock.mockReturnValue(false);
+    }
+  });
+});
 
 describe('tray window recovery (#1609)', () => {
   let dispose: () => void;

@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { basename, dirname, join } from 'path';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
+import { t } from '@nimbalyst/runtime/i18n';
 import { templates } from '../../../../extensions/extension-dev-kit/src/templates.ts';
 import { openProjectWindow } from '../window/EmptyWindow';
 import {
@@ -64,10 +65,10 @@ async function showExtensionProjectIntroFallbackDialog(
 ): Promise<ExtensionProjectIntroDialogResult> {
   const dialogOptions = {
     type: 'info' as const,
-    title: 'Build With Extensions',
-    message: 'Extensions can add custom editors, AI tools, panels, commands, and other workspace features.',
-    detail: 'Nimbalyst can load your extension project while you build it, so you can test changes inside the app without leaving your development flow.\n\nDescribe what you want to the agent, and watch it build, install, and test the extension right before your eyes.',
-    buttons: ['Cancel', "Don't Show Again", 'Continue'],
+    title: t('Build With Extensions'),
+    message: t('Extensions can add custom editors, AI tools, panels, commands, and other workspace features.'),
+    detail: t('Nimbalyst can load your extension project while you build it, so you can test changes inside the app without leaving your development flow.\n\nDescribe what you want to the agent, and watch it build, install, and test the extension right before your eyes.'),
+    buttons: [t('Cancel'), t("Don't Show Again"), t('Continue')],
     defaultId: 2,
     cancelId: 0,
     noLink: true,
@@ -155,15 +156,15 @@ export async function showNewExtensionProjectDialog(sourceWindow?: BrowserWindow
   });
   const projectResult = sourceWindow
     ? await dialog.showSaveDialog(sourceWindow, {
-      title: 'Create New Extension Project',
+      title: t('Create New Extension Project'),
       defaultPath,
-      buttonLabel: 'Create Project',
+      buttonLabel: t('Create Project'),
       properties: ['createDirectory', 'showOverwriteConfirmation'],
     })
     : await dialog.showSaveDialog({
-      title: 'Create New Extension Project',
+      title: t('Create New Extension Project'),
       defaultPath,
-      buttonLabel: 'Create Project',
+      buttonLabel: t('Create Project'),
       properties: ['createDirectory', 'showOverwriteConfirmation'],
     });
 
@@ -179,18 +180,18 @@ export async function showNewExtensionProjectDialog(sourceWindow?: BrowserWindow
     if (sourceWindow) {
       await dialog.showMessageBox(sourceWindow, {
         type: 'warning',
-        title: 'Folder Not Empty',
-        message: 'Choose an empty folder for the new extension project.',
-        detail: `The selected folder already contains files:\n${projectPath}`,
-        buttons: ['OK'],
+        title: t('Folder Not Empty'),
+        message: t('Choose an empty folder for the new extension project.'),
+        detail: t('The selected folder already contains files:\n{{path}}', { path: projectPath }),
+        buttons: [t('OK')],
       });
     } else {
       await dialog.showMessageBox({
         type: 'warning',
-        title: 'Folder Not Empty',
-        message: 'Choose an empty folder for the new extension project.',
-        detail: `The selected folder already contains files:\n${projectPath}`,
-        buttons: ['OK'],
+        title: t('Folder Not Empty'),
+        message: t('Choose an empty folder for the new extension project.'),
+        detail: t('The selected folder already contains files:\n{{path}}', { path: projectPath }),
+        buttons: [t('OK')],
       });
     }
     return;

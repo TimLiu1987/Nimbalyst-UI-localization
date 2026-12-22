@@ -8,6 +8,7 @@ import { getLocale, resolveLocale, setLocale, type Locale } from '@nimbalyst/run
 import { safeHandle, safeOn } from '../utils/ipcRegistry';
 import { windows } from '../window/windowState';
 import { getSettingsService } from './SettingsService';
+import { notifyUiLanguageApplied } from './uiLanguageEvents';
 
 export interface UiLanguageStatus {
   active: Locale;
@@ -47,11 +48,12 @@ function reloadWindow(window: BrowserWindow): Promise<boolean> {
 }
 
 /**
- * Switch to the saved language and reload the project windows. The requesting
+ * Switch to the saved language, rebuild the native menus and reload the project windows. The requesting
  * window goes last and stays up if another window was blocked, so it can say so.
  */
 async function applyUiLanguage(requester: Electron.WebContents): Promise<ApplyUiLanguageResult> {
   setLocale(selectedLocale());
+  notifyUiLanguageApplied();
   const open = [...windows.values()].filter((window) => !window.isDestroyed());
   const others = open.filter((window) => window.webContents !== requester);
   const reloaded = await Promise.all(others.map(reloadWindow));

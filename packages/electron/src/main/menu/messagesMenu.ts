@@ -1,3 +1,4 @@
+import { t } from '@nimbalyst/runtime/i18n';
 import type { ShortcutId } from '../../shared/shortcutRegistry';
 import { sendOrgWindowCommand } from '../window/TeamManagementWindow';
 import { AnalyticsService } from '../services/analytics/AnalyticsService';
@@ -39,17 +40,17 @@ export function buildMessagesMenu(): any {
     });
 
     return {
-        label: 'Messages',
+        label: t('Messages'),
         submenu: [
-            command('New Message...', 'orgWindow.newMessage', 'newMessage', 'new_message'),
+            command(t('New Message...'), 'orgWindow.newMessage', 'newMessage', 'new_message'),
             { type: 'separator' },
-            command('Go to Inbox', 'orgWindow.goToInbox', 'goToInbox', 'go_to_inbox'),
-            command('Search Messages', 'orgWindow.searchMessages', 'searchMessages', 'search_messages'),
+            command(t('Go to Inbox'), 'orgWindow.goToInbox', 'goToInbox', 'go_to_inbox'),
+            command(t('Search Messages'), 'orgWindow.searchMessages', 'searchMessages', 'search_messages'),
             { type: 'separator' },
-            command('Next Conversation', 'orgWindow.nextConversation', 'nextConversation', 'next_conversation'),
-            command('Previous Conversation', 'orgWindow.previousConversation', 'previousConversation', 'previous_conversation'),
+            command(t('Next Conversation'), 'orgWindow.nextConversation', 'nextConversation', 'next_conversation'),
+            command(t('Previous Conversation'), 'orgWindow.previousConversation', 'previousConversation', 'previous_conversation'),
             { type: 'separator' },
-            command('Mark All as Read', 'orgWindow.markAllRead', 'markAllRead', 'mark_all_read'),
+            command(t('Mark All as Read'), 'orgWindow.markAllRead', 'markAllRead', 'mark_all_read'),
         ],
     };
 }

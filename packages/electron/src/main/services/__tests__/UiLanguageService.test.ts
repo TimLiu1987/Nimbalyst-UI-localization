@@ -17,6 +17,7 @@ vi.mock('../../window/windowState', () => ({ windows: h.windows }));
 vi.mock('../SettingsService', () => ({ getSettingsService: () => ({ get: () => h.setting }) }));
 
 import { initUiLanguage } from '../UiLanguageService';
+import { onUiLanguageApplied } from '../uiLanguageEvents';
 
 function openWindow(id: number, { dirty = false } = {}) {
   const webContents = Object.assign(new EventEmitter(), {
@@ -63,5 +64,16 @@ describe('UiLanguageService', () => {
     expect(await apply(own)).toEqual({ blockedWindows: 1 });
     expect(own.reload).not.toHaveBeenCalled();
     expect(getLocale()).toBe('zh-TW');
+  });
+
+  it('rebuilds the menus in the new language, also when a window did not reload', async () => {
+    const own = openWindow(1);
+    openWindow(2, { dirty: true });
+    const rebuiltIn: string[] = [];
+    const off = onUiLanguageApplied(() => rebuiltIn.push(getLocale()));
+    h.setting = 'zh-TW';
+    await apply(own);
+    off();
+    expect(rebuiltIn).toEqual(['zh-TW']);
   });
 });

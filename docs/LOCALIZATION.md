@@ -23,7 +23,7 @@ Then run `pnpm check:i18n --missing`. The code editor (Monaco) ships its own tra
 | `quick-open.json` | Quick Open and its filters |
 | `dialogs.json` | History, share and feedback dialogs |
 | `markdown.json` | Markdown editor: toolbars, slash menu, links, tables, blocks, find and replace, properties |
-| `native.json` | Native context menu, file dialogs, main-process file errors |
+| `native.json` | Application and tray menus, native context menu, file dialogs, main-process file errors |
 | `settings.json` | The Language page |
 
 `pnpm check:i18n` fails on entries whose English text no longer exists, on wrong placeholders, and on keys defined twice. Missing translations never fail.
@@ -46,6 +46,7 @@ tRich('{{session}} edited {{file}}', { session: <b>{title}</b> }, { file }); // 
 - English singular forms that only `packages/electron` uses go in `locales/en/desktop.json` instead, which the browser build leaves out. `check:i18n` reports one that shared code also uses.
 - Never compare a translated string. Compare the id or status behind it.
 - File types contributed by an extension translate their manifest `displayName`; `check:i18n` reads those from the built-in extensions.
+- In the main process, call `t()` when a menu or dialog is built, never at module level: modules load before `initUiLanguage()` and stay loaded when the language changes. Text that stays on screen, such as a menu, is rebuilt from `onUiLanguageApplied` (`uiLanguageEvents.ts`).
 - Format dates with `toLocaleDateString(getLocale(), ...)`.
 - What the Markdown editor writes stays in English: default block content such as `Tab 1`, and exported or copied HTML. Modules that load headless (`*NodeCore.ts`, `*Transformer.ts`, `headlessBodyNodes.ts`, `headlessBodyTransformers.ts` and what they import) must not import i18n; pass the text in from the editor, as `CalloutExtension` and `setPageMarkLabels` do.
 - A searchable menu with translated labels also matches the English ones, through its keywords.
@@ -53,10 +54,10 @@ tRich('{{session}} edited {{file}}', { session: <b>{title}</b> }, { file }); // 
 
 ## How it works
 
-The locale is fixed for the life of a window, so `t()` works at module level and components do not subscribe to it. The main process resolves `app.language` at startup (`UiLanguageService.ts`). Preload reads it synchronously and exposes it as a page global, which the i18n module reads when it first evaluates. Changing the language saves the setting, and **Reload to apply** switches the main process and reloads the project windows. A window with unsaved changes refuses the reload, and the page asks for them to be saved.
+In a renderer the locale is fixed for the life of a window, so `t()` works at module level and components do not subscribe to it. The main process resolves `app.language` at startup (`UiLanguageService.ts`). Preload reads it synchronously and exposes it as a page global, which the i18n module reads when it first evaluates. Changing the language saves the setting, and **Reload to apply** switches the main process, rebuilds the application menu and the tray menu, and reloads the project windows. A window with unsaved changes refuses the reload, and the page asks for them to be saved; the menus are already in the new language. The title bar menu on Windows and Linux mirrors the application menu, so its text is not translated again.
 
 The browser console has no language setting and always shows English. Its build (`packages/collab-bundle/vite.config.ts`) replaces the i18n module with `englishOnly.ts`, which keeps i18next and the translations out of the page's startup download. To support another language there, load its messages on demand instead of importing them all.
 
 ## Coverage
 
-Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the application menu, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.
+Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.

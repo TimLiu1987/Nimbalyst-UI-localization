@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The window frame, Files mode (file sidebar, tabs and editor header), Quick Open, the history, share, sign-in and feedback dialogs, and the Markdown editor are translated so far, including its advanced blocks (buttons, decisions, run sheets, charts, embeds, citations and more) and comments. The rest stays in English. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
+- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The application menu (except Developer), the menu of the menu bar or system tray icon, the window frame, Files mode (file sidebar, tabs and editor header), Quick Open, the history, share, sign-in and feedback dialogs, and the Markdown editor are translated so far, including its advanced blocks (buttons, decisions, run sheets, charts, embeds, citations and more) and comments. The rest stays in English. The menus switch as soon as you apply a language. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
 
 ### Changed
 <!-- Changes to existing functionality go here -->

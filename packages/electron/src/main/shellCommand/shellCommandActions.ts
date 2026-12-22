@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, type MessageBoxOptions } from 'electron';
 import path from 'path';
+import { t } from '@nimbalyst/runtime/i18n';
 import { safeHandle } from '../utils/ipcRegistry';
 import { logger } from '../utils/logger';
 import { ShellCommandInstaller, type ShellCommandResult, type ShellCommandStatus } from './ShellCommandInstaller';
@@ -37,7 +38,7 @@ function showMessage(parent: BrowserWindow | null, options: MessageBoxOptions) {
 export async function installShellCommandInteractive(parent: BrowserWindow | null): Promise<ShellCommandResult | null> {
     const status = await getInstaller().getStatus();
     if (status.state === 'unsupported') {
-        await showMessage(parent, { type: 'info', message: 'Shell command unavailable', detail: status.reason });
+        await showMessage(parent, { type: 'info', message: t('Shell command unavailable'), detail: status.reason });
         return null;
     }
 
@@ -45,9 +46,11 @@ export async function installShellCommandInteractive(parent: BrowserWindow | nul
     if (status.state === 'foreign') {
         const { response } = await showMessage(parent, {
             type: 'warning',
-            message: `Replace the existing "nimbalyst" command?`,
-            detail: `${status.linkPath} already exists${status.target ? ` and points to ${status.target}` : ''}. It was not installed by Nimbalyst.`,
-            buttons: ['Replace', 'Cancel'],
+            message: t('Replace the existing "nimbalyst" command?'),
+            detail: status.target
+                ? t('{{path}} already exists and points to {{target}}. It was not installed by Nimbalyst.', { path: status.linkPath, target: status.target })
+                : t('{{path}} already exists. It was not installed by Nimbalyst.', { path: status.linkPath }),
+            buttons: [t('Replace'), t('Cancel')],
             defaultId: 1,
             cancelId: 1,
         });
@@ -60,11 +63,11 @@ export async function installShellCommandInteractive(parent: BrowserWindow | nul
     if (result.ok) {
         await showMessage(parent, {
             type: 'info',
-            message: 'Installed the "nimbalyst" command',
-            detail: `Open a new terminal and run "nimbalyst ." to open the current folder in Nimbalyst.\n\nInstalled at ${linkPathOf(result.status)}.`,
+            message: t('Installed the "nimbalyst" command'),
+            detail: t('Open a new terminal and run "nimbalyst ." to open the current folder in Nimbalyst.\n\nInstalled at {{path}}.', { path: linkPathOf(result.status) }),
         });
     } else if (!result.cancelled) {
-        await showMessage(parent, { type: 'error', message: 'Could not install the "nimbalyst" command', detail: result.error });
+        await showMessage(parent, { type: 'error', message: t('Could not install the "nimbalyst" command'), detail: result.error });
     }
     return result;
 }
@@ -73,9 +76,9 @@ export async function uninstallShellCommandInteractive(parent: BrowserWindow | n
     const result = await getInstaller().uninstall();
     logger.main.info('[ShellCommand] uninstall:', { ok: result.ok, state: result.status.state, error: result.ok ? undefined : result.error });
     if (result.ok) {
-        await showMessage(parent, { type: 'info', message: 'Removed the "nimbalyst" command' });
+        await showMessage(parent, { type: 'info', message: t('Removed the "nimbalyst" command') });
     } else if (!result.cancelled) {
-        await showMessage(parent, { type: 'error', message: 'Could not remove the "nimbalyst" command', detail: result.error });
+        await showMessage(parent, { type: 'error', message: t('Could not remove the "nimbalyst" command'), detail: result.error });
     }
     return result;
 }

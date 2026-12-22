@@ -10,6 +10,7 @@ import { warnIfUnpublished } from '@nimbalyst/runtime/sync/pushOutcome';
  */
 
 import path from 'node:path';
+import { t } from '@nimbalyst/runtime/i18n';
 import { Tray, Menu, app, nativeImage, nativeTheme, systemPreferences, BrowserWindow } from 'electron';
 import { getSessionStateManager } from '@nimbalyst/runtime/ai/server/SessionStateManager';
 import type { SessionStateEvent } from '@nimbalyst/runtime/ai/server/types/SessionState';
@@ -33,6 +34,7 @@ import {
   setOSNotificationsEnabled,
 } from '../utils/store';
 import { logger } from '../utils/logger';
+import { onUiLanguageApplied } from '../services/uiLanguageEvents';
 import { isPreventingSleep, getSleepPreventionMode } from '../services/PowerSaveService';
 import { updateSleepPrevention, resolvePreventSleepMode, getSyncProvider } from '../services/SyncManager';
 import {
@@ -231,6 +233,7 @@ export class TrayManager {
   private recentFinishes = new RecentFinishes();
   private database: DatabaseWorker | null = null;
   private themeListener: (() => void) | null = null;
+  private languageUnsubscribe: (() => void) | null = null;
 
   // ─── Menu bar strip ───────────────────────────────────────────────────
   private stripMachine = new StripStateMachine();
@@ -337,6 +340,8 @@ export class TrayManager {
         systemPreferences.unsubscribeNotification(appearanceSubId);
       }
     };
+
+    this.languageUnsubscribe = onUiLanguageApplied(() => this.scheduleMenuRebuild());
 
     // Seed the cache with sessions that are already unread in the database.
     // Without this, sessions that completed before this app session started
@@ -488,6 +493,9 @@ export class TrayManager {
       this.stateUnsubscribe();
       this.stateUnsubscribe = null;
     }
+
+    this.languageUnsubscribe?.();
+    this.languageUnsubscribe = null;
 
     if (this.themeListener) {
       this.themeListener();
@@ -953,11 +961,11 @@ export class TrayManager {
 
     // Needs Attention section
     if (feed.needsAttention.length > 0) {
-      menuItems.push({ label: 'Needs Attention', enabled: false });
+      menuItems.push({ label: t('Needs Attention'), enabled: false });
       for (const session of feed.needsAttention) {
-        const suffix = session.hasError ? ' (error)' : ' (blocked)';
+        const title = this.menuTitle(session.title);
         menuItems.push({
-          label: this.truncateTitle(session.title) + suffix,
+          label: session.hasError ? t('{{title}} (error)', { title }) : t('{{title}} (blocked)', { title }),
           icon: session.hasError ? redDot : orangeDot,
           click: () => this.handleSessionClick(session.sessionId, session.workspacePath),
         });
@@ -967,11 +975,11 @@ export class TrayManager {
 
     // Running section
     if (feed.running.length > 0) {
-      menuItems.push({ label: 'Running', enabled: false });
+      menuItems.push({ label: t('Running'), enabled: false });
       for (const session of feed.running) {
-        const suffix = session.isStreaming ? ' (streaming...)' : '';
+        const title = this.menuTitle(session.title);
         menuItems.push({
-          label: this.truncateTitle(session.title) + suffix,
+          label: session.isStreaming ? t('{{title}} (streaming...)', { title }) : title,
           click: () => this.handleSessionClick(session.sessionId, session.workspacePath),
         });
       }
@@ -980,16 +988,16 @@ export class TrayManager {
 
     // Unread section
     if (feed.unread.length > 0) {
-      menuItems.push({ label: 'Unread', enabled: false });
+      menuItems.push({ label: t('Unread'), enabled: false });
       for (const session of feed.unread) {
         menuItems.push({
-          label: this.truncateTitle(session.title),
+          label: this.menuTitle(session.title),
           icon: blueDot,
           click: () => this.handleSessionClick(session.sessionId, session.workspacePath),
         });
       }
       menuItems.push({
-        label: 'Clear All Unread',
+        label: t('Clear All Unread'),
         click: () => {
           void this.clearAllUnreadSessions();
         },
@@ -1005,11 +1013,11 @@ export class TrayManager {
     const menuItems: Electron.MenuItemConstructorOptions[] = [];
 
     menuItems.push({
-      label: 'New Session',
+      label: t('New Session'),
       click: () => this.handleNewSession(),
     });
     menuItems.push({
-      label: 'Open Nimbalyst',
+      label: t('Open Nimbalyst'),
       click: () => this.handleOpenApp(),
     });
     // Prevent Sleep submenu (only show when sync is configured)
@@ -1018,11 +1026,11 @@ export class TrayManager {
       const currentMode = resolvePreventSleepMode(syncConfig);
       const setMode = (mode: 'off' | 'always' | 'pluggedIn') => this.setPreventSleepMode(mode);
       menuItems.push({
-        label: 'Prevent Sleep',
+        label: t('Prevent Sleep'),
         submenu: [
-          { label: 'Off', type: 'radio', checked: currentMode === 'off', click: () => setMode('off') },
-          { label: 'Always', type: 'radio', checked: currentMode === 'always', click: () => setMode('always') },
-          { label: 'When Plugged In', type: 'radio', checked: currentMode === 'pluggedIn', click: () => setMode('pluggedIn') },
+          { label: t('Off'), type: 'radio', checked: currentMode === 'off', click: () => setMode('off') },
+          { label: t('Always'), type: 'radio', checked: currentMode === 'always', click: () => setMode('always') },
+          { label: t('When Plugged In'), type: 'radio', checked: currentMode === 'pluggedIn', click: () => setMode('pluggedIn') },
         ],
       });
     }
@@ -1031,7 +1039,7 @@ export class TrayManager {
     // item fitting and vanishing under the notch.
     if (process.platform === 'darwin') {
       menuItems.push({
-        label: 'Show Fleet Status',
+        label: t('Show Fleet Status'),
         type: 'checkbox',
         checked: isShowTrayStrip(),
         click: () => this.setStripVisible(!isShowTrayStrip()),
@@ -1039,16 +1047,16 @@ export class TrayManager {
       if (isShowTrayStrip()) {
         const style = getTrayStripStyle();
         menuItems.push({
-          label: 'Fleet Status Style',
+          label: t('Fleet Status Style'),
           submenu: [
             {
-              label: 'Menu Bar Item',
+              label: t('Menu Bar Item'),
               type: 'radio',
               checked: style === 'image',
               click: () => this.setStripStyle('image'),
             },
             {
-              label: 'Island',
+              label: t('Island'),
               type: 'radio',
               checked: style === 'island',
               click: () => this.setStripStyle('island'),
@@ -1058,12 +1066,12 @@ export class TrayManager {
       }
     }
     menuItems.push({
-      label: 'Hide Menu Bar Icon',
+      label: t('Hide Menu Bar Icon'),
       click: () => this.setVisible(false),
     });
     menuItems.push({ type: 'separator' });
     menuItems.push({
-      label: 'Quit',
+      label: t('Quit'),
       click: () => app.quit(),
     });
 
@@ -1899,6 +1907,13 @@ export class TrayManager {
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────
+
+  /** A session title as a menu shows it. The stand-in titles are stored in English. */
+  private menuTitle(title: string): string {
+    if (title === 'Untitled Session') return t('Untitled Session');
+    if (title === 'AI Session') return t('AI Session');
+    return this.truncateTitle(title);
+  }
 
   private truncateTitle(title: string, maxLen: number = 40): string {
     if (title.length <= maxLen) return title;
