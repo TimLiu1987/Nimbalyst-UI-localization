@@ -4,6 +4,7 @@
  * chip or its faint line. Read-only editors never open it.
  */
 
+import { t } from '../../../i18n';
 import './PageMark.css';
 
 import type { JSX } from 'react';
@@ -34,13 +35,13 @@ export function getPageMarkToolbarActions(editor: LexicalEditor): FloatingTextTo
   return [
     {
       id: 'mark-decided',
-      label: 'Mark decided',
+      label: t('Mark decided'),
       icon: 'gavel',
       onSelect: () => markSelection(editor, 'decided'),
     },
     {
       id: 'mark-open',
-      label: 'Mark open question',
+      label: t('Mark open question'),
       icon: 'help',
       onSelect: () => markSelection(editor, 'open'),
     },

@@ -4,6 +4,7 @@
  * hover so the eager editor bundle carries none of it.
  */
 
+import { t } from '../../../i18n';
 import './CitationPopover.css';
 
 import type { JSX } from 'react';
@@ -20,7 +21,7 @@ import {
 
 import { getCitationHost } from './citationHost';
 import { citationInitials, isWebSource, type Citation, type HumanCitation, type SourceCitation } from '../../../core/citationSyntax';
-import { formatPageMarkDate } from '../../../core/pageMarkSyntax';
+import { pageMarkDateLabel } from '../PageMarkPlugin/pageMarkLabels';
 
 function displayDate(at: string | undefined): string | null {
   if (!at) return null;
@@ -32,14 +33,14 @@ function HumanPopover({ citation }: { citation: HumanCitation }): JSX.Element {
   const host = getCitationHost();
   const canOpen = Boolean(host.openHumanCitation) && (host.canOpenHumanCitation?.(citation) ?? true);
   const date = displayDate(citation.at);
-  const origin = [citation.sessionTitle ?? 'Session', date].filter(Boolean).join(', ');
+  const origin = [citation.sessionTitle ?? t('Session'), date].filter(Boolean).join(', ');
   return (
     <>
       <div className="citation-popover-source">
         <span className="citation-popover-avatar">{citationInitials(citation.by ?? citation.label)}</span>
         <b>{citation.by ?? citation.label}</b>
         {citation.context ? <span>{citation.context}</span> : null}
-        {!citation.context && date ? <span>{formatPageMarkDate(date, new Date().getFullYear())}</span> : null}
+        {!citation.context && date ? <span>{pageMarkDateLabel(date)}</span> : null}
       </div>
       {citation.quote ? <q className="citation-popover-quote select-text">{citation.quote}</q> : null}
       {canOpen ? (
@@ -63,7 +64,7 @@ function SourcePopover({ citation }: { citation: SourceCitation }): JSX.Element 
       <div className="citation-popover-target select-text">{citation.target}</div>
       {host.openSource ? (
         <button type="button" className="citation-popover-go" onClick={() => host.openSource?.(citation.target)}>
-          {isWebSource(citation.target) ? 'Open link' : 'Open document'} &#8250;
+          {isWebSource(citation.target) ? t('Open link') : t('Open document')} &#8250;
         </button>
       ) : null}
     </>

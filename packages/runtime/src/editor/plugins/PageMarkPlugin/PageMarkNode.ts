@@ -19,7 +19,9 @@ import type {
   BaseSelection,
   DOMConversionMap,
   DOMConversionOutput,
+  DOMExportOutput,
   EditorConfig,
+  LexicalEditor,
   LexicalNode,
   NodeKey,
   RangeSelection,
@@ -153,7 +155,18 @@ export class PageMarkNode extends ElementNode {
     const theme = config.theme as { pageMark?: string };
     element.className = theme.pageMark ? `page-mark ${theme.pageMark}` : 'page-mark';
     applyPageMarkAttributes(element, this.getAttrs());
+    showLabels?.(element, this.getAttrs());
     return element;
+  }
+
+  /** Copied and exported HTML stays in English. */
+  exportDOM(editor: LexicalEditor): DOMExportOutput {
+    const output = super.exportDOM(editor);
+    if (output.element instanceof HTMLElement) {
+      output.element.removeAttribute('data-page-mark-label');
+      applyPageMarkAttributes(output.element, this.getAttrs());
+    }
+    return output;
   }
 
   updateDOM(prevNode: PageMarkNode, element: HTMLElement): boolean {
@@ -164,6 +177,7 @@ export class PageMarkNode extends ElementNode {
       || prevNode.__on !== this.__on || prevNode.__over !== this.__over
     ) {
       applyPageMarkAttributes(element, this.getAttrs());
+      showLabels?.(element, this.getAttrs());
     }
     return false;
   }
@@ -195,6 +209,13 @@ export class PageMarkNode extends ElementNode {
     return this.isParentOf(selection.anchor.getNode()) && this.isParentOf(selection.focus.getNode())
       && selection.getTextContent().length > 0;
   }
+}
+
+let showLabels: ((element: HTMLElement, attrs: PageMarkAttrs) => void) | null = null;
+
+/** This module also loads headless, so a host that translates sets the chip's and who line's text here. */
+export function setPageMarkLabels(next: typeof showLabels): void {
+  showLabels = next;
 }
 
 /** The data attributes `PageMark.css` draws the chip and the who line from. */

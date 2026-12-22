@@ -13,6 +13,7 @@
 import type { JSX, KeyboardEvent, Ref } from 'react';
 import { useCallback, useRef } from 'react';
 
+import { getLocale, t } from '../../../i18n';
 import type { Comment, Thread } from '../types';
 import { CommentActorLabel, commentActorName } from './CommentActorLabel';
 import { CommentComposer } from './CommentComposer';
@@ -24,7 +25,7 @@ import type {
 
 function formatTimestamp(ts: number): string {
   try {
-    return new Date(ts).toLocaleString(undefined, {
+    return new Date(ts).toLocaleString(getLocale() === 'en' ? undefined : getLocale(), {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
@@ -35,11 +36,11 @@ function formatTimestamp(ts: number): string {
   }
 }
 
-function replyTargetName(thread: Thread, comment: Comment): string {
+function replyTargetLabel(thread: Thread, comment: Comment): string {
   const target = thread.comments.find(
     (candidate) => candidate.id === comment.replyToCommentId,
   );
-  return target ? commentActorName(target) : 'an earlier comment';
+  return target ? t('Replying to {{name}}', { name: commentActorName(target) }) : t('Replying to an earlier comment');
 }
 
 const DETACHED_EXPLANATION: Record<
@@ -47,9 +48,9 @@ const DETACHED_EXPLANATION: Record<
   string
 > = {
   orphaned:
-    'What this comment was on is no longer in the document. The conversation is kept.',
+    t('What this comment was on is no longer in the document. The conversation is kept.'),
   unsupported:
-    'This comment is anchored to something this editor does not understand, likely written by a newer version. The conversation is kept.',
+    t('This comment is anchored to something this editor does not understand, likely written by a newer version. The conversation is kept.'),
 };
 
 /** Accessible name for the card, so the list is navigable without sight. */
@@ -58,13 +59,12 @@ function threadAccessibleLabel(
   anchorState: CommentAnchorState,
   anchorLabel: string,
 ): string {
-  const count = thread.comments.length;
   const parts = [
-    `Comment thread on ${anchorLabel || 'this document'}`,
-    `${count} ${count === 1 ? 'comment' : 'comments'}`,
+    anchorLabel ? t('Comment thread on {{target}}', { target: anchorLabel }) : t('Comment thread on this document'),
+    t('{{count}} comments', { count: thread.comments.length }),
   ];
-  if (thread.resolved) parts.push('resolved');
-  if (anchorState !== 'attached') parts.push('detached');
+  if (thread.resolved) parts.push(t('resolved'));
+  if (anchorState !== 'attached') parts.push(t('detached'));
   return parts.join(', ');
 }
 
@@ -177,11 +177,11 @@ export function CommentThreadCard({
     >
       <div className="nim-comment-quote" title={label}>
         {thread.resolved && (
-          <span className="nim-comment-resolved-badge" title="Resolved">
+          <span className="nim-comment-resolved-badge" title={t('Resolved')}>
             <span className="material-symbols-outlined">check_circle</span>
           </span>
         )}
-        {label || '(no quote)'}
+        {label || t('(no quote)')}
       </div>
 
       {isDetached && (
@@ -200,9 +200,7 @@ export function CommentThreadCard({
           onClick={(event) => event.stopPropagation()}
         >
           <span className="nim-comment-resolved-summary">
-            {thread.comments.length}{' '}
-            {thread.comments.length === 1 ? 'comment' : 'comments'}
-            {' · Resolved'}
+            {t('{{count}} comments', { count: thread.comments.length })}{' · '}{t('Resolved')}
           </span>
           {canManageThread && (
             <>
@@ -214,19 +212,19 @@ export function CommentThreadCard({
                   onSetThreadResolved(thread, false);
                 }}
               >
-                Unresolve
+                {t('Unresolve')}
               </button>
               {canDeleteThread && (
                 <button
                   type="button"
                   className="nim-comment-btn nim-comment-btn-delete-thread"
-                  title="Delete thread"
+                  title={t('Delete thread')}
                   onClick={(event) => {
                     event.stopPropagation();
                     onDeleteThread(thread);
                   }}
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               )}
             </>
@@ -248,8 +246,8 @@ export function CommentThreadCard({
                   <button
                     type="button"
                     className="nim-comment-delete"
-                    title="Delete comment"
-                    aria-label={`Delete comment by ${commentActorName(comment)}`}
+                    title={t('Delete comment')}
+                    aria-label={t('Delete comment by {{name}}', { name: commentActorName(comment) })}
                     onClick={(event) => {
                       event.stopPropagation();
                       onDeleteComment(comment, thread);
@@ -261,7 +259,7 @@ export function CommentThreadCard({
               </div>
               {comment.replyToCommentId && (
                 <div className="nim-comment-reply-target">
-                  Replying to {replyTargetName(thread, comment)}
+                  {replyTargetLabel(thread, comment)}
                 </div>
               )}
               <div className="nim-comment-content">{comment.content}</div>
@@ -274,14 +272,14 @@ export function CommentThreadCard({
             >
               <CommentComposer
                 getMembers={getMembers}
-                submitLabel={isEmpty ? 'Comment' : 'Reply'}
+                submitLabel={isEmpty ? t('Comment') : t('Reply')}
                 placeholder={
-                  isEmpty ? 'Add a comment... use @ to mention' : 'Reply...'
+                  isEmpty ? t('Add a comment... use @ to mention') : t('Reply...')
                 }
                 label={
                   isEmpty
-                    ? `Comment on ${label || 'this document'}`
-                    : `Reply to the thread on ${label || 'this document'}`
+                    ? label ? t('Comment on {{target}}', { target: label }) : t('Comment on this document')
+                    : label ? t('Reply to the thread on {{target}}', { target: label }) : t('Reply to the thread on this document')
                 }
                 autoFocus={isEmpty && autoFocusComposer}
                 onSubmit={(text, mentioned) => onReply(thread, text, mentioned)}
@@ -297,19 +295,19 @@ export function CommentThreadCard({
                       onSetThreadResolved(thread, true);
                     }}
                   >
-                    Resolve
+                    {t('Resolve')}
                   </button>
                   {canDeleteThread && (
                     <button
                       type="button"
                       className="nim-comment-btn nim-comment-btn-delete-thread"
-                      title="Delete thread"
+                      title={t('Delete thread')}
                       onClick={(event) => {
                         event.stopPropagation();
                         onDeleteThread(thread);
                       }}
                     >
-                      Delete
+                      {t('Delete')}
                     </button>
                   )}
                 </>

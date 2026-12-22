@@ -3,6 +3,7 @@
  * Loaded on first open so the eager editor bundle carries none of it.
  */
 
+import { t } from '../../../i18n';
 import './PageMarkEditor.css';
 
 import type { JSX } from 'react';
@@ -56,7 +57,7 @@ function PageMarkForm({
         save();
       }}
     >
-      <div className="page-mark-editor-kinds" role="radiogroup" aria-label="Mark">
+      <div className="page-mark-editor-kinds" role="radiogroup" aria-label={t('Mark')}>
         {(['decided', 'open'] as const).map((option) => (
           <button
             key={option}
@@ -66,16 +67,16 @@ function PageMarkForm({
             className={`page-mark-editor-kind page-mark-editor-kind--${option}${kind === option ? ' is-active' : ''}`}
             onClick={() => setKind(option)}
           >
-            {option === 'decided' ? 'Decided' : 'Open question'}
+            {option === 'decided' ? t('Decided') : t('Open question')}
           </button>
         ))}
       </div>
       <label className="page-mark-editor-field">
-        <span>{kind === 'decided' ? 'Decided by' : 'Owner'}</span>
-        <input autoFocus value={by} onChange={(event) => setBy(event.target.value)} placeholder="Name" />
+        <span>{kind === 'decided' ? t('Decided by') : t('Owner')}</span>
+        <input autoFocus value={by} onChange={(event) => setBy(event.target.value)} placeholder={t('Name')} />
       </label>
       <label className="page-mark-editor-field">
-        <span>Email</span>
+        <span>{t('Email')}</span>
         <input
           type="email"
           value={email}
@@ -84,21 +85,21 @@ function PageMarkForm({
         />
       </label>
       <label className="page-mark-editor-field">
-        <span>On</span>
+        <span>{t('On', { context: 'date' })}</span>
         <input type="date" value={on} onChange={(event) => setOn(event.target.value)} />
       </label>
       {kind === 'decided' ? (
         <label className="page-mark-editor-field">
-          <span>Not chosen</span>
-          <input value={over} onChange={(event) => setOver(event.target.value)} placeholder="What was set aside" />
+          <span>{t('Not chosen')}</span>
+          <input value={over} onChange={(event) => setOver(event.target.value)} placeholder={t('What was set aside')} />
         </label>
       ) : null}
       <div className="page-mark-editor-actions">
         <button type="button" className="page-mark-editor-remove" onClick={remove}>
-          Remove mark
+          {t('Remove mark')}
         </button>
         <button type="submit" className="page-mark-editor-save" data-testid="page-mark-editor-save">
-          Done
+          {t('Done')}
         </button>
       </div>
     </form>

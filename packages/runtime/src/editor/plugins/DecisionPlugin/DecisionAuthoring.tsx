@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import type { LexicalEditor } from 'lexical';
 import type { DecisionBlockSource, FeedbackAskType } from '@nimbalyst/collab-protocol';
+import { t } from '../../../i18n';
 import { INSERT_DECISION_COMMAND } from './DecisionCommands';
 import { buildDecisionDraft } from './decisionDraft';
 import './DecisionComponent.css';
 
 const ASK_TYPES: Array<[FeedbackAskType, string]> = [
-  ['singleSelect', 'Choose one'], ['multiSelect', 'Choose several'], ['reorder', 'Rank options'],
-  ['editText', 'Edit a draft'], ['confirm', 'Yes or no'], ['rating', 'Rate 1 to 5'],
+  ['singleSelect', t('Choose one')], ['multiSelect', t('Choose several')], ['reorder', t('Rank options')],
+  ['editText', t('Edit a draft')], ['confirm', t('Yes or no')], ['rating', t('Rate 1 to 5')],
 ];
 
 export function DecisionAuthoring({ source, onSave, onCancel }: {
@@ -23,19 +24,19 @@ export function DecisionAuthoring({ source, onSave, onCancel }: {
   return <form className="decision-authoring" onSubmit={(event) => {
     event.preventDefault();
     try { onSave(buildDecisionDraft({ question, type, entries, seed }, source)); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'The question could not be saved.'); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : t('The question could not be saved.')); }
   }}>
-    <label>Question<input autoFocus value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
-    <label>Answer format<select value={type} onChange={(event) => setType(event.target.value as FeedbackAskType)}>
+    <label>{t('Question')}<input autoFocus value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
+    <label>{t('Answer format')}<select value={type} onChange={(event) => setType(event.target.value as FeedbackAskType)}>
       {ASK_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
-    {['singleSelect', 'multiSelect', 'reorder'].includes(type) ? <label>Options, one per line<textarea rows={4} value={entries} onChange={(event) => setEntries(event.target.value)} /></label> : null}
-    {type === 'editText' ? <label>Draft to edit<textarea rows={5} value={seed} onChange={(event) => setSeed(event.target.value)} /></label> : null}
-    <div className="decision-quiet">Save the question, then choose teammates and send it from the document.</div>
+    {['singleSelect', 'multiSelect', 'reorder'].includes(type) ? <label>{t('Options, one per line')}<textarea rows={4} value={entries} onChange={(event) => setEntries(event.target.value)} /></label> : null}
+    {type === 'editText' ? <label>{t('Draft to edit')}<textarea rows={5} value={seed} onChange={(event) => setSeed(event.target.value)} /></label> : null}
+    <div className="decision-quiet">{t('Save the question, then choose teammates and send it from the document.')}</div>
     {error ? <div role="alert" className="decision-seal-error">{error}</div> : null}
     <div className="decision-authoring-actions">
-      {onCancel ? <button type="button" className="decision-linkish" onClick={onCancel}>Cancel</button> : null}
-      <button type="submit" className="decision-btn decision-btn--primary">Save question</button>
+      {onCancel ? <button type="button" className="decision-linkish" onClick={onCancel}>{t('Cancel')}</button> : null}
+      <button type="submit" className="decision-btn decision-btn--primary">{t('Save question')}</button>
     </div>
   </form>;
 }

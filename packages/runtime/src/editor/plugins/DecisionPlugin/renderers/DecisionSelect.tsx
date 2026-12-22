@@ -17,6 +17,7 @@ import {
   type FeedbackAnswer,
 } from '@nimbalyst/collab-protocol';
 
+import { t } from '../../../../i18n';
 import { DecisionRow } from './DecisionPrimitives';
 import type { DecisionMember } from '../../../decisions/types';
 
@@ -127,8 +128,8 @@ export const DecisionSelect: React.FC<SelectProps> = ({
       {showOther ? (
         <>
           <DecisionRow
-            label="Other"
-            description="Write your own answer"
+            label={t('Other')}
+            description={t('Write your own answer')}
             indicator="radio"
             selected={otherSelected}
             isMine={mine.has(DECISION_OTHER_OPTION_ID)}
@@ -143,7 +144,7 @@ export const DecisionSelect: React.FC<SelectProps> = ({
                 data-testid="decision-other-text"
                 rows={3}
                 value={otherText}
-                placeholder="Your answer"
+                placeholder={t('Your answer')}
                 disabled={disabled}
                 onChange={(event) => {
                   setOtherText(event.target.value);
@@ -220,8 +221,8 @@ export const DecisionConfirm: React.FC<ConfirmProps> = ({
 
   return (
     <div className="decision-rows" role="radiogroup" data-checked={value === null ? 'unanswered' : value}>
-      {row(true, 'Yes')}
-      {row(false, 'No')}
+      {row(true, t('Yes'))}
+      {row(false, t('No'))}
     </div>
   );
 };

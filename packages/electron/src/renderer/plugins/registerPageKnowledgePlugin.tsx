@@ -7,9 +7,12 @@
 import { store } from '@nimbalyst/runtime/store';
 import { setCitationHost } from '@nimbalyst/runtime/editor/plugins/CitationPlugin/citationHost';
 import { setPageMarkAuthorProvider, type PageMarkAuthor } from '@nimbalyst/runtime/editor/plugins/PageMarkPlugin/pageMarkHost';
+import { PAGE_MARK_KIND_LABEL, pageMarkWhoLabel } from '@nimbalyst/runtime/editor/plugins/PageMarkPlugin/pageMarkLabels';
+import { setPageMarkLabels } from '@nimbalyst/runtime/editor/plugins/PageMarkPlugin/PageMarkNode';
 import { openWorkspaceFileLink } from '@nimbalyst/runtime/editor/utils/workspaceLinkNavigation';
 import { isWebSource } from '@nimbalyst/runtime/core/citationSyntax';
 import { setPageMarksSource, type PageMarkRecord, type PageMarksSource } from '@nimbalyst/collab-client/pages';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import { activeWorkspacePathAtom } from '../store/atoms/openProjects';
 import { sessionRegistryAtom } from '../store/atoms/sessions';
@@ -23,7 +26,7 @@ export const desktopPageMarksSource: PageMarksSource = createDesktopPageMarksSou
     if (!workspacePath) return [];
     const result = await window.electronAPI.invoke('page-marks:list', { workspacePath, query }) as
       { success: boolean; marks?: PageMarkRecord[]; error?: string };
-    if (!result?.success) throw new Error(result?.error ?? 'Could not list marks');
+    if (!result?.success) throw new Error(result?.error ?? t('Could not list marks'));
     return result.marks ?? [];
   },
   // Plain team pages live only in their rooms; the team's marks index lists them.
@@ -44,6 +47,11 @@ function signedInAuthor(): PageMarkAuthor | null {
 export function registerPageKnowledgePlugin(): void {
   setPageMarksSource(desktopPageMarksSource);
   setPageMarkAuthorProvider(signedInAuthor);
+  setPageMarkLabels((element, attrs) => {
+    element.setAttribute('data-page-mark-label', PAGE_MARK_KIND_LABEL[attrs.kind]);
+    const who = pageMarkWhoLabel(attrs);
+    if (who) element.setAttribute('data-page-mark-who', who);
+  });
   setCitationHost({
     // The snapshot travels with the page; the session itself exists only on
     // the devices that ran it.

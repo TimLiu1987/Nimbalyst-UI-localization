@@ -45,6 +45,7 @@ import {
   type NodeKey,
 } from 'lexical';
 
+import { t } from '../../../i18n';
 import {
   CommentStore,
   createComment,
@@ -883,8 +884,8 @@ export default function CommentsPlugin({
             type="button"
             className="nim-comments-toggle"
             data-testid="comments-toggle"
-            title="Comments"
-            aria-label="Toggle comments"
+            title={t('Comments')}
+            aria-label={t('Toggle comments')}
             onClick={() => setPanelOpen(true)}
           >
             <span aria-hidden="true" className="material-symbols-outlined">

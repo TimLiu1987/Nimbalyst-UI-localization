@@ -48,7 +48,7 @@ describe('action button fences', () => {
   it('parses a new-item action and tells a template link from an inline body', () => {
     expect(parseNewItemAction('type: decision\ntemplate: "[T](collab://org:o:doc:D)"')).toEqual({
       ok: true,
-      value: { label: 'New decision', type: 'decision', template: '[T](collab://org:o:doc:D)' },
+      value: { label: 'New decision', defaultLabel: true, type: 'decision', template: '[T](collab://org:o:doc:D)' },
     });
     expect(parseNewItemAction('label: x')).toMatchObject({ ok: false, error: expect.stringContaining('type') });
     expect(templateLinkHref('[T](collab://org:o:doc:D#steps)')).toBe('collab://org:o:doc:D#steps');

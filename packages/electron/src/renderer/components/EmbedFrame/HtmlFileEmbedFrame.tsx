@@ -23,6 +23,7 @@ import {
   MIN_PLACED_VIEW_BODY_HEIGHT,
 } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/PlacedViewResizeFrame';
 import { HtmlEmbedFrame, type HtmlEmbedNavigateOptions } from '@nimbalyst/runtime/ui/htmlEmbed/HtmlEmbedFrame';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import { DiskChangeSubscription } from '../../services/document-model/DiskChangeSubscription';
 import { activeWorkspacePathAtom } from '../../store/atoms/openProjects';
@@ -55,7 +56,7 @@ function useFileText(absolutePath: string | null): { text: string | null; error:
       () => readFileFromDisk(absolutePath),
       ({ content }) => show(typeof content === 'string' ? content : new TextDecoder().decode(content)),
       () => {
-        if (!cancelled) setState({ text: null, error: 'The file was deleted' });
+        if (!cancelled) setState({ text: null, error: t('The file was deleted') });
       },
     );
     return () => {
@@ -106,7 +107,7 @@ export const HtmlFileEmbedFrame: React.FC<EmbedFrameProps> = ({ src, label, attr
     [absolutePath, workspacePath],
   );
 
-  const problem = pending ? null : pathError || (!absolutePath ? 'Could not resolve embed path' : readError);
+  const problem = pending ? null : pathError || (!absolutePath ? t('Could not resolve embed path') : readError);
   const name = absolutePath ? basename(absolutePath) : src;
 
   return (
@@ -122,8 +123,8 @@ export const HtmlFileEmbedFrame: React.FC<EmbedFrameProps> = ({ src, label, attr
             type="button"
             className="html-file-embed__handle"
             onMouseDown={select}
-            aria-label={`Select ${name}`}
-            title="Select"
+            aria-label={t('Select {{name}}', { name })}
+            title={t('Select')}
             data-testid="html-file-embed-select"
           >
             <MaterialSymbol icon="drag_indicator" size={16} />
@@ -133,8 +134,8 @@ export const HtmlFileEmbedFrame: React.FC<EmbedFrameProps> = ({ src, label, attr
               type="button"
               className="html-file-embed__handle"
               onMouseDown={open}
-              aria-label={`Open ${name}`}
-              title={absolutePath ? `Open ${workspaceRelativePath(absolutePath)}` : undefined}
+              aria-label={t('Open {{name}}', { name })}
+              title={absolutePath ? t('Open {{name}}', { name: workspaceRelativePath(absolutePath) }) : undefined}
             >
               <MaterialSymbol icon="open_in_new" size={16} />
             </button>
@@ -152,7 +153,7 @@ export const HtmlFileEmbedFrame: React.FC<EmbedFrameProps> = ({ src, label, attr
               <code>{src}</code>
             </div>
           ) : text === null ? (
-            <div className="html-file-embed__placeholder">Loading {name}…</div>
+            <div className="html-file-embed__placeholder">{t('Loading {{name}}…', { name })}</div>
           ) : (
             <HtmlEmbedFrame
               html={text}

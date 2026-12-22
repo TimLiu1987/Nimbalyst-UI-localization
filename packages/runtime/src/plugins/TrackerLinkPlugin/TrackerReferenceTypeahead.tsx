@@ -22,6 +22,7 @@ import {
   type TextNode,
 } from 'lexical';
 
+import { t } from '../../i18n';
 import { TypeaheadMenuPlugin } from '../../editor/plugins/TypeaheadPlugin/TypeaheadMenuPlugin';
 import type { TypeaheadMenuOption } from '../../editor/plugins/TypeaheadPlugin/TypeaheadMenu';
 import type { UserCommand } from '../../editor/types/PluginTypes';
@@ -36,18 +37,18 @@ export const OPEN_TRACKER_REFERENCE_PICKER_COMMAND: LexicalCommand<TrackerRefere
 /** Slash-menu entries for hosts that mount {@link TrackerReferenceTypeahead}. */
 export const TRACKER_REFERENCE_USER_COMMANDS: ReadonlyArray<UserCommand> = [
   {
-    title: 'Tracker Item Reference',
-    description: 'Link a tracker item inline',
+    title: t('Tracker Item Reference'),
+    description: t('Link a tracker item inline'),
     icon: 'sell',
-    keywords: ['tracker', 'item', 'reference', 'link', 'issue', 'mention'],
+    keywords: ['Tracker Item Reference', 'tracker', 'item', 'reference', 'link', 'issue', 'mention'],
     command: OPEN_TRACKER_REFERENCE_PICKER_COMMAND as LexicalCommand<unknown>,
     payload: 'chip',
   },
   {
-    title: 'Embedded Tracker Item',
-    description: 'Embed a tracker item as a live card',
+    title: t('Embedded Tracker Item'),
+    description: t('Embed a tracker item as a live card'),
     icon: 'dashboard',
-    keywords: ['tracker', 'item', 'embed', 'card', 'issue'],
+    keywords: ['Embedded Tracker Item', 'tracker', 'item', 'embed', 'card', 'issue'],
     command: OPEN_TRACKER_REFERENCE_PICKER_COMMAND as LexicalCommand<unknown>,
     payload: 'card',
   },
@@ -112,8 +113,8 @@ export function TrackerReferenceTypeahead({
         // A disabled hint rather than an empty floating box.
         id: NO_MATCHES_ID,
         label: typeFilter
-          ? (searchQuery ? `No ${typeFilter} items match “${searchQuery}”` : `No ${typeFilter} items`)
-          : (searchQuery ? `No tracker items match “${searchQuery}”` : 'No tracker items yet'),
+          ? (searchQuery ? t('No {{type}} items match “{{query}}”', { type: typeFilter, query: searchQuery }) : t('No {{type}} items', { type: typeFilter }))
+          : (searchQuery ? t('No tracker items match “{{query}}”', { query: searchQuery }) : t('No tracker items yet')),
         onSelect: () => {},
         disabled: true,
       }];
@@ -122,7 +123,7 @@ export function TrackerReferenceTypeahead({
   const header = typeFilter ? (
     <div className="tracker-typeahead-filter-hint">
       <span className="material-symbols-outlined">filter_list</span>
-      Filtering by type: <strong>{typeFilter}</strong>
+      {t('Filtering by type:')} <strong>{typeFilter}</strong>
     </div>
   ) : undefined;
 

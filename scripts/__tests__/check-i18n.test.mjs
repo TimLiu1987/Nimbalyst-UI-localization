@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { compareLocale, sourceKeys } from '../check-i18n.mjs';
+import { compareLocale, misplacedDesktopForms, sourceKeys } from '../check-i18n.mjs';
 
 test('collects literal keys from t and tRich only', () => {
   const text = `t('One'); tRich("Two {{x}}", {}); obj.t('No'); t(dynamic); // t('Comment')`;
@@ -26,4 +26,11 @@ test('reports unused, missing, and wrongly named placeholders', () => {
     Removed: 'R',
   });
   assert.deepEqual(result, { unused: ['Removed'], mismatched: ['Delete {{name}}?'], missing: ['Close'] });
+});
+
+test('a singular form that browser code uses may not be desktop-only', () => {
+  assert.deepEqual(
+    misplacedDesktopForms(new Set(['{{count}} links']), { '{{count}} links_one': '', '{{count}} windows_one': '' }),
+    ['{{count}} links_one'],
+  );
 });

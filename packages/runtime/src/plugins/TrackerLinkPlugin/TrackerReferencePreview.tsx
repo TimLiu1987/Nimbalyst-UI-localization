@@ -9,6 +9,7 @@ import type { JSX, MouseEvent as ReactMouseEvent } from 'react';
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 
+import { getLocale, t } from '../../i18n';
 import { trackerItemByReferenceKeyAtom } from '../TrackerPlugin/trackerDataAtoms';
 import {
   formatRelativeDate,
@@ -341,7 +342,7 @@ export function TrackerReferencePreview({
                   className="tracker-reference-preview-priority"
                   color={priorityColor}
                   icon="flag"
-                  label={`${displayLabel(resolved.priority)} priority`}
+                  label={t('{{priority}} priority', { priority: displayLabel(resolved.priority) })}
                 />
               ) : null}
             </div>
@@ -360,7 +361,7 @@ export function TrackerReferencePreview({
           >
             <div
               className="tracker-reference-preview-updated"
-              title={updatedDate?.toLocaleString()}
+              title={updatedDate?.toLocaleString(getLocale() === 'en' ? undefined : getLocale())}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -382,8 +383,8 @@ export function TrackerReferencePreview({
                 schedule
               </span>
               {updatedLabel
-                ? `Updated ${updatedLabel}`
-                : 'Update time unavailable'}
+                ? t('Updated {{time}}', { time: updatedLabel })
+                : t('Update time unavailable')}
               {resolved.owner ? ` · ${resolved.owner}` : ''}
             </div>
             {onGoTo ? <GoToItemButton onClick={onGoTo} /> : null}
@@ -395,7 +396,7 @@ export function TrackerReferencePreview({
           <div style={{ fontWeight: 600, marginBottom: '4px' }}>
             {unresolvedDisplayLabel}
           </div>
-          <div>This tracker item couldn’t be resolved in this workspace.</div>
+          <div>{t('This tracker item couldn’t be resolved in this workspace.')}</div>
           {onGoTo ? (
             <div
               style={{
@@ -433,7 +434,7 @@ function GoToItemButton({ onClick }: { onClick: (event: ReactMouseEvent) => void
         cursor: 'pointer',
       }}
     >
-      Go to item
+      {t('Go to item')}
     </button>
   );
 }

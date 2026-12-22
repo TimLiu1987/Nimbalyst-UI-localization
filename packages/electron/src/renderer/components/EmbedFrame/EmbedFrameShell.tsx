@@ -27,6 +27,7 @@ import {
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import { $isEmbeddedFileNode, MaterialSymbol } from '@nimbalyst/runtime';
+import { t } from '@nimbalyst/runtime/i18n';
 import { FilePathBreadcrumb } from '../common/FilePathBreadcrumb';
 
 export const DEFAULT_EMBED_HEIGHT_PX = 400;
@@ -74,8 +75,8 @@ export class EmbedErrorBoundary extends Component<
         <div className="embed-frame__error" data-testid="embed-frame-error">
           <MaterialSymbol icon="error" size={20} />
           <span>
-            Failed to render embed:&nbsp;
-            {this.state.error?.message ?? 'unknown error'}
+            {t('Failed to render embed:')}&nbsp;
+            {this.state.error?.message ?? t('unknown error')}
           </span>
         </div>
       );
@@ -439,13 +440,13 @@ export const EmbedChrome: React.FC<EmbedChromeProps> = ({
       {isDirty && (
         <span
           className="embed-frame__dirty-dot"
-          title="Unsaved changes -- autosaving"
+          title={t('Unsaved changes -- autosaving')}
           data-testid="embed-frame-dirty-dot"
-          aria-label="Unsaved changes"
+          aria-label={t('Unsaved changes')}
         />
       )}
       {showLabel && (
-        <span className="embed-frame__label" title={`Link label: ${label}`}>
+        <span className="embed-frame__label" title={t('Link label: {{label}}', { label })}>
           {label}
         </span>
       )}
@@ -457,8 +458,8 @@ export const EmbedChrome: React.FC<EmbedChromeProps> = ({
           onClick={onToggleReadOnly}
           title={
             isReadOnly
-              ? 'Edit in place (autosaves to the embedded file)'
-              : 'Done editing -- back to view mode'
+              ? t('Edit in place (autosaves to the embedded file)')
+              : t('Done editing -- back to view mode')
           }
           data-testid="embed-frame-mode-toggle"
           data-mode={isReadOnly ? 'view' : 'edit'}
@@ -471,11 +472,11 @@ export const EmbedChrome: React.FC<EmbedChromeProps> = ({
         type="button"
         className="embed-frame__edit-btn"
         onClick={onEditClick}
-        title="Open file in a new tab"
+        title={t('Open file in a new tab')}
         data-testid="embed-frame-edit"
       >
         <MaterialSymbol icon="open_in_new" size={14} />
-        Open
+        {t('Open')}
       </button>
     </div>
   );

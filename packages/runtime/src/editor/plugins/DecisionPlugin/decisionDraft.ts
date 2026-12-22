@@ -1,5 +1,6 @@
 import yaml from 'js-yaml';
 import type { DecisionBlockSource, FeedbackAskType } from '@nimbalyst/collab-protocol';
+import { t } from '../../../i18n';
 import { createDecisionId, parseDecisionFence, serializeDecisionFence } from './decisionFence';
 
 export interface DecisionDraftFields {
@@ -11,12 +12,12 @@ export interface DecisionDraftFields {
 
 /** Preserve the block id and unknown fields when an unsent question is edited. */
 export function buildDecisionDraft(fields: DecisionDraftFields, previous?: DecisionBlockSource): string {
-  if (previous?.sealed) throw new Error('A sealed decision cannot be rewritten as a draft.');
+  if (previous?.sealed) throw new Error(t('A sealed decision cannot be rewritten as a draft.'));
   const question = fields.question.trim();
-  if (!question) throw new Error('Write a question.');
+  if (!question) throw new Error(t('Write a question.'));
   const labels = fields.entries.split('\n').map((line) => line.trim()).filter(Boolean);
   if (['singleSelect', 'multiSelect', 'reorder'].includes(fields.type) && labels.length < 2) {
-    throw new Error('Add at least two options, one per line.');
+    throw new Error(t('Add at least two options, one per line.'));
   }
   const raw: Record<string, unknown> = { ...previous?.raw, id: previous?.id ?? createDecisionId(), ask: question, type: fields.type, draft: false };
   // Type changes cannot accidentally carry constraints from the previous ask.
@@ -30,7 +31,7 @@ export function buildDecisionDraft(fields: DecisionDraftFields, previous?: Decis
   if (fields.type === 'editText') raw.seed = fields.seed;
   if (fields.type === 'rating') Object.assign(raw, { min: 1, max: 5, step: 1 });
   const parsed = parseDecisionFence(yaml.dump(raw, { lineWidth: -1, noRefs: true }));
-  if (!parsed) throw new Error('This question could not be created.');
+  if (!parsed) throw new Error(t('This question could not be created.'));
   return serializeDecisionFence(parsed);
 }
 

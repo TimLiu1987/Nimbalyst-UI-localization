@@ -8,12 +8,18 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $isRunSheetBlockNode, type RunSheetBlockKind } from './RunSheetNodeCore';
 import type { RunSheetSessionState } from './runSheetHost';
 import { useFenceSourceDraft } from './fenceSourceDraft';
 import { useRunSheetHost, useRunSheetSession } from './runSheetLive';
 
-const KIND_LABEL: Record<RunSheetBlockKind, string> = { steps: 'Steps', findings: 'Findings', ship: 'Ship state' };
+const KIND_LABEL: Record<RunSheetBlockKind, string> = { steps: t('Steps'), findings: t('Findings'), ship: t('Ship state') };
+const EDIT_SOURCE_LABEL: Record<RunSheetBlockKind, string> = {
+  steps: t('Edit steps source'),
+  findings: t('Edit findings source'),
+  ship: t('Edit ship state source'),
+};
 
 /** Writes the node's body; false when `next` declined (returned null) or the node is gone. */
 export function writeBlockSource(editor: ReturnType<typeof useLexicalComposerContext>[0], nodeKey: NodeKey, next: (current: string) => string | null): boolean {
@@ -66,22 +72,22 @@ export function RunSheetFrame({
           <button
             type="button"
             className="run-sheet-edit"
-            aria-label={editing ? 'Done' : `Edit ${KIND_LABEL[kind].toLowerCase()} source`}
+            aria-label={editing ? t('Done') : EDIT_SOURCE_LABEL[kind]}
             data-testid={`run-sheet-${kind}-edit`}
             onClick={() => (editing ? save() : start())}
           >
-            {editing ? 'Done' : 'Edit'}
+            {editing ? t('Done') : t('Edit')}
           </button>
         ) : null}
       </div>
       {conflict ? (
         <div className="run-sheet-edit-conflict" role="alert" data-testid="run-sheet-edit-conflict">
-          <span>This block changed while you were editing it. Your draft is kept.</span>
+          <span>{t('This block changed while you were editing it. Your draft is kept.')}</span>
           <button type="button" className="run-sheet-edit" onClick={replace} data-testid="run-sheet-edit-replace">
-            Replace with my edit
+            {t('Replace with my edit')}
           </button>
           <button type="button" className="run-sheet-edit" onClick={discard} data-testid="run-sheet-edit-discard">
-            Discard my edit
+            {t('Discard my edit')}
           </button>
         </div>
       ) : null}
@@ -107,7 +113,7 @@ export function RunSheetBroken({ kind, source, error }: { kind: RunSheetBlockKin
   return (
     <div className="run-sheet-broken" data-testid="run-sheet-broken">
       <div className="run-sheet-broken-note">
-        {KIND_LABEL[kind]} could not be read. {error}
+        {t('{{block}} could not be read. {{error}}', { block: KIND_LABEL[kind], error })}
       </div>
       <pre className="run-sheet-broken-body select-text">{source}</pre>
     </div>
@@ -115,10 +121,10 @@ export function RunSheetBroken({ kind, source, error }: { kind: RunSheetBlockKin
 }
 
 const STATE_LABEL: Record<RunSheetSessionState, string> = {
-  running: 'Running',
-  waiting: 'Waiting for input',
-  idle: 'Idle',
-  error: 'Error',
+  running: t('Running'),
+  waiting: t('Waiting for input'),
+  idle: t('Idle'),
+  error: t('Error'),
   unknown: '',
 };
 
@@ -134,11 +140,11 @@ export function OwnerChip({ owner, filePath, role }: { owner: string; filePath: 
   const live = useRunSheetSession(owner, filePath);
   const host = useRunSheetHost();
   const isCoordinator = owner === 'this';
-  const name = live?.title || (isCoordinator ? 'Coordinator' : shortId(owner));
+  const name = live?.title || (isCoordinator ? t('Coordinator') : shortId(owner));
   const model = [live?.model, live?.effort].filter(Boolean).join(' ');
   const state: RunSheetSessionState = live?.state ?? 'unknown';
   const missing = live !== null && !live.exists;
-  const title = [role, name, model, STATE_LABEL[state], missing ? 'No such session on this device' : '', isCoordinator ? '' : owner]
+  const title = [role, name, model, STATE_LABEL[state], missing ? t('No such session on this device') : '', isCoordinator ? '' : owner]
     .filter(Boolean)
     .join(' · ');
   const content = (

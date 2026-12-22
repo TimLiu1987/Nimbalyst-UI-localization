@@ -15,6 +15,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, type LexicalEditor } from 'lexical';
 
+import { t } from '../../../i18n';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
 import { parseEmbedAttrs } from '../EmbedPlugin/embedAttrs';
 import { setTitleAttr } from '../EmbedPlugin/embedTitle';
@@ -59,17 +60,17 @@ function useSourceState(link: ParsedTransclusionHref | null, enabled: boolean): 
 }
 
 function noticeFor(state: TransclusionSourceState | null, hasHost: boolean, anchor: string | null, sectionMissing: boolean): string | null {
-  if (!hasHost) return 'Transcluded content is not available here. Open the page to read it.';
+  if (!hasHost) return t('Transcluded content is not available here. Open the page to read it.');
   if (!state || state.status === 'loading') return null;
   switch (state.status) {
     case 'missing':
-      return state.message ?? 'This page no longer exists, or it is not on this device.';
+      return state.message ?? t('This page no longer exists, or it is not on this device.');
     case 'no-access':
-      return state.message ?? 'You do not have access to this page.';
+      return state.message ?? t('You do not have access to this page.');
     case 'error':
       return state.message;
     case 'ready':
-      return sectionMissing ? `The section "#${anchor}" is no longer on this page.` : null;
+      return sectionMissing ? t('The section "#{{section}}" is no longer on this page.', { section: anchor ?? '' }) : null;
   }
 }
 
@@ -168,9 +169,9 @@ export function TransclusionBlock({ href, label, title, nodeKey }: { href: strin
   } : undefined;
   const heading = section?.status === 'ok' ? section.heading : null;
   const notice = guard === 'cycle'
-    ? 'This page is already shown above; it is not repeated here.'
+    ? t('This page is already shown above; it is not repeated here.')
     : guard === 'too-deep'
-      ? 'Transclusions nest too deeply to show here.'
+      ? t('Transclusions nest too deeply to show here.')
       : noticeFor(state, !!host, link?.anchor ?? null, section?.status === 'missing-section');
 
   return (
@@ -189,12 +190,12 @@ export function TransclusionBlock({ href, label, title, nodeKey }: { href: strin
         </a>
         <span className="flex-1" />
         {editable ? (
-          <button type="button" className="transclusion-block-unlink text-nim-faint hover:text-nim" onClick={unlink} title="Show as a link">
+          <button type="button" className="transclusion-block-unlink text-nim-faint hover:text-nim" onClick={unlink} title={t('Show as a link')}>
             <MaterialSymbol icon="link" size={16} />
           </button>
         ) : null}
         {host && link ? (
-          <button type="button" className="transclusion-block-open text-nim-faint hover:text-nim" onClick={open} title="Open the source page">
+          <button type="button" className="transclusion-block-open text-nim-faint hover:text-nim" onClick={open} title={t('Open the source page')}>
             <MaterialSymbol icon="open_in_new" size={16} />
           </button>
         ) : null}
@@ -208,7 +209,7 @@ export function TransclusionBlock({ href, label, title, nodeKey }: { href: strin
           </TransclusionChainContext.Provider>
         </div>
       ) : (
-        <div className="transclusion-block-loading px-3 py-2 text-sm text-nim-faint">Loading...</div>
+        <div className="transclusion-block-loading px-3 py-2 text-sm text-nim-faint">{t('Loading...')}</div>
       )}
     </div>
     </PlacedViewResizeFrame>

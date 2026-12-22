@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 
+import { t } from '../../../i18n';
 import { canAuthorComments, isCommentOnly } from '../../commenting/capabilities';
 import type { CommentsConfig } from '../../commenting/types';
 import type { FloatingTextToolbarAction } from '../FloatingTextFormatToolbarPlugin/types';
@@ -18,7 +19,7 @@ export function getCommentToolbarActions(
   return [
     {
       id: 'comment',
-      label: 'Add comment',
+      label: t('Add comment'),
       icon: 'add_comment',
       // Only a commenter is offered this in a read-only editor: their thread is
       // quote-anchored and writes only the comments array. Anyone with body

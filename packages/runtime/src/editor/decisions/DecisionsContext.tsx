@@ -31,6 +31,7 @@ import {
   type DocumentDecisionAuthority,
 } from "@nimbalyst/collab-protocol";
 
+import { t } from '../../i18n';
 import {
   YDocDecisionRepository,
   emptyDecisionSnapshot,
@@ -104,7 +105,7 @@ export const DecisionsProvider: React.FC<{
           ready,
           error: ready
             ? ""
-            : "Private answer status is unavailable. Reconnect to refresh it.",
+            : t("Private answer status is unavailable. Reconnect to refresh it."),
         });
     },
     [config]
@@ -132,7 +133,7 @@ export const DecisionsProvider: React.FC<{
               error:
                 cause instanceof Error
                   ? cause.message
-                  : "Delivery status is unavailable.",
+                  : t("Delivery status is unavailable."),
             });
         });
     }
@@ -316,17 +317,17 @@ export function useDecisionVotes(
   const unavailableReason = !privateMode
     ? ready
       ? ""
-      : deliveryError || "Loading answer status…"
+      : deliveryError || t("Loading answer status…")
     : !(config?.isHydrated?.() ?? true)
-    ? "Loading private answer status…"
+    ? t("Loading private answer status…")
     : !config?.requestDecision
-    ? "Send this question before collecting private answers. Private answer delivery is unavailable in this connection."
+    ? t("Send this question before collecting private answers. Private answer delivery is unavailable in this connection.")
     : !deliveryReady
-    ? deliveryError || "Loading private answer status…"
+    ? deliveryError || t("Loading private answer status…")
     : !privateResponses
     ? privacy.current.pinned
-      ? "Private answer status is unavailable. Reconnect to refresh it."
-      : "Send this question before collecting private answers."
+      ? t("Private answer status is unavailable. Reconnect to refresh it.")
+      : t("Send this question before collecting private answers.")
     : "";
 
   const mutatePrivate = async (
@@ -384,7 +385,7 @@ export function useDecisionVotes(
       let error =
         cause instanceof Error
           ? cause.message
-          : "Your answer could not be saved. Try again.";
+          : t("Your answer could not be saved. Try again.");
       // A timeout may have committed, and a conflict means our version is old.
       // Refresh once, never replay the user's mutation automatically.
       setMutation({

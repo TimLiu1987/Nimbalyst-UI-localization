@@ -15,6 +15,7 @@
  */
 
 import React from 'react';
+import { t } from '../../../../i18n';
 import type { DecisionMember } from '../../../decisions/types';
 
 /** Stable per-person tint, so the same voter is the same color across blocks. */
@@ -147,7 +148,7 @@ export const DecisionRow: React.FC<DecisionRowProps> = ({
           <span className="decision-row-title-line">
             <span className="decision-row-title">{label}</span>
             {badge ? <span className="decision-entry-badge">{badge}</span> : null}
-            {isMine ? <span className="decision-you">You</span> : null}
+            {isMine ? <span className="decision-you">{t('You')}</span> : null}
           </span>
           {description ? (
             <span className="decision-row-sub">{description}</span>
@@ -227,10 +228,7 @@ export const AnsweredMark: React.FC<{ children: React.ReactNode }> = ({ children
  * The count of respondents is still shown -- knowing that three people have
  * answered does not bias what you pick, but seeing what they picked does.
  */
-export const HiddenTallyNote: React.FC<{ count: number; noun: string }> = ({
-  count,
-  noun,
-}) => (
+export const HiddenTallyNote: React.FC<{ progress: string }> = ({ progress }) => (
   <span className="decision-blind">
     <svg
       width="11"
@@ -244,6 +242,6 @@ export const HiddenTallyNote: React.FC<{ count: number; noun: string }> = ({
       <rect x="3" y="7" width="10" height="7" rx="1.5" />
       <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
     </svg>
-      {`${count} ${noun} — results hidden until you answer`}
+      {t('{{progress}} — results hidden until you answer', { progress })}
   </span>
 );

@@ -34,6 +34,7 @@ import {
   CollabHistoryClient,
   createRevisionAdapterFromCollabContent,
 } from '@nimbalyst/runtime/sync';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import {
   resolveDesktopCollabConfigForUri,
@@ -95,7 +96,7 @@ export async function loadCanvasRevisionSnapshot(
   );
   if (!config) {
     throw new CanvasRevisionSnapshotError(
-      'This project is not connected to a team, so past revisions cannot be loaded.'
+      t('This project is not connected to a team, so past revisions cannot be loaded.')
     );
   }
 
@@ -109,7 +110,7 @@ export async function loadCanvasRevisionSnapshot(
   if (!adapter) {
     doc.destroy();
     throw new CanvasRevisionSnapshotError(
-      `Past revisions of ${request.documentType} documents cannot be shown yet.`
+      t('Past revisions of {{type}} documents cannot be shown yet.', { type: request.documentType })
     );
   }
 

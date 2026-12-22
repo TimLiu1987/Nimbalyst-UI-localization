@@ -7,8 +7,10 @@
 import type { JSX } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 
+import { t } from '../../../i18n';
 import { useCitationIndex } from './citationIndex';
-import { formatCitationSummaryParts, summarizeCitations } from '../../../core/citationSyntax';
+import { summarizeCitations } from '../../../core/citationSyntax';
+import { formatCitationSummaryParts } from './citationSummary';
 
 export default function CitationSourcesSummary(): JSX.Element | null {
   const [editor] = useLexicalComposerContext();
@@ -17,7 +19,7 @@ export default function CitationSourcesSummary(): JSX.Element | null {
   const parts = formatCitationSummaryParts(summarizeCitations(citations));
   return (
     <div className="citation-sources-line" data-testid="citation-sources-line" contentEditable={false}>
-      <b>Sources</b>
+      <b>{t('Sources')}</b>
       {parts.map((part) => (
         <span key={part}> &#183; {part}</span>
       ))}

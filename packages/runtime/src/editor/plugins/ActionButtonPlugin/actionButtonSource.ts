@@ -23,6 +23,7 @@
  * version does not read survive a save. Pure and React-free.
  */
 
+import { t } from '../../../i18n';
 import { parseFenceYaml } from '../../../core/fenceBody';
 import type { EffortLevel } from '../../../ai/server/effortLevels';
 
@@ -32,6 +33,7 @@ const EFFORTS: readonly EffortLevel[] = ['low', 'medium', 'high', 'xhigh', 'max'
 
 export interface SessionAction {
   label: string;
+  defaultLabel?: true;
   prompt: string;
   model?: string;
   effort?: EffortLevel;
@@ -39,6 +41,7 @@ export interface SessionAction {
 
 export interface NewItemAction {
   label: string;
+  defaultLabel?: true;
   type: string;
   title?: string;
   /** Inline markdown, or a page link whose content becomes the body. */
@@ -51,8 +54,14 @@ function optionalString(value: Record<string, unknown>, key: string): Parsed<str
   const raw = value[key];
   if (raw === undefined || raw === null) return { ok: true, value: undefined };
   if (typeof raw === 'number' || typeof raw === 'boolean') return { ok: true, value: String(raw) };
-  if (typeof raw !== 'string') return { ok: false, error: `"${key}" must be text.` };
+  if (typeof raw !== 'string') return { ok: false, error: t('"{{key}}" must be text.', { key }) };
   return { ok: true, value: raw.trim() === '' ? undefined : raw };
+}
+
+/** The default is English because it can become the session's saved title; `defaultLabel` lets the button translate it. */
+function labelOr(label: Parsed<string | undefined>, fallback: string): { label: string; defaultLabel?: true } {
+  const own = label.ok && label.value?.trim();
+  return own ? { label: own } : { label: fallback, defaultLabel: true };
 }
 
 export function parseSessionAction(source: string): Parsed<SessionAction> {
@@ -63,15 +72,15 @@ export function parseSessionAction(source: string): Parsed<SessionAction> {
   const model = optionalString(parsed.value, 'model');
   const effort = optionalString(parsed.value, 'effort');
   for (const field of [label, prompt, model, effort]) if (!field.ok) return field;
-  if (!prompt.ok || !prompt.value?.trim()) return { ok: false, error: 'Add a "prompt:" for the session to run.' };
+  if (!prompt.ok || !prompt.value?.trim()) return { ok: false, error: t('Add a "prompt:" for the session to run.') };
   const effortValue = effort.ok ? effort.value?.trim().toLowerCase() : undefined;
   if (effortValue && !(EFFORTS as readonly string[]).includes(effortValue)) {
-    return { ok: false, error: `"effort" must be one of ${EFFORTS.join(', ')}.` };
+    return { ok: false, error: t('"effort" must be one of {{efforts}}.', { efforts: EFFORTS.join(', ') }) };
   }
   return {
     ok: true,
     value: {
-      label: (label.ok && label.value?.trim()) || 'Start session',
+      ...labelOr(label, 'Start session'),
       prompt: prompt.value.replace(/\s+$/, ''),
       ...(model.ok && model.value?.trim() ? { model: model.value.trim() } : {}),
       ...(effortValue ? { effort: effortValue as EffortLevel } : {}),
@@ -87,11 +96,11 @@ export function parseNewItemAction(source: string): Parsed<NewItemAction> {
   const title = optionalString(parsed.value, 'title');
   const template = optionalString(parsed.value, 'template');
   for (const field of [label, type, title, template]) if (!field.ok) return field;
-  if (!type.ok || !type.value?.trim()) return { ok: false, error: 'Add a "type:" naming the page type to create.' };
+  if (!type.ok || !type.value?.trim()) return { ok: false, error: t('Add a "type:" naming the page type to create.') };
   return {
     ok: true,
     value: {
-      label: (label.ok && label.value?.trim()) || `New ${type.value.trim()}`,
+      ...labelOr(label, `New ${type.value.trim()}`),
       type: type.value.trim(),
       ...(title.ok && title.value?.trim() ? { title: title.value.trim() } : {}),
       ...(template.ok && template.value !== undefined ? { template: template.value } : {}),

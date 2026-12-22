@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
 import type { CanvasCardPreviewProps } from "@nimbalyst/runtime/canvas/canvasCallbacks";
 import { resolveCanvasCardRevision } from "@nimbalyst/runtime/canvas/canvasRevisions";
+import { t } from "@nimbalyst/runtime/i18n";
 import { fileChangedOnDiskAtomFamily } from "../../store/atoms/fileWatch";
 import { readFileFromDisk, workspaceAbsolutePath } from "./embeddedFileIo";
 import {
@@ -115,7 +116,7 @@ function MockupPreview({
             ? source.error
             : preview?.key === key && preview.error
             ? preview.error
-            : "Loading preview…"}
+            : t("Loading preview…")}
         </div>
       </div>
     );

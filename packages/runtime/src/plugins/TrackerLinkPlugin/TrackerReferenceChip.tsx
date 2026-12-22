@@ -27,6 +27,7 @@ import {
   useRole,
   useInteractions,
 } from '@floating-ui/react';
+import { t } from '../../i18n';
 import { windowControlsClearance } from '../../ui/floating/windowControlsClearance';
 import {
   globalRegistry,
@@ -287,7 +288,7 @@ export function TrackerReferenceChip({
     ? `${label}${resolved.status ? ` · ${resolved.status}` : ''}${
         resolved.title ? ` — ${resolved.title}` : ''
       }`
-    : `${label} (not resolved locally)`;
+    : t('{{reference}} (not resolved locally)', { reference: label });
   const relationLabel = relation
     ? trackerReferenceRelationLabel(globalRegistry, relation)
     : undefined;
@@ -351,7 +352,7 @@ export function TrackerReferenceChip({
           <span
             className="material-symbols-outlined tracker-reference-chip-type-icon"
             role="img"
-            aria-label={`${displayLabel(resolved?.type ?? '')} item`}
+            aria-label={t('{{type}} item', { type: displayLabel(resolved?.type ?? '') })}
             style={{
               color: typeColor,
               flexShrink: 0,
@@ -425,7 +426,7 @@ export function TrackerReferenceChip({
         {ownerInitials ? (
           <span
             className="tracker-reference-chip-owner"
-            aria-label={`Owner: ${resolved?.owner}`}
+            aria-label={t('Owner: {{owner}}', { owner: resolved?.owner ?? '' })}
             title={resolved?.owner}
             style={{
               display: 'inline-flex',

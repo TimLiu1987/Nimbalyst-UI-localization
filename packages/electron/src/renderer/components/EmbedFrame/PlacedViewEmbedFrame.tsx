@@ -30,6 +30,7 @@ import { useDesktopTrackerIdentity } from './useDesktopTrackerIdentity';
 import { useTrackerTeamMembers } from '../TrackerMode/useTrackerTeamMembers';
 import { temporaryTypeViewAtom, temporaryTypeViewKey } from '../CollabMode/temporaryTypeViews';
 import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import { t } from '@nimbalyst/runtime/i18n';
 import { isTeamTrackerSharing } from '../Settings/panels/trackerConfigUpgrade';
 import { errorNotificationService } from '../../services/ErrorNotificationService';
 import { setWindowModeAtom } from '../../store/atoms/windowMode';
@@ -45,7 +46,7 @@ export interface PlacedViewEmbedFrameProps {
 export const PlacedViewEmbedFrame: React.FC<PlacedViewEmbedFrameProps> = (props) => {
   const workspacePath = useAtomValue(activeWorkspacePathAtom);
   if (!workspacePath) {
-    return <PlacedViewNote>{props.label || 'View'}: open a project to see this view.</PlacedViewNote>;
+    return <PlacedViewNote>{t('{{name}}: open a project to see this view.', { name: props.label || t('View') })}</PlacedViewNote>;
   }
   return <WorkspacePlacedView workspacePath={workspacePath} {...props} />;
 };
@@ -106,12 +107,12 @@ const WorkspacePlacedView: React.FC<PlacedViewEmbedFrameProps & { workspacePath:
             onOpenFullView={(typeId, view) => {
               const personal = target.scope === 'local' || !isTeamTrackerSharing(globalRegistry.get(typeId)?.sharing ?? 'personal');
               const host = personal ? getPersonalCollabHost(workspacePath) : collabScope ? getElectronCollabHost(collabScope) : null;
-              if (!host) { errorNotificationService.showError('Could not open view', 'Open the team project first.'); return; }
+              if (!host) { errorNotificationService.showError(t('Could not open view'), t('Open the team project first.')); return; }
               void host.resolveScope().then(scope => {
                 store.set(temporaryTypeViewAtom(temporaryTypeViewKey(workspacePath, scope.scopeKey, typeId)), view);
                 store.set(setWindowModeAtom, 'collab');
                 host.openArtifact({ kind: 'type', scope, typeId }, 'embedded_document', { newTab: true });
-              }).catch(error => errorNotificationService.showFromError(error, 'Could not open full view'));
+              }).catch(error => errorNotificationService.showFromError(error, t('Could not open full view')));
             }}
             onOpenLink={openLink}
           />

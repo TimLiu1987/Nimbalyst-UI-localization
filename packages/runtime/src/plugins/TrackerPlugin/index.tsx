@@ -35,6 +35,7 @@ import {
 import { $isListItemNode, $createListItemNode } from '@lexical/list';
 import { useEffect as useReactEffect } from 'react';
 import { useAtomValue } from 'jotai';
+import { getLocale, t } from '../../i18n';
 import { $createTrackerItemNode, $getTrackerItemNode, $isTrackerItemNode, TrackerItemData, TrackerItemType, TrackerItemNode, TrackerItemStatus, TrackerItemPriority } from './TrackerItemNode';
 import { TRACKER_ITEM_TRANSFORMERS } from './TrackerItemTransformer';
 import { defineExtension } from 'lexical';
@@ -270,6 +271,18 @@ async function convertToDecision(editor: LexicalEditor, onContentChange?: (conte
 }
 
 export interface TrackerPluginProps {}
+
+/** The common fields; a type's other fields show the name its schema gives them. */
+const FIELD_LABELS: Record<string, string> = {
+  status: t('Status'),
+  priority: t('Priority'),
+  description: t('Description'),
+  owner: t('Owner'),
+};
+
+function formatItemDate(value: string | undefined): string {
+  return value ? new Date(value).toLocaleString(getLocale() === 'en' ? undefined : getLocale()) : 'N/A';
+}
 
 function TrackerPlugin(): JSX.Element | null {
   const [editor] = useLexicalComposerContext();
@@ -671,7 +684,7 @@ function TrackerPlugin(): JSX.Element | null {
     if (!editorState) return null;
 
     const value = (editorState.data as any)[fieldName] || '';
-    const label = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+    const label = FIELD_LABELS[fieldName] ?? fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
 
     const handleChange = (newValue: any) => {
       updateTrackerData(editorState.nodeKey, { [fieldName]: newValue || undefined });
@@ -686,7 +699,7 @@ function TrackerPlugin(): JSX.Element | null {
             <textarea
               value={value}
               onChange={(e) => handleChange(e.target.value)}
-              placeholder={`Add ${label.toLowerCase()}...`}
+              placeholder={fieldName === 'description' ? t('Add description...') : t('Add {{field}}...', { field: fieldName.toLowerCase() })}
               rows={4}
             />
           </div>
@@ -700,7 +713,7 @@ function TrackerPlugin(): JSX.Element | null {
               value={value}
               onChange={(e) => handleChange(e.target.value)}
             >
-              {!field.required && <option value="">None</option>}
+              {!field.required && <option value="">{t('None')}</option>}
               {field.options?.map((option: any) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -718,7 +731,7 @@ function TrackerPlugin(): JSX.Element | null {
               type={field.type === 'number' ? 'number' : 'text'}
               value={value}
               onChange={(e) => handleChange(e.target.value)}
-              placeholder={`Enter ${label.toLowerCase()}...`}
+              placeholder={fieldName === 'owner' ? t('Enter owner...') : t('Enter {{field}}...', { field: fieldName.toLowerCase() })}
             />
           </div>
         );
@@ -763,7 +776,7 @@ function TrackerPlugin(): JSX.Element | null {
           {/* Title field - always first */}
           {titleField && (
             <div className="tracker-item-popover-field">
-              <label>Title</label>
+              <label>{t('Title')}</label>
               <input
                 type="text"
                 value={editorState.data.title}
@@ -771,7 +784,7 @@ function TrackerPlugin(): JSX.Element | null {
                   updateTrackerData(editorState.nodeKey, { title: e.target.value });
                   setEditorState({ ...editorState, data: { ...editorState.data, title: e.target.value } });
                 }}
-                placeholder="Enter title"
+                placeholder={t('Enter title')}
               />
             </div>
           )}
@@ -796,16 +809,16 @@ function TrackerPlugin(): JSX.Element | null {
               className="tracker-item-convert-button"
               disabled={converting}
               onClick={() => handleConvertToReference(editorState.nodeKey, editorState.data)}
-              title="Create a real tracked item from this inline note and replace it with a live reference chip"
+              title={t('Create a real tracked item from this inline note and replace it with a live reference chip')}
             >
               <span className="material-symbols-outlined">sync_alt</span>
-              {converting ? 'Converting…' : 'Convert to tracked reference'}
+              {converting ? t('Converting…') : t('Convert to tracked reference')}
             </button>
           </div>
 
           <div className="tracker-item-popover-footer">
-            <span className="tracker-item-date">Created: {editorState.data.created ? new Date(editorState.data.created).toLocaleString() : 'N/A'}</span>
-            <span className="tracker-item-date">Updated: {editorState.data.updated ? new Date(editorState.data.updated).toLocaleString() : 'N/A'}</span>
+            <span className="tracker-item-date">{t('Created: {{date}}', { date: formatItemDate(editorState.data.created) })}</span>
+            <span className="tracker-item-date">{t('Updated: {{date}}', { date: formatItemDate(editorState.data.updated) })}</span>
             <span className="tracker-item-id">ID: {editorState.data.id}</span>
           </div>
         </div>
@@ -837,45 +850,45 @@ export const TrackerLexicalExtension = defineExtension({
  */
 export const TRACKER_USER_COMMANDS: ReadonlyArray<UserCommand> = [
     {
-      title: 'Task Item',
-      description: 'Add a task item to track work',
+      title: t('Task Item'),
+      description: t('Add a task item to track work'),
       icon: 'check_box',
-      keywords: ['task', 'todo', 'item', 'tracker'],
+      keywords: ['Task Item', 'task', 'todo', 'item', 'tracker'],
       command: INSERT_TRACKER_TASK_COMMAND,
     },
     {
-      title: 'Bug Item',
-      description: 'Add a bug item to track issues',
+      title: t('Bug Item'),
+      description: t('Add a bug item to track issues'),
       icon: 'bug_report',
-      keywords: ['bug', 'issue', 'defect', 'tracker'],
+      keywords: ['Bug Item', 'bug', 'issue', 'defect', 'tracker'],
       command: INSERT_TRACKER_BUG_COMMAND,
     },
     {
-      title: 'Plan Item',
-      description: 'Add a plan item to track features',
+      title: t('Plan Item'),
+      description: t('Add a plan item to track features'),
       icon: 'flag',
-      keywords: ['plan', 'feature', 'tracker'],
+      keywords: ['Plan Item', 'plan', 'feature', 'tracker'],
       command: INSERT_TRACKER_PLAN_COMMAND,
     },
     {
-      title: 'Idea Item',
-      description: 'Add an idea item',
+      title: t('Idea Item'),
+      description: t('Add an idea item'),
       icon: 'lightbulb',
-      keywords: ['idea', 'suggestion', 'tracker'],
+      keywords: ['Idea Item', 'idea', 'suggestion', 'tracker'],
       command: INSERT_TRACKER_IDEA_COMMAND,
     },
     {
-      title: 'Convert to Plan',
-      description: 'Convert this document to a plan document',
+      title: t('Convert to Plan'),
+      description: t('Convert this document to a plan document'),
       icon: 'flag',
-      keywords: ['convert', 'plan', 'document'],
+      keywords: ['Convert to Plan', 'convert', 'plan', 'document'],
       command: CONVERT_TO_PLAN_COMMAND,
     },
     {
-      title: 'Convert to Decision',
-      description: 'Convert this document to a decision document',
+      title: t('Convert to Decision'),
+      description: t('Convert this document to a decision document'),
       icon: 'gavel',
-      keywords: ['convert', 'decision', 'document'],
+      keywords: ['Convert to Decision', 'convert', 'decision', 'document'],
       command: CONVERT_TO_DECISION_COMMAND,
     },
 ];

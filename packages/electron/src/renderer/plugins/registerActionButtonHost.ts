@@ -42,6 +42,7 @@ import {
 } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerCreatePayload';
 import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
 import { trackerItemsMapAtom } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerDataAtoms';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import { store } from '../store';
 import { createNewSessionActionAtom } from '../store/actions/sessionHistoryActions';
@@ -135,23 +136,23 @@ interface AvailableModel {
 
 async function availableModels(): Promise<AvailableModel[]> {
   const response = await window.electronAPI.aiGetModels();
-  if (!response?.success) throw new Error('The model list could not be loaded.');
+  if (!response?.success) throw new Error(t('The model list could not be loaded.'));
   const all = [...Object.values(response.grouped ?? {}).flat(), ...(response.models ?? [])] as AvailableModel[];
   return all.filter((model) => model && typeof model.id === 'string');
 }
 
 export async function resolveSessionFromButton(request: StartSessionRequest): Promise<ResolveSessionResult> {
   const hidden = countHiddenCharacters(`${request.label}\n${request.prompt}\n${request.model ?? ''}`);
-  if (hidden > 0) return fail(`The button holds ${hidden} hidden characters and cannot be run.`);
+  if (hidden > 0) return fail(t('The button holds {{hidden}} hidden characters and cannot be run.', { hidden }));
   const selection = request.model ?? store.get(defaultAgentModelAtom);
-  if (!selection) return fail('No model is set: name one in the button, or choose a default model in Settings.');
+  if (!selection) return fail(t('No model is set: name one in the button, or choose a default model in Settings.'));
   let match: AvailableModel | undefined;
   try {
     match = (await availableModels()).find((candidate) => candidate.id === selection);
   } catch (error) {
     return fail(message(error));
   }
-  if (!match) return fail(`Model "${selection}" is not available here. Enable its provider, or change the button's model.`);
+  if (!match) return fail(t('Model "{{model}}" is not available here. Enable its provider, or change the button\'s model.', { model: selection }));
   // The review dialog commits to the version it shows, even if discovery
   // completes again before the user confirms.
   const model = match.resolvedModelId ?? selection;
@@ -176,9 +177,9 @@ export async function resolveSessionFromButton(request: StartSessionRequest): Pr
 
 export async function startSessionFromButton(launch: Readonly<SessionLaunch>): Promise<ActionButtonResult> {
   const workspacePath = store.get(activeWorkspacePathAtom);
-  if (!workspacePath) return fail('Open a project to start a session.');
+  if (!workspacePath) return fail(t('Open a project to start a session.'));
   // The block refuses these before review; a second check costs nothing.
-  if (countHiddenCharacters(`${launch.label}\n${launch.prompt}\n${launch.model}`) > 0) return fail('The button holds hidden characters and cannot be run.');
+  if (countHiddenCharacters(`${launch.label}\n${launch.prompt}\n${launch.model}`) > 0) return fail(t('The button holds hidden characters and cannot be run.'));
 
   const page = resolveButtonPage(launch.pagePath, workspacePath);
   const uri = page && launch.pagePath ? contextUri(page, launch.pagePath) : '';
@@ -193,7 +194,7 @@ export async function startSessionFromButton(launch: Readonly<SessionLaunch>): P
     model: launch.model,
     metadata: { effortLevel: launch.effort },
   });
-  if (!sessionId) return fail('No session could be created.');
+  if (!sessionId) return fail(t('No session could be created.'));
   const documentContext = {
     filePath: uri || undefined,
     content: undefined,
@@ -208,10 +209,10 @@ export async function startSessionFromButton(launch: Readonly<SessionLaunch>): P
       await window.electronAPI.invoke('ai:createQueuedPrompt', sessionId, prompt, [], documentContext);
     } else {
       const sent = (await window.electronAPI.invoke('ai:sendMessage', prompt, documentContext, sessionId, workspacePath)) as { success?: boolean; error?: string } | undefined;
-      if (sent?.success === false) return fail(sent.error || 'The session did not start.');
+      if (sent?.success === false) return fail(sent.error || t('The session did not start.'));
     }
   } catch (error) {
-    return fail(`The session was created but its prompt was not sent: ${message(error)}`);
+    return fail(t('The session was created but its prompt was not sent: {{error}}', { error: message(error) }));
   }
   window.dispatchEvent(new CustomEvent('open-ai-session', { detail: { sessionId, workspacePath } }));
   return { ok: true };
@@ -227,7 +228,7 @@ async function createButtonItem(
     const built = buildTrackerCreatePayload(request.type, { title: request.title, content: request.body }, { workspacePath: context.workspacePath });
     if (!built.ok) throw new Error(formatTrackerValidationErrors(built.errors));
     const result = await createTrackerItem(built.payload);
-    if (!result.success || !result.item) throw new Error(result.error || 'Could not create the item');
+    if (!result.success || !result.item) throw new Error(result.error || t('Could not create the item'));
     return { itemId: result.item.id };
   }
   const created = await buildSetPageTypeDependencies(context, request.title)
@@ -237,27 +238,27 @@ async function createButtonItem(
 
 export async function createItemFromButton(request: NewItemRequest): Promise<ActionButtonResult> {
   const workspacePath = store.get(activeWorkspacePathAtom);
-  if (!workspacePath) return fail('Open a project to create pages.');
+  if (!workspacePath) return fail(t('Open a project to create pages.'));
   const page = resolveButtonPage(request.pagePath, workspacePath);
-  if (!page) return fail('This button is not on a page, so there is nowhere to put the new item.');
+  if (!page) return fail(t('This button is not on a page, so there is nowhere to put the new item.'));
   if (page.kind === 'file') {
-    return fail('This file is not a page in Pages, so a new item cannot be placed under it. Move the button to a team, Personal or Local wiki page.');
+    return fail(t('This file is not a page in Pages, so a new item cannot be placed under it. Move the button to a team, Personal or Local wiki page.'));
   }
 
   const type = globalRegistry.get(request.type);
-  if (!type) return fail(`There is no "${request.type}" page type in this project.`);
+  if (!type) return fail(t('There is no "{{type}}" page type in this project.', { type: request.type }));
   const typeName = type.displayName || request.type;
   const section = typeSection(request.type);
   const parentSection = page.kind === 'page' ? page.section : itemSection(page.itemId);
-  if (!parentSection) return fail('This typed page is not loaded here yet; try again in a moment.');
+  if (!parentSection) return fail(t('This typed page is not loaded here yet; try again in a moment.'));
   if (parentSection !== section) {
     return fail(section === 'team'
-      ? `"${typeName}" is a team type, so its pages go under team pages.`
-      : `"${typeName}" is a personal type, so its pages go under Personal pages.`);
+      ? t('"{{type}}" is a team type, so its pages go under team pages.', { type: typeName })
+      : t('"{{type}}" is a personal type, so its pages go under Personal pages.', { type: typeName }));
   }
 
   const teamScope = section === 'team' ? store.get(activeCollabScopeAtom) : null;
-  if (section === 'team' && !teamScope) return fail('Open the team project to create team pages.');
+  if (section === 'team' && !teamScope) return fail(t('Open the team project to create team pages.'));
   try {
     const session = teamScope ? getElectronCollabDocsSession(teamScope) : getPersonalCollabDocsSession(workspacePath);
     await session.start();
@@ -278,10 +279,13 @@ export async function createItemFromButton(request: NewItemRequest): Promise<Act
     let failure: string | null = null;
     if (!placed.ok) {
       // The item exists; say so where it outlives this block's error line.
-      failure = `"${request.title}" was created, but it could not be placed under this page (${placed.error}). It is listed under ${typeName} in ${section === 'team' ? 'the team' : 'Personal'} Pages.`;
-      errorNotificationService.showWarning('New item not placed', failure, { duration: 0 });
+      const values = { title: request.title, error: placed.error, type: typeName };
+      failure = section === 'team'
+        ? t('"{{title}}" was created, but it could not be placed under this page ({{error}}). It is listed under {{type}} in the team Pages.', values)
+        : t('"{{title}}" was created, but it could not be placed under this page ({{error}}). It is listed under {{type}} in Personal Pages.', values);
+      errorNotificationService.showWarning(t('New item not placed'), failure, { duration: 0 });
     } else if (created.error) {
-      failure = `Created "${request.title}", but it has not reached the team yet: ${created.error}`;
+      failure = t('Created "{{title}}", but it has not reached the team yet: {{error}}', { title: request.title, error: created.error });
     }
     await openAgentEditedPage(`${TRACKER_TAB}${created.itemId}`, workspacePath, {
       source: 'embedded_document',

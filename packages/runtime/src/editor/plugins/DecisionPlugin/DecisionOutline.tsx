@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { $getRoot, $isElementNode, type LexicalEditor, type LexicalNode } from 'lexical';
+import { t } from '../../../i18n';
 import { $isDecisionNode } from './DecisionNode';
 import { parseDecisionFence } from './decisionFence';
 
@@ -33,7 +34,7 @@ export function DecisionOutline({ editor }: { editor: LexicalEditor | null }): R
   }, [editor]);
   if (questions.length === 0) return null;
   return <details className="decision-outline">
-    <summary>{questions.length} open {questions.length === 1 ? 'question' : 'questions'}</summary>
+    <summary>{t('{{count}} open questions', { count: questions.length })}</summary>
     <div>{questions.map((question) => <button type="button" key={question.id} className="decision-linkish" onClick={() => editor?.getElementByKey(question.key)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{question.question}</button>)}</div>
   </details>;
 }

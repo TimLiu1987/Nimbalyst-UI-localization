@@ -1889,7 +1889,8 @@ button.item i {
 }
 
 .dialog-dropdown {
-  background-color: #eee !important;
+  background-color: var(--nim-bg-secondary) !important;
+  color: var(--nim-text);
   margin-bottom: 10px;
   width: 100%;
 }

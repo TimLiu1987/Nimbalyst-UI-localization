@@ -29,6 +29,7 @@ import {
   type FeedbackAnswer,
 } from "@nimbalyst/collab-protocol";
 
+import { getLocale, t } from '../../../i18n';
 import {
   createDecisionId,
   decisionExplicitId,
@@ -84,19 +85,19 @@ interface DecisionComponentProps {
 function askVerb(source: DecisionBlockSource): string {
   switch (source.type) {
     case "singleSelect":
-      return "pick one";
+      return t("pick one");
     case "multiSelect":
       return source.maxSelected
-        ? `pick up to ${source.maxSelected}`
-        : "pick any";
+        ? t("pick up to {{max}}", { max: source.maxSelected })
+        : t("pick any");
     case "reorder":
-      return `rank ${source.entries.length}`;
+      return t("rank {{items}}", { items: source.entries.length });
     case "editText":
-      return "edit the draft";
+      return t("edit the draft");
     case "confirm":
-      return "yes or no";
+      return t("yes or no");
     case "rating":
-      return `rate ${source.min ?? 1}–${source.max ?? 5}`;
+      return t("rate {{min}}–{{max}}", { min: source.min ?? 1, max: source.max ?? 5 });
   }
 }
 
@@ -104,25 +105,45 @@ function askVerb(source: DecisionBlockSource): string {
 function sealVerb(source: DecisionBlockSource): string {
   switch (source.type) {
     case "reorder":
-      return "Seal this order";
+      return t("Seal this order");
     case "rating":
-      return "Seal with a conclusion";
+      return t("Seal with a conclusion");
     default:
-      return "Seal decision";
+      return t("Seal decision");
   }
 }
 
-function respondentNoun(source: DecisionBlockSource): string {
+/** How many people have responded, out of those asked when someone was. */
+function progressLabel(source: DecisionBlockSource, answered: number, asked = 0): string {
+  const values = { answered, asked };
   switch (source.type) {
     case "reorder":
-      return "ranked";
+      return asked > 0 ? t("{{answered}} of {{asked}} ranked", values) : t("{{answered}} ranked", values);
     case "rating":
-      return "rated";
+      return asked > 0 ? t("{{answered}} of {{asked}} rated", values) : t("{{answered}} rated", values);
     case "editText":
-      return "proposed";
+      return asked > 0 ? t("{{answered}} of {{asked}} proposed", values) : t("{{answered}} proposed", values);
     default:
-      return "answered";
+      return asked > 0 ? t("{{answered}} of {{asked}} answered", values) : t("{{answered}} answered", values);
   }
+}
+
+/** A stored yes or no, as shown. The document keeps the English word. */
+function confirmLabel(source: DecisionBlockSource, value: string): string {
+  if (source.type !== "confirm") return value;
+  switch (value) {
+    case "Yes": return t("Yes");
+    case "No": return t("No");
+    // Votes are stored in lower case.
+    case "yes": return t("yes");
+    case "no": return t("no");
+    default: return value;
+  }
+}
+
+/** A stored voter name, as shown. With no team the document names the person "You". */
+function voterLabel(name: string): string {
+  return name === "You" ? t("You") : name;
 }
 
 function seedDraft(source: DecisionBlockSource): FeedbackAnswer | undefined {
@@ -206,21 +227,21 @@ const BrokenDecision: React.FC<{ content: string }> = ({ content }) => (
   <div className="decision-block decision-block--broken">
     <div className="decision-eyebrow">
       <DecisionGlyph />
-      <span>Decision</span>
+      <span>{t("Decision")}</span>
       <span className="decision-dot">&middot;</span>
-      <span className="decision-broken-note">could not be read</span>
+      <span className="decision-broken-note">{t("could not be read")}</span>
     </div>
     <pre className="decision-broken-body">{content}</pre>
   </div>
 );
 
-const QUESTION_CHANGED = "This question was changed. Read it again before answering.";
-const ANSWER_CHANGED = "This answer changed. Read it again before reopening.";
+const QUESTION_CHANGED = t("This question was changed. Read it again before answering.");
+const ANSWER_CHANGED = t("This answer changed. Read it again before reopening.");
 
 function formatSealedDate(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return "";
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(getLocale() === "en" ? undefined : getLocale(), {
     month: "short",
     day: "numeric",
   });
@@ -263,21 +284,19 @@ const SealedDecision: React.FC<{ source: DecisionBlockSource; onReopen?: ReopenH
           <CheckGlyph />
         </span>
         <span className="decision-sealed-outcome">
-          {decisionOutcomeSummary(source)}
+          {confirmLabel(source, decisionOutcomeSummary(source))}
         </span>
         <span className="decision-sealed-meta">
           {sealed.resolvedBy ? (
             <>
               <span className="decision-sep">&middot;</span>
-              {`Decided by ${sealed.resolvedBy}`}
+              {t("Decided by {{name}}", { name: voterLabel(sealed.resolvedBy) })}
             </>
           ) : null}
           {sealed.votes.length > 0 ? (
             <>
               <span className="decision-sep">&middot;</span>
-              {`${sealed.votes.length} ${
-                sealed.votes.length === 1 ? "vote" : "votes"
-              }`}
+              {t("{{count}} votes", { count: sealed.votes.length })}
             </>
           ) : null}
           {date ? (
@@ -316,7 +335,7 @@ const SealedDecision: React.FC<{ source: DecisionBlockSource; onReopen?: ReopenH
             onClick={reopen}
             data-testid="decision-reopen"
           >
-            Reopen
+            {t("Reopen")}
           </button>
           {reopenError ? (
             <span role="alert" className="decision-seal-error" data-testid="decision-reopen-error">
@@ -329,13 +348,13 @@ const SealedDecision: React.FC<{ source: DecisionBlockSource; onReopen?: ReopenH
         <div className="decision-sealed-detail">
           <div className="decision-sealed-ask">{source.ask}</div>
           {sealed.score !== undefined ? (
-            <div className="decision-quiet">{`Mean ${sealed.score}`}</div>
+            <div className="decision-quiet">{t("Mean {{score}}", { score: sealed.score })}</div>
           ) : null}
           <ul className="decision-sealed-votes">
             {sealed.votes.map((vote, index) => (
               <li key={`${vote.voter}-${index}`}>
-                <span className="decision-sealed-voter">{vote.voter}</span>
-                <span className="decision-sealed-value">{vote.value}</span>
+                <span className="decision-sealed-voter">{voterLabel(vote.voter)}</span>
+                <span className="decision-sealed-value">{confirmLabel(source, vote.value)}</span>
               </li>
             ))}
           </ul>
@@ -531,7 +550,7 @@ const DecisionBlock: React.FC<{
       editor.update(() => {
         const node = $getNodeByKey(nodeKey);
         if (!$isDecisionNode(node)) {
-          failure = "This decision is no longer in the document.";
+          failure = t("This decision is no longer in the document.");
           return;
         }
 
@@ -558,12 +577,12 @@ const DecisionBlock: React.FC<{
         if (!result.ok) {
           failure =
             result.reason === "alreadySealed"
-              ? "Someone else already sealed this decision."
+              ? t("Someone else already sealed this decision.")
               : result.reason === "conclusionRequired"
-              ? "Write what the team is doing about the rating."
+              ? t("Write what the team is doing about the rating.")
               : result.reason === "unparseable"
-              ? "This block could not be read, so it was not sealed."
-              : "Pick an outcome to seal.";
+              ? t("This block could not be read, so it was not sealed.")
+              : t("Pick an outcome to seal.");
           return;
         }
 
@@ -652,7 +671,7 @@ const DecisionBlock: React.FC<{
           });
         } catch (error) {
           console.error("[DecisionComponent] host sealBlock failed", error);
-          result = { handled: true, ok: false, error: "The answer could not be saved. Try again." };
+          result = { handled: true, ok: false, error: t("The answer could not be saved. Try again.") };
         } finally {
           sealInFlight.current = false;
           if (mounted.current) setSealPending(false);
@@ -841,34 +860,26 @@ const DecisionBlock: React.FC<{
   const footerLeft =
     voting.privateMode && !tallyVisible ? (
       <span className="decision-blind">
-        {hasAnswered ? "Your answer is saved. " : ""}Results stay hidden until
-        all your assigned questions are answered.
+        {hasAnswered
+          ? t("Your answer is saved. Results stay hidden until all your assigned questions are answered.")
+          : t("Results stay hidden until all your assigned questions are answered.")}
       </span>
     ) : showControl ? (
       tallyVisible ? (
         <span className="decision-foot-progress">
-          {progress.asked > 0
-            ? `${progress.answered} of ${progress.asked} ${respondentNoun(
-                source
-              )}`
-            : `${progress.answered} ${respondentNoun(source)}`}
+          {progressLabel(source, progress.answered, progress.asked)}
         </span>
       ) : (
         <HiddenTallyNote
-          count={progress.answered}
-          noun={respondentNoun(source)}
+          progress={progressLabel(source, progress.answered)}
         />
       )
     ) : (
       <>
-        <AnsweredMark>You answered</AnsweredMark>
+        <AnsweredMark>{t("You answered")}</AnsweredMark>
         <span className="decision-sep">&middot;</span>
         <span className="decision-foot-progress">
-          {progress.asked > 0
-            ? `${progress.answered} of ${progress.asked} ${respondentNoun(
-                source
-              )}`
-            : `${progress.answered} ${respondentNoun(source)}`}
+          {progressLabel(source, progress.answered, progress.asked)}
         </span>
       </>
     );
@@ -881,7 +892,7 @@ const DecisionBlock: React.FC<{
     >
       <div className="decision-eyebrow">
         <DecisionGlyph />
-        <span>Decision</span>
+        <span>{t("Decision")}</span>
         <span className="decision-dot">&middot;</span>
         <span className="decision-id">{source.id}</span>
         <span className="decision-dot">&middot;</span>
@@ -917,7 +928,7 @@ const DecisionBlock: React.FC<{
                 {recommendation.agentName ?? recommendation.agentId}
               </span>
               <span className="decision-agent-not-counted">
-                recommends · not counted
+                {t("recommends · not counted")}
               </span>
               {recommendation.rationale ? (
                 <span className="decision-agent-text">
@@ -935,7 +946,7 @@ const DecisionBlock: React.FC<{
             <input
               className="decision-conclusion"
               value={conclusion}
-              placeholder="What is the team doing about this?"
+              placeholder={t("What is the team doing about this?")}
               onChange={(event) => setConclusion(event.target.value)}
               data-testid="decision-conclusion-input"
             />
@@ -955,7 +966,7 @@ const DecisionBlock: React.FC<{
               setSealError(null);
             }}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -980,7 +991,7 @@ const DecisionBlock: React.FC<{
             }
             data-testid="decision-seal-confirm"
           >
-            Confirm
+            {t("Confirm")}
           </button>
         </div>
       ) : null}
@@ -991,15 +1002,15 @@ const DecisionBlock: React.FC<{
 
       {questionChanged ? (
         <div role="status" className="decision-seal-error" data-testid="decision-question-changed">
-          This question changed while you were answering it. Your earlier answer was not applied.
+          {t("This question changed while you were answering it. Your earlier answer was not applied.")}
         </div>
       ) : null}
 
       {voting.pending ? (
         <div role="status" className="decision-quiet">
           {voting.refreshing
-            ? "Refreshing answer status…"
-            : "Saving your answer…"}
+            ? t("Refreshing answer status…")
+            : t("Saving your answer…")}
         </div>
       ) : null}
       {voting.error ? (
@@ -1021,7 +1032,7 @@ const DecisionBlock: React.FC<{
             disabled={!voting.canVote || sealPending || !answerIsComplete(source, draft)}
             data-testid="decision-answer"
           >
-            {hasAnswered ? "Save" : "Answer"}
+            {hasAnswered ? t("Save") : t("Answer")}
           </button>
         ) : (
           <>
@@ -1035,7 +1046,7 @@ const DecisionBlock: React.FC<{
               disabled={!voting.canVote}
               data-testid="decision-change"
             >
-              Change
+              {t("Change")}
             </button>
             {/* editText seals by accepting a specific proposal, so a generic
                 seal button there would have no outcome to point at. */}
@@ -1068,7 +1079,7 @@ const DecisionBlock: React.FC<{
 
       {!voting.canRecordVotes ? (
         <div className="decision-solo-note">
-          Your answer is saved with this document.
+          {t("Your answer is saved with this document.")}
         </div>
       ) : null}
 
@@ -1134,7 +1145,7 @@ const ParsedDecisionComponent: React.FC<
         () => {
           const node = $getNodeByKey(nodeKey);
           if (!$isDecisionNode(node)) {
-            refusal = "This decision is no longer in the document.";
+            refusal = t("This decision is no longer in the document.");
             return;
           }
           const content = node.getContent();
@@ -1151,12 +1162,12 @@ const ParsedDecisionComponent: React.FC<
           // A decision document mirrors its outcome into its frontmatter;
           // reopening the block alone would leave the page saying "decided".
           if ($getFrontmatter()?.trackerStatus?.type === "decision") {
-            refusal = "Reopen this decision from its status, not from the block.";
+            refusal = t("Reopen this decision from its status, not from the block.");
             return;
           }
           const next = reopenDecisionFence(content);
           if (next === null) {
-            refusal = "This answer is written in a layout that cannot be reopened here. Edit the block to change it.";
+            refusal = t("This answer is written in a layout that cannot be reopened here. Edit the block to change it.");
             return;
           }
           node.setContent(next);
@@ -1231,12 +1242,12 @@ const ParsedDecisionComponent: React.FC<
               );
               if (!changed)
                 throw new Error(
-                  "The question changed while you were editing. Reopen it to continue."
+                  t("The question changed while you were editing. Reopen it to continue.")
                 );
             }}
           />
         ) : (
-          <div className="decision-quiet">Draft question: {source.ask}</div>
+          <div className="decision-quiet">{t("Draft question: {{question}}", { question: source.ask })}</div>
         )
       ) : source.sealed ? (
         <SealedDecision

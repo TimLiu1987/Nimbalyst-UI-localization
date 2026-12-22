@@ -15,6 +15,7 @@ import {
   type PageRelationOption,
   type PredicateDefinition,
 } from '@nimbalyst/tracker-schema';
+import { t } from '../../i18n';
 
 /** The slice of the tracker registry the relation choice reads. */
 export interface TrackerRelationRegistry {
@@ -62,7 +63,7 @@ export function TrackerReferenceRelationMenu({
     if (!relation) return null;
     return (
       <div className="tracker-reference-relation" style={sectionStyle}>
-        <span style={{ color: 'var(--nim-text-muted)' }}>Linked as </span>
+        <span style={{ color: 'var(--nim-text-muted)' }}>{t('Linked as')}{' '}</span>
         <span style={{ color: 'var(--nim-text)', fontWeight: 500 }}>{relationLabel ?? relation}</span>
       </div>
     );
@@ -79,15 +80,15 @@ export function TrackerReferenceRelationMenu({
   if (relation && !options.some(option => option.predicateId === relation)) {
     rows.push({ id: relation, label: relationLabel ?? relation, hint: '' });
   }
-  rows.push({ id: null, label: 'Plain link', hint: 'no relation' });
+  rows.push({ id: null, label: t('Plain link'), hint: t('no relation') });
 
   return (
     <div className="tracker-reference-relation" style={sectionStyle}>
-      <div style={{ color: 'var(--nim-text-muted)', marginBottom: '6px' }}>Link as</div>
+      <div style={{ color: 'var(--nim-text-muted)', marginBottom: '6px' }}>{t('Link as')}</div>
       <div
         className="tracker-reference-relation-menu"
         role="radiogroup"
-        aria-label="Link as"
+        aria-label={t('Link as')}
         style={{
           padding: '4px',
           borderRadius: '6px',

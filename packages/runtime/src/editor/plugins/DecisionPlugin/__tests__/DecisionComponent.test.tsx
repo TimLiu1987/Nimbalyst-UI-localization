@@ -69,6 +69,7 @@ vi.mock("../DecisionNode", () => ({
   $isDecisionNode: (node: unknown) => node === testNode || [...siblings.values()].includes(node as never),
 }));
 
+import { setLocale } from "../../../../i18n";
 import DecisionComponent from "../DecisionComponent";
 import { setDecisionHost, type DecisionSealHostResult, type DecisionSealRequest } from "../decisionHost";
 import { decisionQuestionFingerprint, parseDecisionFence } from "../decisionFence";
@@ -675,6 +676,33 @@ type: confirm`);
     expect(repository.getSnapshot().sealClaimsByBlock["dcn-1"]?.outcome).toBe(
       "topbar"
     );
+  });
+
+  it("shows the stored You and yes in Chinese and leaves the file's words in English", () => {
+    const block = (content: string) => (
+      <DecisionsProvider>
+        <DecisionComponent className="" content={content} nodeKey="k1" />
+      </DecisionsProvider>
+    );
+    const fence = "id: dcn-you\nask: Ship it?\ntype: confirm";
+    testNode.content = fence;
+    setLocale("zh-TW");
+    try {
+      const view = render(block(fence));
+      fireEvent.click(screen.getByText("是"));
+      fireEvent.click(screen.getByTestId("decision-answer"));
+      expect(testNode.content).toContain("resolvedBy: You");
+      expect(testNode.content).toContain('- You: "yes"');
+
+      view.rerender(block(testNode.content));
+      const sealed = screen.getByTestId("decision-sealed");
+      fireEvent.click(sealed.querySelector("button")!);
+      expect(sealed.textContent).toContain("由 你 決定");
+      expect(sealed.querySelector(".decision-sealed-votes")!.textContent).toBe("你是");
+      expect(sealed.textContent).not.toMatch(/You|yes/i);
+    } finally {
+      setLocale("en");
+    }
   });
 
   it("shows a sealed block as one collapsed row that expands to the tally", () => {

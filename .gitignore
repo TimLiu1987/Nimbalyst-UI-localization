@@ -269,3 +269,6 @@ packages/collab-client/src/**/*.d.ts.map
 !packages/runtime/src/**/*-env.d.ts
 !packages/runtime/src/types/*.d.ts
 !packages/runtime/src/editor/types/*.d.ts
+
+# Emitted by collab-bundle's build-types, but no public type refers to it and it changes with every translation.
+packages/collab-bundle/types/internal/runtime/src/i18n/

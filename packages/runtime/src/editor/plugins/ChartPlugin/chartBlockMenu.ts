@@ -10,17 +10,18 @@
 
 import type { LexicalEditor, LexicalNode } from 'lexical';
 
+import { t } from '../../../i18n';
 import type { ChartType } from '../../../ui/chart/chartSpec';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
 import { registerBlockActionMenuItem } from '../DraggableBlockPlugin/blockActions';
 import { $isChartNode, ChartNode } from './ChartNodeCore';
 
-const TYPE_LABELS: Record<ChartType, { label: string; icon: string }> = {
-  bar: { label: 'Bar', icon: 'bar_chart' },
-  line: { label: 'Line', icon: 'show_chart' },
-  area: { label: 'Area', icon: 'area_chart' },
-  pie: { label: 'Pie', icon: 'pie_chart' },
-  scatter: { label: 'Scatter', icon: 'scatter_plot' },
+const CHANGE_TYPE: Record<ChartType, { label: string; icon: string }> = {
+  bar: { label: t('Change to bar chart'), icon: 'bar_chart' },
+  line: { label: t('Change to line chart'), icon: 'show_chart' },
+  area: { label: t('Change to area chart'), icon: 'area_chart' },
+  pie: { label: t('Change to pie chart'), icon: 'pie_chart' },
+  scatter: { label: t('Change to scatter chart'), icon: 'scatter_plot' },
 };
 
 const CHART_TYPES: readonly ChartType[] = ['bar', 'line', 'area', 'pie', 'scatter'];
@@ -74,8 +75,8 @@ const NODE_TYPES = [ChartNode.getType()];
 CHART_TYPES.forEach((type, index) => {
   draggableBlockMenuRegistry.registerMenuItem({
     id: `chart:type:${type}`,
-    label: `Change to ${TYPE_LABELS[type].label.toLowerCase()} chart`,
-    icon: TYPE_LABELS[type].icon,
+    label: CHANGE_TYPE[type].label,
+    icon: CHANGE_TYPE[type].icon,
     nodeTypes: NODE_TYPES,
     order: index,
     isVisible: (node) => canChangeChartType(fence(node), type),
@@ -83,12 +84,12 @@ CHART_TYPES.forEach((type, index) => {
   });
 });
 
-registerBlockActionMenuItem({ id: 'chart:edit-title', label: 'Edit title', icon: 'title', nodeTypes: NODE_TYPES, order: 10, action: 'edit-title' });
-registerBlockActionMenuItem({ id: 'chart:edit-source', label: 'Edit data and settings', icon: 'data_object', nodeTypes: NODE_TYPES, order: 11, action: 'edit-source' });
+registerBlockActionMenuItem({ id: 'chart:edit-title', label: t('Edit title'), icon: 'title', nodeTypes: NODE_TYPES, order: 10, action: 'edit-title' });
+registerBlockActionMenuItem({ id: 'chart:edit-source', label: t('Edit data and settings'), icon: 'data_object', nodeTypes: NODE_TYPES, order: 11, action: 'edit-source' });
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'chart:reset-size',
-  label: 'Reset size',
+  label: t('Reset size'),
   icon: 'fit_screen',
   nodeTypes: NODE_TYPES,
   order: 20,

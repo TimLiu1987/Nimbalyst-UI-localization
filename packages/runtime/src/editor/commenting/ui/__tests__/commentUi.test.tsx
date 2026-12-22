@@ -342,6 +342,28 @@ describe('CommentComposer', () => {
     expect(onSubmit).toHaveBeenCalledWith('never mind', []);
   });
 
+  it('leaves every key to the input method while it is composing', () => {
+    const onClose = vi.fn();
+    const onReply = vi.fn();
+    const onDeleteThread = vi.fn();
+    renderPanel([threadView('t1', { comments: [] })], { onClose, onReply, onDeleteThread });
+    const field = screen.getByTestId('comment-composer-input') as HTMLTextAreaElement;
+
+    fireEvent.change(field, { target: { value: 'ni hao' } });
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true, isComposing: true });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    expect([onReply, onDeleteThread, onClose].map((mock) => mock.mock.calls.length)).toEqual([0, 0, 0]);
+
+    // A pick from the mention list is also one of those keys.
+    fireEvent.change(field, { target: { value: '@' } });
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    expect(field.value).toBe('@');
+
+    fireEvent.change(field, { target: { value: 'hi' } });
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true });
+    expect(onReply).toHaveBeenCalledTimes(1);
+  });
+
   it('submits on Cmd+Enter and cancels on Escape', () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();

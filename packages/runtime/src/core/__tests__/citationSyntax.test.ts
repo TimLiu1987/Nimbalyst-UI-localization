@@ -5,11 +5,11 @@ import {
   createHumanCitation,
   findCitations,
   formatCitationMarkdown,
-  formatCitationSummaryParts,
   parseCitationLink,
   summarizeCitations,
   type Citation,
 } from '../citationSyntax';
+import { formatCitationSummaryParts } from '../../editor/plugins/CitationPlugin/citationSummary';
 
 describe('citationSyntax', () => {
   it('round-trips quotes, newlines, brackets and emphasis markers in snapshot values', () => {

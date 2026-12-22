@@ -23,15 +23,16 @@ import React, {ReactNode, useCallback, useEffect, useMemo, useRef, useState,} fr
 import {
   FloatingPortal,
   autoUpdate,
-  flip,
+  detectOverflow,
   offset,
   shift,
   size,
+  type Middleware,
   type VirtualElement,
   useFloating,
 } from '@floating-ui/react';
 import { t } from '../../../i18n';
-import { windowControlsClearance } from '../../../ui/floating/windowControlsClearance';
+import { getWindowControlsZones, windowControlsClearance } from '../../../ui/floating/windowControlsClearance';
 import {
   $getSelection,
   $isRangeSelection,
@@ -91,6 +92,32 @@ import {
 
   const PUNCTUATION = '\\.,\\+\\*\\?\\$\\@\\|#{}\\(\\)\\^\\-\\[\\]\\\\/!%\'"~=<>_:;';
   const VIEWPORT_PADDING = 10;
+
+  /**
+   * Opens the menu below the caret when its tallest form fits there, else on
+   * the side with more room. The menu's current height is ignored: `flip()`
+   * measures it after `size()` has already squeezed it into the space below, so
+   * the squeezed menu always "fits" and never moves up. It would also jump
+   * between sides as typing changes the number of results.
+   */
+  function roomierSide(maxHeight: number): Middleware {
+    return {
+      name: 'roomierSide',
+      options: maxHeight,
+      async fn(state) {
+        const overflow = await detectOverflow(state, { elementContext: 'reference', padding: VIEWPORT_PADDING });
+        const titleBar = Math.max(0, ...getWindowControlsZones().map((zone) => zone.bottom));
+        const below = -overflow.bottom;
+        const above = Math.min(-overflow.top, state.rects.reference.y - titleBar);
+        const onTop = below < maxHeight && above > below;
+        const placement = onTop ? 'top-start' : 'bottom-start';
+        return {
+          data: { room: onTop ? above : below },
+          reset: placement === state.placement ? undefined : { placement },
+        };
+      },
+    };
+  }
 
   // Commands for integration with Lexical's command system
   export const SCROLL_TYPEAHEAD_OPTION_INTO_VIEW_COMMAND: LexicalCommand<{
@@ -441,18 +468,19 @@ import {
       strategy: 'fixed',
       middleware: [
         offset(0),
-        flip({ padding: VIEWPORT_PADDING }),
+        roomierSide(maxHeight),
         shift({ padding: VIEWPORT_PADDING }),
         windowControlsClearance(),
         size({
           padding: VIEWPORT_PADDING,
-          apply({ availableHeight, availableWidth, elements, middlewareData }) {
-            const pushed = middlewareData.windowControlsClearance?.pushed ?? 0;
+          apply({ availableWidth, elements, middlewareData, placement }) {
+            // Above the caret, `room` already leaves the title bar out.
+            const pushed = placement === 'bottom-start' ? middlewareData.windowControlsClearance?.pushed ?? 0 : 0;
             const constrainedWidth = Math.max(0, availableWidth);
             Object.assign(elements.floating.style, {
               minWidth: `${Math.min(minWidth, constrainedWidth)}px`,
               maxWidth: `${Math.min(maxWidth, constrainedWidth)}px`,
-              maxHeight: `${Math.max(0, Math.min(maxHeight, availableHeight - pushed))}px`,
+              maxHeight: `${Math.max(0, Math.min(maxHeight, middlewareData.roomierSide.room - pushed))}px`,
             });
           },
         }),

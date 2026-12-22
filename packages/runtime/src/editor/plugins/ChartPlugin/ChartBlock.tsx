@@ -22,6 +22,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { parseFenceYaml, setFenceYamlValues } from '../../../core/fenceBody';
 import { compileChartSource, MAX_CHART_HEIGHT, MIN_CHART_HEIGHT, MIN_CHART_WIDTH } from '../../../ui/chart/chartSpec';
 import { DEFAULT_CHART_HEIGHT, VegaChart } from '../../../ui/chart/VegaChart';
@@ -145,12 +146,14 @@ export function ChartBlock({ source, nodeKey }: { source: string; nodeKey: NodeK
         <input
           className="chart-block-title-input mb-1 w-full rounded border border-[var(--nim-border-focus)] bg-nim px-2 py-1 text-[13px] font-semibold text-nim focus:outline-none"
           value={titleDraft}
-          placeholder="Chart title"
+          placeholder={t('Chart title')}
           autoFocus
           onChange={(event) => setTitleDraft(event.target.value)}
           onBlur={saveTitle}
           onKeyDown={(event) => {
             event.stopPropagation();
+            // Enter and Escape belong to the IME while it is composing.
+            if (event.nativeEvent.isComposing) return;
             if (event.key === 'Enter') saveTitle();
             if (event.key === 'Escape') setTitleDraft(null);
           }}
@@ -172,19 +175,19 @@ export function ChartBlock({ source, nodeKey }: { source: string; nodeKey: NodeK
             data-testid="chart-block-edit"
             onClick={() => (draft ? save() : open())}
           >
-            {draft ? 'Done' : 'Edit'}
+            {draft ? t('Done') : t('Edit')}
           </button>
         </div>
       ) : null}
       {draft?.conflict ? (
         <div role="alert" className="chart-block-conflict mt-1 flex items-center gap-3 rounded border border-nim bg-nim-tertiary px-2 py-1 text-xs text-nim-warning" data-testid="chart-block-conflict">
-          <span>This chart changed while you were editing it.</span>
+          <span>{t('This chart changed while you were editing it.')}</span>
           {/* mousedown keeps focus in the text, so the blur-save does not race the choice. */}
           <button type="button" className="ml-auto cursor-pointer border-none bg-transparent p-0 text-xs text-nim-link hover:underline" onMouseDown={(event) => event.preventDefault()} onClick={overwrite} data-testid="chart-block-conflict-overwrite">
-            Keep mine
+            {t('Keep mine')}
           </button>
           <button type="button" className="cursor-pointer border-none bg-transparent p-0 text-xs text-nim-link hover:underline" onMouseDown={(event) => event.preventDefault()} onClick={() => setDraft(null)} data-testid="chart-block-conflict-discard">
-            Use theirs
+            {t('Use theirs')}
           </button>
         </div>
       ) : null}

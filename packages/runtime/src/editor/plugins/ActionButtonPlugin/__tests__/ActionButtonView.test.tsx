@@ -189,4 +189,17 @@ describe('new item button', () => {
     expect(input.disabled).toBe(true);
     await act(async () => { finish({ ok: true }); });
   });
+
+  it('leaves Enter and Escape in the title to the input method while it is composing', async () => {
+    const createItem = vi.fn(async () => ({ ok: true as const }));
+    view({ kind: 'new-item', source: 'type: decision\ntitle: X', host: { createItem }, readTemplate: async () => ({ ok: true, body: '' }) });
+    fireEvent.click(screen.getByTestId('action-button'));
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('action-button-title'), { key: 'Enter', isComposing: true });
+      fireEvent.keyDown(screen.getByTestId('action-button-title'), { key: 'Escape', isComposing: true });
+    });
+    expect(createItem).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.keyDown(screen.getByTestId('action-button-title'), { key: 'Enter' }); });
+    expect(createItem).toHaveBeenCalledTimes(1);
+  });
 });

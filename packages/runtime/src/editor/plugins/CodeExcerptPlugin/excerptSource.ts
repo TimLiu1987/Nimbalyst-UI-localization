@@ -18,6 +18,7 @@
  * React-free.
  */
 
+import { t } from '../../../i18n';
 import { parseFenceYaml } from '../../../core/fenceBody';
 
 import { EXCERPT_SEPARATOR as SEPARATOR } from './excerptFence';
@@ -80,8 +81,8 @@ export function parseExcerptSource(source: string): ParsedExcerpt {
   const { path, lines, commit } = parsed.value;
   const range = parseLineRange(lines);
   let error: string | null = null;
-  if (typeof path !== 'string' || !path.trim()) error = 'Missing "path:".';
-  else if (lines !== undefined && !range) error = `"lines: ${String(lines)}" is not a line range like 10-40.`;
+  if (typeof path !== 'string' || !path.trim()) error = t('Missing "path:".');
+  else if (lines !== undefined && !range) error = t('"lines: {{lines}}" is not a line range like 10-40.', { lines: String(lines) });
   return {
     path: typeof path === 'string' ? path.trim() : '',
     range,

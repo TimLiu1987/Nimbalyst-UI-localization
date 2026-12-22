@@ -7,6 +7,7 @@
  */
 
 import type { JSX } from 'react';
+import { t } from '../../../i18n';
 
 export interface CommentCountBadgeProps {
   count: number;
@@ -33,7 +34,7 @@ export function CommentCountBadge({
       }
       data-testid="comment-count-badge"
       aria-label={
-        label ?? `${count} comment ${count === 1 ? 'thread' : 'threads'}`
+        label ?? t('{{count}} comment threads', { count })
       }
     >
       {count > max ? `${max}+` : count}

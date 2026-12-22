@@ -11,6 +11,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { DEFAULT_QUADRANT_HEIGHT, QuadrantChart } from '../../../ui/quadrant/QuadrantChart';
 import BlockResizer from '../../ui/BlockResizer';
 import {
@@ -102,7 +103,7 @@ export function QuadrantBlock({ source, nodeKey }: { source: string; nodeKey: No
     >
       <QuadrantChart points={parsed.points} {...parsed.labels} height={chartHeight} frameRef={frameRef} />
       <div className="quadrant-block-foot flex items-center gap-3 px-1 pt-1 text-[11px] text-nim-faint">
-        {parsed.skipped > 0 ? <span>{parsed.skipped} line{parsed.skipped === 1 ? '' : 's'} without two numbers</span> : null}
+        {parsed.skipped > 0 ? <span>{t('{{count}} lines without two numbers', { count: parsed.skipped })}</span> : null}
         {editable ? (
           <button
             type="button"
@@ -110,7 +111,7 @@ export function QuadrantBlock({ source, nodeKey }: { source: string; nodeKey: No
             data-testid="quadrant-block-edit"
             onClick={() => (editing ? save() : start())}
           >
-            {editing ? 'Done' : 'Edit'}
+            {editing ? t('Done') : t('Edit')}
           </button>
         ) : null}
       </div>
@@ -120,14 +121,14 @@ export function QuadrantBlock({ source, nodeKey }: { source: string; nodeKey: No
           role="alert"
           data-testid="quadrant-block-edit-conflict"
         >
-          <span>This block changed while you were editing it. Your draft is kept.</span>
+          <span>{t('This block changed while you were editing it. Your draft is kept.')}</span>
           <button
             type="button"
             className="cursor-pointer border-none bg-transparent p-0 text-[11px] text-nim-link hover:underline"
             onClick={replace}
             data-testid="quadrant-block-edit-replace"
           >
-            Replace with my edit
+            {t('Replace with my edit')}
           </button>
           <button
             type="button"
@@ -135,7 +136,7 @@ export function QuadrantBlock({ source, nodeKey }: { source: string; nodeKey: No
             onClick={discard}
             data-testid="quadrant-block-edit-discard"
           >
-            Discard my edit
+            {t('Discard my edit')}
           </button>
         </div>
       ) : null}

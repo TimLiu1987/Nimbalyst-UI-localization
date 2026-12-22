@@ -19,6 +19,7 @@ import type {
   FeedbackAnswer,
 } from "@nimbalyst/collab-protocol";
 import { decisionRatingScaleValues } from "@nimbalyst/collab-protocol";
+import { t } from '../../../../i18n';
 
 interface RatingProps {
   source: DecisionBlockSource;
@@ -93,10 +94,10 @@ export const DecisionRating: React.FC<RatingProps> = ({
             ))}
           </div>
           <div className="decision-avg">
-            <b>{`${tally.mean.toFixed(1)} average`}</b>
-            {` · ${tally.respondentCount} rated`}
+            <b>{t("{{mean}} average", { mean: tally.mean.toFixed(1) })}</b>
+            {" · "}{t("{{answered}} rated", { answered: tally.respondentCount })}
             {tally.viewerValue !== undefined
-              ? ` · you rated ${tally.viewerValue}`
+              ? ` · ${t("you rated {{value}}", { value: tally.viewerValue })}`
               : ""}
           </div>
         </>

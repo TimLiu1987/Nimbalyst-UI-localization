@@ -13,6 +13,7 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react';
+import { t } from '../../i18n';
 import { windowControlsClearance } from '../../ui/floating/windowControlsClearance';
 import { useAtomValue } from 'jotai';
 
@@ -43,7 +44,7 @@ export function TrackerReferencePicker({
   onChange,
   multiple = true,
   disabled = false,
-  placeholder = 'Link tracker item',
+  placeholder = t('Link tracker item'),
   className,
   maxResults = 25,
 }: TrackerReferencePickerProps): JSX.Element {
@@ -126,7 +127,7 @@ export function TrackerReferencePicker({
               {!disabled ? (
                 <button
                   type="button"
-                  aria-label={`Remove tracker reference ${referenceKey}`}
+                  aria-label={t('Remove tracker reference {{reference}}', { reference: referenceKey })}
                   onClick={() => removeReference(referenceKey)}
                   style={{
                     border: 0,
@@ -190,8 +191,8 @@ export function TrackerReferencePicker({
               autoFocus
               value={query}
               onChange={event => setQuery(event.target.value)}
-              placeholder="Search tracker items…"
-              aria-label="Search tracker items"
+              placeholder={t('Search tracker items…')}
+              aria-label={t('Search tracker items')}
               style={{
                 margin: '8px',
                 padding: '6px 8px',
@@ -260,7 +261,7 @@ export function TrackerReferencePicker({
                   className="tracker-reference-picker-empty"
                   style={{ padding: '12px', color: 'var(--nim-text-muted)', fontSize: '12px' }}
                 >
-                  {query ? `No tracker items match “${query}”` : 'No tracker items available'}
+                  {query ? t('No tracker items match “{{query}}”', { query }) : t('No tracker items available')}
                 </div>
               )}
             </div>

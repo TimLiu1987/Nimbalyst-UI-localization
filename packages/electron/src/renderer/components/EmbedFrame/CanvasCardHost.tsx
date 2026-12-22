@@ -53,6 +53,7 @@ import { basename } from "pathe";
 import type { CanvasCardRenderProps } from "@nimbalyst/runtime/canvas";
 import { resolveCanvasCardRevision } from "@nimbalyst/runtime/canvas";
 import { store } from "@nimbalyst/runtime/store";
+import { t } from "@nimbalyst/runtime/i18n";
 
 import { parseCanvasDocumentReference } from "./canvasDocumentReference";
 
@@ -379,7 +380,7 @@ const CanvasFileCard: React.FC<CanvasCardRenderProps> = ({
       <CardNotice
         title={label || path}
         detail={path}
-        note="No workspace is open."
+        note={t("No workspace is open.")}
       />
     );
   }
@@ -388,7 +389,7 @@ const CanvasFileCard: React.FC<CanvasCardRenderProps> = ({
       <CardNotice
         title={label || basename(absolutePath)}
         detail={path}
-        note={`No installed extension renders ${basename(absolutePath)}.`}
+        note={t("No installed extension renders {{file}}.", { file: basename(absolutePath) })}
       />
     );
   }
@@ -456,10 +457,10 @@ const CanvasDocCard: React.FC<CanvasCardRenderProps> = ({
         >;
       };
   const resolution = useMemo<DocResolution>(() => {
-    if (!parsed) return { error: "This card does not name a shared document." };
-    if (!workspacePath) return { error: "No workspace is open." };
+    if (!parsed) return { error: t("This card does not name a shared document.") };
+    if (!workspacePath) return { error: t("No workspace is open.") };
     if (activeOrgId !== null && parsed.orgId !== activeOrgId) {
-      return { error: "This card belongs to a different team." };
+      return { error: t("This card belongs to a different team.") };
     }
     const resolved = resolveCollaborativeEmbedRequest({
       orgId: parsed.orgId,
@@ -522,7 +523,7 @@ const CanvasDocCard: React.FC<CanvasCardRenderProps> = ({
         <CardNotice
           title={label || uri}
           detail={uri}
-          note="Pinned revisions are not available for markdown cards yet."
+          note={t("Pinned revisions are not available for markdown cards yet.")}
         />
       );
     }
@@ -550,7 +551,7 @@ const CanvasDocCard: React.FC<CanvasCardRenderProps> = ({
         <CardNotice
           title={label || uri}
           detail={uri}
-          note="Waiting for an available shared-card connection."
+          note={t("Waiting for an available shared-card connection.")}
         />
       </div>
     );

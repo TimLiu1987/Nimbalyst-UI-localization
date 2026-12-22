@@ -14,6 +14,7 @@
  * workspace themselves and pass values in.
  */
 
+import { t } from '@nimbalyst/runtime/i18n';
 import type { CollaborativeEmbedProviderRequest } from '../../services/CollaborativeEmbedProviderCache';
 import { findPageEditorRegistration } from '../HtmlPage/htmlPageRegistration';
 import type { CustomEditorRegistration } from '../CustomEditors/types';
@@ -80,13 +81,13 @@ export function resolveCollaborativeEmbedRequest(
       ? catalog.resolveShareability(`embedded${hintedExtension}`)
       : null;
   if (!metadataResolution || metadataResolution.state !== 'ready') {
-    return { status: 'unavailable', error: 'The collaborative editor for this document is unavailable.' };
+    return { status: 'unavailable', error: t('The collaborative editor for this document is unavailable.') };
   }
 
   const descriptor = metadataResolution.descriptor;
   const isLexical = descriptor.editor.kind === 'lexical';
   if (descriptor.editor.kind !== 'extension' && !(isLexical && input.allowLexical === true)) {
-    return { status: 'unavailable', error: 'Only collaborative custom-editor documents can be embedded.' };
+    return { status: 'unavailable', error: t('Only collaborative custom-editor documents can be embedded.') };
   }
 
   const fileExtension = input.sharedFileExtension
@@ -103,7 +104,7 @@ export function resolveCollaborativeEmbedRequest(
   } else {
     const registration = findPageEditorRegistration(`embedded${fileExtension}`, { documentType: input.sharedDocumentType ?? descriptor.documentType, editorId, fileExtension: input.sharedFileExtension });
     if (!registration || registration.collaboration?.supported !== true) {
-      return { status: 'unavailable', error: 'The installed editor does not support collaborative embeds.' };
+      return { status: 'unavailable', error: t('The installed editor does not support collaborative embeds.') };
     }
     editor = { kind: 'extension', registration };
   }

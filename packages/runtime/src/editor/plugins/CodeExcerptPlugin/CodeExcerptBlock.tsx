@@ -19,6 +19,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $replaceExcerptSource } from './CodeExcerptNodeCore';
 import { PlacedViewResizeFrame } from '../EmbedPlugin/PlacedViewResizeFrame';
 import { useBlockActions, type BlockActionHandlers } from '../DraggableBlockPlugin/useBlockActions';
@@ -57,10 +58,10 @@ type Check =
   | { status: 'done'; source: string; file: CodeExcerptFile; drift: ExcerptDrift | null };
 
 const BADGE: Record<ExcerptDrift['state'], { label: string; tone: string }> = {
-  unchanged: { label: 'Up to date', tone: 'text-nim-success' },
-  moved: { label: 'Moved', tone: 'text-nim-warning' },
-  changed: { label: 'Changed', tone: 'text-nim-warning' },
-  missing: { label: 'Not in the repo at HEAD', tone: 'text-nim-error' },
+  unchanged: { label: t('Up to date'), tone: 'text-nim-success' },
+  moved: { label: t('Moved'), tone: 'text-nim-warning' },
+  changed: { label: t('Changed'), tone: 'text-nim-warning' },
+  missing: { label: t('Not in the repo at HEAD'), tone: 'text-nim-error' },
 };
 
 function NewExcerptForm({ onSubmit }: { onSubmit: (path: string, range: LineRange) => Promise<string | null> }): JSX.Element {
@@ -87,7 +88,7 @@ function NewExcerptForm({ onSubmit }: { onSubmit: (path: string, range: LineRang
         data-testid="code-excerpt-ref-input"
       />
       <button type="submit" disabled={!valid} className="rounded border border-nim bg-nim-tertiary px-2 py-1 text-xs text-nim disabled:opacity-50">
-        Quote lines
+        {t('Quote lines')}
       </button>
       {error ? <div role="alert" className="w-full text-xs text-nim-error">{error}</div> : null}
     </form>
@@ -138,9 +139,9 @@ export function CodeExcerptBlock({ source, nodeKey }: { source: string; nodeKey:
   const quoteNew = async (newPath: string, newRange: LineRange): Promise<string | null> => {
     const startedFrom = source;
     const file = await readExcerptFile(newPath);
-    if (!file) return 'The repo is not available here.';
+    if (!file) return t('The repo is not available here.');
     if (file.refused) return file.refused;
-    if (file.text === null) return `${newPath} is not in the repo at HEAD.`;
+    if (file.text === null) return t('{{path}} is not in the repo at HEAD.', { path: newPath });
     writeIfUnchanged(startedFrom, buildExcerptSource({ path: newPath, range: newRange, commit: file.head, snapshot: sliceLines(file.text, newRange) }));
     return null;
   };
@@ -181,32 +182,32 @@ export function CodeExcerptBlock({ source, nodeKey }: { source: string; nodeKey:
       <div className="code-excerpt-header flex min-w-0 items-center gap-2 border-b border-nim px-3 py-1.5 text-[11px] text-nim-muted">
         <span className="truncate font-mono text-nim select-text" title={path}>{path || 'excerpt'}</span>
         {range ? <span className="shrink-0 font-mono">L{formatLineRange(range)}</span> : null}
-        {excerpt.commit ? <span className="shrink-0 font-mono text-nim-faint" title={`Quoted at ${excerpt.commit}`}>@{excerpt.commit.slice(0, 9)}</span> : null}
+        {excerpt.commit ? <span className="shrink-0 font-mono text-nim-faint" title={t('Quoted at {{commit}}', { commit: excerpt.commit })}>@{excerpt.commit.slice(0, 9)}</span> : null}
         {drift ? (
           <span className={`code-excerpt-drift shrink-0 font-medium ${BADGE[drift.state].tone}`} data-testid="code-excerpt-drift">
-            {drift.state === 'moved' ? `Moved to L${formatLineRange(drift.movedTo)}` : BADGE[drift.state].label}
+            {drift.state === 'moved' ? t('Moved to {{lines}}', { lines: `L${formatLineRange(drift.movedTo)}` }) : BADGE[drift.state].label}
           </span>
         ) : null}
         {file?.refused ? (
-          <span className="code-excerpt-drift shrink-0 text-nim-faint" title={file.refused} data-testid="code-excerpt-drift">Not checked</span>
+          <span className="code-excerpt-drift shrink-0 text-nim-faint" title={file.refused} data-testid="code-excerpt-drift">{t('Not checked')}</span>
         ) : null}
         <span className="ml-auto flex shrink-0 items-center gap-3">
           {canQuote && !snapshot ? (
-            <button type="button" className={action} onClick={updateToCurrent} data-testid="code-excerpt-update">Quote lines</button>
+            <button type="button" className={action} onClick={updateToCurrent} data-testid="code-excerpt-update">{t('Quote lines')}</button>
           ) : null}
           {drift?.state === 'changed' ? (
-            <button type="button" className={action} onClick={() => setShowDiff(!showDiff)}>{showDiff ? 'Hide changes' : 'Show changes'}</button>
+            <button type="button" className={action} onClick={() => setShowDiff(!showDiff)}>{showDiff ? t('Hide changes') : t('Show changes')}</button>
           ) : null}
           {canQuote && (drift?.state === 'changed' || drift?.state === 'moved') ? (
             <button type="button" className={action} onClick={updateToCurrent} data-testid="code-excerpt-update">
-              {drift.state === 'moved' ? 'Update range' : 'Update to current'}
+              {drift.state === 'moved' ? t('Update range') : t('Update to current')}
             </button>
           ) : null}
           {file && drift?.state !== 'missing' && range ? (
-            <button type="button" className={action} onClick={() => openExcerptFile(file.absolutePath, drift?.state === 'moved' ? drift.movedTo.start : range.start)}>Open file</button>
+            <button type="button" className={action} onClick={() => openExcerptFile(file.absolutePath, drift?.state === 'moved' ? drift.movedTo.start : range.start)}>{t('Open file')}</button>
           ) : null}
           {file ? (
-            <button type="button" className={action} title="Check again" onClick={() => setRefresh((n) => n + 1)}>Recheck</button>
+            <button type="button" className={action} title={t('Check again')} onClick={() => setRefresh((n) => n + 1)}>{t('Recheck')}</button>
           ) : null}
         </span>
       </div>
@@ -238,7 +239,7 @@ export function CodeExcerptBlock({ source, nodeKey }: { source: string; nodeKey:
           </SyntaxHighlighter>
         </div>
       )}
-      {!snapshot ? <div className="px-3 py-2 text-xs text-nim-faint">No lines quoted yet.</div> : null}
+      {!snapshot ? <div className="px-3 py-2 text-xs text-nim-faint">{t('No lines quoted yet.')}</div> : null}
     </div>
     </PlacedViewResizeFrame>
   );

@@ -19,6 +19,7 @@
 import type { JSX, KeyboardEvent } from 'react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
+import { t } from '../../../i18n';
 import type { CommentMember } from '../types';
 import { validateCommentBody } from '../commentValidation';
 import { CommentMentionPicker, mentionOptionId } from './CommentMentionPicker';
@@ -178,6 +179,8 @@ export function CommentComposer({
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLTextAreaElement>) => {
+      // Every key belongs to the IME while it is composing.
+      if (event.nativeEvent.isComposing) return;
       if (pickerOpen) {
         if (event.key === 'ArrowDown') {
           event.preventDefault();
@@ -280,7 +283,7 @@ export function CommentComposer({
           className="nim-comment-btn nim-comment-btn-cancel"
           onClick={onCancel}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"

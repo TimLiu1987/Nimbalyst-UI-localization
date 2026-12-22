@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 const testNode = vi.hoisted(() => ({
   source: '',
@@ -16,18 +16,22 @@ const testNode = vi.hoisted(() => ({
   },
 }));
 
+const testEditor = vi.hoisted(() => ({ update: (fn: () => void) => fn(), getRootElement: () => null, isEditable: () => true }));
+
 vi.mock('lexical', async (importOriginal) => ({
   ...(await importOriginal<typeof import('lexical')>()),
   $getNodeByKey: () => testNode,
 }));
 vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: () => [{ update: (fn: () => void) => fn(), getRootElement: () => null, isEditable: () => true }],
+  useLexicalComposerContext: () => [testEditor],
 }));
 vi.mock('@lexical/react/useLexicalEditable', () => ({ useLexicalEditable: () => true }));
 vi.mock('../ChartNodeCore', () => ({ $isChartNode: (node: unknown) => node === testNode }));
 // The chart itself is covered in `VegaChart.test.tsx`; this file is about the source.
 vi.mock('../../../../ui/chart/VegaChart', () => ({ VegaChart: () => null, DEFAULT_CHART_HEIGHT: 260 }));
 
+import type { LexicalEditor } from 'lexical';
+import { runBlockAction } from '../../DraggableBlockPlugin/blockActions';
 import { ChartBlock } from '../ChartBlock';
 
 function renderBlock(source: string) {
@@ -54,6 +58,18 @@ describe('ChartBlock source editor', () => {
     fireEvent.blur(screen.getByTestId('chart-block-source'));
     expect(testNode.writes).toEqual([]);
     expect(testNode.source).toBe('remote edit');
+  });
+
+  it('leaves Enter and Escape in the title to the input method while it is composing', () => {
+    renderBlock('type: bar\ntitle: Old');
+    act(() => { runBlockAction(testEditor as unknown as LexicalEditor, 'k', 'edit-title'); });
+    const input = screen.getByTestId('chart-block-title-input');
+    fireEvent.change(input, { target: { value: 'New' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(testNode.writes).toEqual([]);
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(testNode.source).toContain('title: New');
   });
 
   it('saves an edited draft when the node has not changed underneath it', () => {

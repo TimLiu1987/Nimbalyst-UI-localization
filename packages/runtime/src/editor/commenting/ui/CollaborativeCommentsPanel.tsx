@@ -22,6 +22,7 @@
 import type { JSX, KeyboardEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import { t } from '../../../i18n';
 import {
   canDeleteCommentThread,
   canDeleteThreadComment,
@@ -66,10 +67,10 @@ export function groupCommentThreads(
 
   const groups: ThreadGroup[] = [{ key: 'open', heading: null, views: open }];
   if (detached.length > 0) {
-    groups.push({ key: 'detached', heading: 'Detached', views: detached });
+    groups.push({ key: 'detached', heading: t('Detached'), views: detached });
   }
   if (showResolved && resolved.length > 0) {
-    groups.push({ key: 'resolved', heading: 'Resolved', views: resolved });
+    groups.push({ key: 'resolved', heading: t('Resolved'), views: resolved });
   }
   return groups.filter((group) => group.views.length > 0);
 }
@@ -108,7 +109,7 @@ export function CollaborativeCommentsPanel({
   capabilities,
   currentUserId,
   getMembers,
-  title = 'Comments',
+  title = t('Comments'),
   emptyMessage,
   headerExtra,
   onClose,
@@ -176,6 +177,8 @@ export function CollaborativeCommentsPanel({
 
   const handleListKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
+      // A composer inside the list may still be composing with an IME.
+      if (event.nativeEvent.isComposing) return;
       if (event.key === 'Escape') {
         if (onClose) {
           event.preventDefault();
@@ -228,8 +231,8 @@ export function CollaborativeCommentsPanel({
   const emptyText =
     emptyMessage ??
     (canComment
-      ? 'No comments yet. Select text in the document and add one.'
-      : 'No comments yet.');
+      ? t('No comments yet. Select text in the document and add one.')
+      : t('No comments yet.'));
 
   return (
     <section
@@ -257,11 +260,11 @@ export function CollaborativeCommentsPanel({
             className="nim-comments-panel-filter"
             data-testid="comments-panel-resolved-filter"
             aria-pressed={showResolved}
-            title={showResolved ? 'Hide resolved threads' : 'Show resolved threads'}
+            title={showResolved ? t('Hide resolved threads') : t('Show resolved threads')}
             aria-label={
               showResolved
-                ? `Hide ${resolvedCount} resolved threads`
-                : `Show ${resolvedCount} resolved threads`
+                ? t('Hide {{number}} resolved threads', { number: resolvedCount })
+                : t('Show {{number}} resolved threads', { number: resolvedCount })
             }
             onClick={() => setShowResolved(!showResolved)}
           >
@@ -275,8 +278,8 @@ export function CollaborativeCommentsPanel({
             type="button"
             className="nim-comments-panel-close"
             onClick={onClose}
-            aria-label="Close comments"
-            title="Close"
+            aria-label={t('Close comments')}
+            title={t('Close')}
           >
             <span aria-hidden="true" className="material-symbols-outlined">
               close
@@ -289,7 +292,7 @@ export function CollaborativeCommentsPanel({
           repeating a notice under every thread. */}
       {!canComment && (
         <div className="nim-comments-panel-notice" role="status">
-          You have read-only access to this document.
+          {t('You have read-only access to this document.')}
         </div>
       )}
 
@@ -306,7 +309,10 @@ export function CollaborativeCommentsPanel({
               key={group.key}
               className={`nim-comments-group nim-comments-group-${group.key}`}
               role="list"
-              aria-label={group.heading ? `${group.heading} threads` : title}
+              aria-label={
+                group.key === 'detached' ? t('Detached threads')
+                  : group.key === 'resolved' ? t('Resolved threads') : title
+              }
             >
               {group.heading && (
                 <div className="nim-comments-group-heading" aria-hidden="true">

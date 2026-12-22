@@ -4,6 +4,7 @@
  * dragged size.
  */
 
+import { t } from '../../../i18n';
 import { parseEmbedAttrs } from '../EmbedPlugin/embedAttrs';
 import { setTitleAttr } from '../EmbedPlugin/embedTitle';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
@@ -12,11 +13,11 @@ import { $downgradeTransclusionToLink, $isTransclusionNode, TransclusionNode } f
 
 const NODE_TYPES = [TransclusionNode.getType()];
 
-registerBlockActionMenuItem({ id: 'transclusion:open', label: 'Open source page', icon: 'open_in_new', nodeTypes: NODE_TYPES, order: 0, action: 'open' });
+registerBlockActionMenuItem({ id: 'transclusion:open', label: t('Open source page'), icon: 'open_in_new', nodeTypes: NODE_TYPES, order: 0, action: 'open' });
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'transclusion:unlink',
-  label: 'Show as link',
+  label: t('Show as link'),
   icon: 'link',
   nodeTypes: NODE_TYPES,
   order: 1,
@@ -29,7 +30,7 @@ draggableBlockMenuRegistry.registerMenuItem({
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'transclusion:reset-size',
-  label: 'Reset size',
+  label: t('Reset size'),
   icon: 'fit_screen',
   nodeTypes: NODE_TYPES,
   order: 20,

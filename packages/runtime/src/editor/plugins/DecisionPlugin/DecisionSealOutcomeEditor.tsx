@@ -1,5 +1,6 @@
 import React from 'react';
 import type { DecisionBlockSource, DecisionResolvedValue } from '@nimbalyst/collab-protocol';
+import { t } from '../../../i18n';
 import { DecisionReorderControl } from './renderers/DecisionReorder';
 
 export const SealOutcomeEditor: React.FC<{
@@ -11,13 +12,13 @@ export const SealOutcomeEditor: React.FC<{
     case "singleSelect":
       return (
         <label className="decision-seal-choice">
-          Outcome
+          {t("Outcome")}
           <select
             value={typeof outcome === "string" ? outcome : ""}
             onChange={(event) => onChange(event.target.value || undefined)}
             data-testid="decision-seal-outcome"
           >
-            <option value="">Choose an outcome</option>
+            <option value="">{t("Choose an outcome")}</option>
             {source.entries.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.label ?? entry.title ?? entry.id}
@@ -33,7 +34,7 @@ export const SealOutcomeEditor: React.FC<{
           className="decision-seal-choices"
           data-testid="decision-seal-outcome"
         >
-          <legend>Outcome</legend>
+          <legend>{t("Outcome")}</legend>
           {source.entries.map((entry) => (
             <label key={entry.id}>
               <input
@@ -79,7 +80,7 @@ export const SealOutcomeEditor: React.FC<{
     case "confirm":
       return (
         <label className="decision-seal-choice">
-          Outcome
+          {t("Outcome")}
           <select
             value={typeof outcome === "boolean" ? String(outcome) : ""}
             onChange={(event) =>
@@ -91,9 +92,9 @@ export const SealOutcomeEditor: React.FC<{
             }
             data-testid="decision-seal-outcome"
           >
-            <option value="">Break the tie</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
+            <option value="">{t("Break the tie")}</option>
+            <option value="true">{t("Yes")}</option>
+            <option value="false">{t("No")}</option>
           </select>
         </label>
       );

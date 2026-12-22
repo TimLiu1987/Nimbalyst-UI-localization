@@ -24,6 +24,7 @@ import type {
   FeedbackAnswer,
 } from '@nimbalyst/collab-protocol';
 
+import { t } from '../../../../i18n';
 import { AvatarStack } from './DecisionPrimitives';
 import type { DecisionMember } from '../../../decisions/types';
 
@@ -69,9 +70,9 @@ export const DecisionEditTextControl: React.FC<ControlProps> = ({
       />
       <div className="decision-edittext-foot">
         <span className={edited ? 'decision-edited' : 'decision-quiet'}>
-          {edited ? 'edited from draft' : 'unchanged'}
+          {edited ? t('edited from draft') : t('unchanged')}
         </span>
-        <span className="decision-quiet">{` · ${text.length} chars`}</span>
+        <span className="decision-quiet">{' · '}{t('{{length}} chars', { length: text.length })}</span>
       </div>
     </div>
   );
@@ -150,7 +151,7 @@ export const DecisionProposalList: React.FC<{
             <div className="decision-prop-head">
               <AvatarStack voterIds={[proposal.voterId]} members={members} />
               <span className="decision-prop-who">
-                {isMine ? 'You' : (proposal.voterName ?? nameFor(proposal.voterId))}
+                {isMine ? t('You') : (proposal.voterName ?? nameFor(proposal.voterId))}
               </span>
               {proposal.backerIds.length > 1 ? (
                 <span className="decision-row-tally">
@@ -162,20 +163,20 @@ export const DecisionProposalList: React.FC<{
                 </span>
               ) : null}
               <span className="decision-grow" />
-              {isLeading ? <span className="decision-leading">Leading</span> : null}
+              {isLeading ? <span className="decision-leading">{t('Leading')}</span> : null}
               {onAccept ? (
                 <button
                   type="button"
                   className="decision-linkish"
                   onClick={() => onAccept(proposal)}
                 >
-                  Accept
+                  {t('Accept')}
                 </button>
               ) : null}
             </div>
             <div className="decision-prop-text">
               {proposal.unchanged ? (
-                <span className="decision-quiet">Kept the original wording.</span>
+                <span className="decision-quiet">{t('Kept the original wording.')}</span>
               ) : (
                 diffWords(seed, proposal.text)
               )}

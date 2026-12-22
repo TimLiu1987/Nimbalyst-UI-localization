@@ -42,6 +42,7 @@ import { globalRegistry, type TrackerDataModelRegistry } from '@nimbalyst/runtim
 import { trackerDataLoadedAtom, trackerItemsMapAtom } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerDataAtoms';
 import type { store as runtimeStore } from '@nimbalyst/runtime/store';
 import { serializeSharedSavedView, type TrackerSavedViewRecord } from '@nimbalyst/collab-client/trackers';
+import { t } from '@nimbalyst/runtime/i18n';
 import { allTrackerSavedViewsAtom } from '../../store/atoms/trackers';
 import { isLocalWikiRecord, isLocalWikiType, localWikiItemUpdate } from '../../services/localWikiTrackerRecords';
 
@@ -88,7 +89,7 @@ function refusal(result: unknown): string | null {
   if (answer.success !== false) return null;
   // A batch answers per item; the first refused item says why.
   const error = answer.results?.find((entry) => entry.success === false)?.error ?? answer.error;
-  return typeof error === 'string' && error ? error : 'The change was not saved';
+  return typeof error === 'string' && error ? error : t('The change was not saved');
 }
 
 /** Board order is never item content, so it stays in the store even for a file-backed item. */
@@ -125,7 +126,7 @@ export function createDesktopTrackerDataSource({
     if (!isFileBackedRecord(record) || canWriteLinks(record)) return;
     const fields = registry.get(record!.primaryType)?.fields ?? [];
     if (Object.keys(updates).some((name) => fields.find((field) => field.name === name)?.type === 'relationship')) {
-      throw new Error(`Links on "${record!.fields.title ?? itemId}" are kept in ${record!.system.documentPath}; edit them there.`);
+      throw new Error(t('Links on "{{title}}" are kept in {{path}}; edit them there.', { title: String(record!.fields.title ?? itemId), path: record!.system.documentPath ?? '' }));
     }
   };
 
@@ -176,7 +177,10 @@ export function createDesktopTrackerDataSource({
       return send(record.primaryType, { type: 'update-item', input: { itemId: record.id, updates: localWikiItemUpdate(record, command.input.updates) } });
     }
     if (command.type === 'delete-item') return send(record.primaryType, { type: 'delete-item', itemId: record.id });
-    throw new Error(`"${record.fields.title ?? record.id}" is a file in the Local wiki; open it to change ${command.type === 'archive-item' ? 'whether it is archived' : 'its text'}.`);
+    const title = String(record.fields.title ?? record.id);
+    throw new Error(command.type === 'archive-item'
+      ? t('"{{title}}" is a file in the Local wiki; open it to change whether it is archived.', { title })
+      : t('"{{title}}" is a file in the Local wiki; open it to change its text.', { title }));
   };
 
   const dispatch = async (command: TrackerDataCommand): Promise<TrackerDataCommandResult> => {

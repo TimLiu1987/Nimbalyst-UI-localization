@@ -363,11 +363,3 @@ export function summarizeCitations(citations: readonly Citation[]): CitationSumm
   }
   return { people: people.map(({ by, count }) => ({ by, count })), documents, links };
 }
-
-/** The parts of the Sources line after the label: `3 from Greg Hinkle`, `1 document`, `2 links`. */
-export function formatCitationSummaryParts(summary: CitationSummary): string[] {
-  const parts = summary.people.map(({ by, count }) => `${count} from ${by}`);
-  if (summary.documents > 0) parts.push(`${summary.documents} ${summary.documents === 1 ? 'document' : 'documents'}`);
-  if (summary.links > 0) parts.push(`${summary.links} ${summary.links === 1 ? 'link' : 'links'}`);
-  return parts;
-}

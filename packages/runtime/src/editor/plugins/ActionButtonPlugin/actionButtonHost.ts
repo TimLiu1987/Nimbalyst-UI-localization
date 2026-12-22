@@ -8,6 +8,7 @@
  * One slot per process, set at startup like `setTransclusionHost`.
  */
 
+import { t } from '../../../i18n';
 import type { EffortLevel } from '../../../ai/server/effortLevels';
 
 export type ActionButtonResult = { ok: true } | { ok: false; error: string };
@@ -78,8 +79,8 @@ export function getActionButtonHost(): ActionButtonHost | null {
   return host;
 }
 
-export const SESSION_UNAVAILABLE_REASON = 'Starting a session needs the Nimbalyst desktop app.';
-export const NEW_ITEM_UNAVAILABLE_REASON = 'Creating pages from a button needs the Nimbalyst desktop app.';
+export const SESSION_UNAVAILABLE_REASON = t('Starting a session needs the Nimbalyst desktop app.');
+export const NEW_ITEM_UNAVAILABLE_REASON = t('Creating pages from a button needs the Nimbalyst desktop app.');
 
 /**
  * The page an element sits on, read from the host's DOM: the editor tab's

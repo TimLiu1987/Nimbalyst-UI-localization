@@ -1,12 +1,13 @@
 /** The 2x2's block-menu item: reset a dragged size. */
 
+import { t } from '../../../i18n';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
 import { parseQuadrantFence, setQuadrantFenceSize } from './quadrantFence';
 import { $isQuadrantNode, QuadrantNode } from './QuadrantNodeCore';
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'quadrant:reset-size',
-  label: 'Reset size',
+  label: t('Reset size'),
   icon: 'fit_screen',
   nodeTypes: [QuadrantNode.getType()],
   order: 20,

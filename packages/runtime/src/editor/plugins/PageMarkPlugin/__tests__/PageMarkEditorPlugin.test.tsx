@@ -1,3 +1,5 @@
+import { createHeadlessEditor } from '@lexical/headless';
+import { $generateHtmlFromNodes } from '@lexical/html';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
@@ -8,7 +10,7 @@ import { $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor } f
 import { describe, expect, it } from 'vitest';
 
 import PageMarkEditorPlugin, { getPageMarkToolbarActions } from '../PageMarkEditorPlugin';
-import { $createPageMarkNode, $isPageMarkNode, PageMarkNode } from '../PageMarkNode';
+import { $createPageMarkNode, $isPageMarkNode, PageMarkNode, setPageMarkLabels } from '../PageMarkNode';
 import { $updatePageMark } from '../pageMarkActions';
 
 function Bridge({ onReady }: { onReady: (editor: LexicalEditor) => void }): null {
@@ -90,5 +92,25 @@ describe('PageMarkEditorPlugin', () => {
       expect(kinds).toEqual(['open']);
     });
     await waitFor(() => expect(document.querySelector('.page-mark-editor')).not.toBeNull());
+  });
+
+  it('shows the host\'s labels but copies the same HTML as without them', () => {
+    const editor = createHeadlessEditor({ nodes: [PageMarkNode] });
+    editor.update(() => {
+      const mark = $createPageMarkNode({ kind: 'decided', by: 'Ana', over: 'the old model' });
+      $getRoot().append($createParagraphNode().append(mark.append($createTextNode('Use the newer model.'))));
+    }, { discrete: true });
+    const html = () => editor.read(() => $generateHtmlFromNodes(editor));
+    const plain = html();
+    setPageMarkLabels((element) => {
+      element.setAttribute('data-page-mark-label', '已決定');
+      element.setAttribute('data-page-mark-who', 'Ana，未採用：the old model');
+    });
+    try {
+      expect(editor.read(() => $getRoot().getAllTextNodes()[0].getParentOrThrow().createDOM(editor._config, editor).dataset.pageMarkLabel)).toBe('已決定');
+      expect(html()).toBe(plain);
+    } finally {
+      setPageMarkLabels(null);
+    }
   });
 });

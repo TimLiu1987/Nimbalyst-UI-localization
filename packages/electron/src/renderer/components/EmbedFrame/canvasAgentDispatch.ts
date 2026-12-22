@@ -29,6 +29,7 @@
 
 import { store } from '@nimbalyst/runtime/store';
 import type { CanvasAgentDispatch } from '@nimbalyst/runtime/canvas';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import { createNewSessionActionAtom } from '../../store/actions/sessionHistoryActions';
 import { activeWorkspacePathAtom } from '../../store/atoms/openProjects';
@@ -58,8 +59,8 @@ export async function dispatchCanvasAgentThread(
   });
   if (!sessionId) {
     errorNotificationService.showError(
-      'Could not start a session for that comment',
-      'The @agent mention was saved, but no session could be created for it.',
+      t('Could not start a session for that comment'),
+      t('The @agent mention was saved, but no session could be created for it.'),
     );
     return;
   }
@@ -103,12 +104,12 @@ export async function dispatchCanvasAgentThread(
       );
     }
     errorNotificationService.showInfo(
-      'Session started for this comment',
-      `${title}. It will reply in the thread when it is done.`,
+      t('Session started for this comment'),
+      t('{{title}}. It will reply in the thread when it is done.', { title }),
     );
   } catch (error) {
     errorNotificationService.showError(
-      'Could not hand that comment to a session',
+      t('Could not hand that comment to a session'),
       error instanceof Error ? error.message : String(error),
     );
   }

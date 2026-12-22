@@ -336,5 +336,17 @@ items:
         'items:\n  - { id: R8, step: 3, state: closed, text: Pruned, by: user, reason: Covered by R5 }\n  - { id: R5, state: closed, by: user, reason: Not real, text: Old }',
       );
     });
+
+    it('leaves Enter and Escape in the reason to the input method while it is composing', () => {
+      onPage(PATH);
+      renderBlock('findings', FINDINGS);
+      const source = () => (editorState.nodes.get('k1') as TestNode).source;
+      fireEvent.click(screen.getByTestId('run-sheet-finding-close'));
+      fireEvent.keyDown(screen.getByTestId('run-sheet-finding-reason'), { key: 'Enter', isComposing: true });
+      expect(source()).toBe(FINDINGS);
+      fireEvent.keyDown(screen.getByTestId('run-sheet-finding-reason'), { key: 'Escape', isComposing: true });
+      fireEvent.keyDown(screen.getByTestId('run-sheet-finding-reason'), { key: 'Enter' });
+      expect(source()).toContain('state: closed, text: Pruned');
+    });
   });
 });

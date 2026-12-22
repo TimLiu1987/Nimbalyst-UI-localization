@@ -56,6 +56,7 @@ import { CollabLexicalProvider } from '@nimbalyst/runtime/collab-lexical';
 import { buildCollabUri } from '@nimbalyst/collab-protocol';
 
 import { CollabHistoryClient } from '@nimbalyst/runtime/sync/collabHistoryClient';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { CollaborativeEmbedProviderResource } from '../../services/CollaborativeEmbedProviderCache';
 import { collabPresenceName } from '../../utils/collabPresenceName';
 import { useCollabBodyHistory } from '../HistoryDialog/useCollabBodyHistory';
@@ -166,7 +167,7 @@ export const CollaborativeMarkdownEmbed: React.FC<
   if (epoch === 0) {
     return (
       <div className="embed-frame__loading" data-testid="collab-markdown-loading">
-        Loading shared document...
+        {t('Loading shared document...')}
       </div>
     );
   }

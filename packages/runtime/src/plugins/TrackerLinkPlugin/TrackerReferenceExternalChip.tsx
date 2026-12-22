@@ -9,6 +9,7 @@ import type { JSX } from 'react';
 import * as React from 'react';
 import { useSyncExternalStore } from 'react';
 
+import { t } from '../../i18n';
 import {
   getTrackerReferenceHomeScope,
   subscribeTrackerReferenceHomeScope,
@@ -29,7 +30,7 @@ export function TrackerReferenceExternalChip({ referenceKey, href }: { reference
       data-issue-key={referenceKey}
       data-resolved="false"
       href={href}
-      title={`${referenceKey} in another project`}
+      title={t('{{reference}} in another project', { reference: referenceKey })}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

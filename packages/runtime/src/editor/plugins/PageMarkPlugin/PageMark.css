@@ -20,6 +20,10 @@
   user-select: none;
 }
 
+.page-mark[data-page-mark-label]::before {
+  content: attr(data-page-mark-label);
+}
+
 .page-mark--decided::before {
   color: var(--nim-purple, var(--nim-primary));
   border-color: color-mix(in srgb, var(--nim-purple, var(--nim-primary)) 40%, transparent);

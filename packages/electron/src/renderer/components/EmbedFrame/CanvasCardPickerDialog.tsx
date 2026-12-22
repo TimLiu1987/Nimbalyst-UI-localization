@@ -29,6 +29,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 
 import type { CanvasCardPick } from '@nimbalyst/runtime/canvas';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import {
   documentsLoadingAtom,
@@ -125,11 +126,12 @@ export function CanvasCardPickerDialog({
       )
       .slice(0, MAX_ROWS_PER_SOURCE)
       .map((document) => {
+        // Saved in the canvas as the card's name, so it is not translated.
         const label = document.title || 'Untitled';
         return {
           key: `doc:${document.documentId}`,
-          label,
-          detail: 'Shared document',
+          label: document.title || t('Untitled'),
+          detail: t('Shared document'),
           icon: 'group',
           pick: {
             reference: {
@@ -161,6 +163,8 @@ export function CanvasCardPickerDialog({
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
+      // These keys belong to the IME while it is composing.
+      if (event.nativeEvent.isComposing) return;
       if (event.key === 'ArrowDown') {
         event.preventDefault();
         setHighlighted((index) => Math.min(index + 1, rows.length - 1));
@@ -197,7 +201,7 @@ export function CanvasCardPickerDialog({
             className="canvas-card-picker__input flex-1 bg-transparent outline-none text-nim placeholder:text-nim-faint"
             type="text"
             value={query}
-            placeholder="Search files and shared documents"
+            placeholder={t('Search files and shared documents')}
             onChange={(event) => {
               setQuery(event.target.value);
               setHighlighted(0);
@@ -239,7 +243,7 @@ export function CanvasCardPickerDialog({
           ))}
           {rows.length === 0 && (
             <li className="canvas-card-picker__empty px-3 py-8 text-center text-nim-faint">
-              {searching ? 'Searching…' : 'Nothing matches that.'}
+              {searching ? t('Searching…') : t('Nothing matches that.')}
             </li>
           )}
         </ul>

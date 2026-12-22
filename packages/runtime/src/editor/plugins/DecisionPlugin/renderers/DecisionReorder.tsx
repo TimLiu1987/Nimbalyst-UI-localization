@@ -20,6 +20,7 @@ import type {
   FeedbackAnswer,
 } from '@nimbalyst/collab-protocol';
 
+import { t } from '../../../../i18n';
 import { ReorderList } from '../../../../ui/AgentTranscript/components/CustomToolWidgets/shared/ReorderList';
 import { AvatarStack } from './DecisionPrimitives';
 import type { DecisionMember } from '../../../decisions/types';
@@ -82,8 +83,8 @@ function firstPlaceNote(
   respondentCount: number
 ): string | undefined {
   if (respondentCount === 0 || firstPlaceCount === 0) return undefined;
-  if (firstPlaceCount === respondentCount) return 'Ranked first by everyone';
-  return `Ranked first by ${firstPlaceCount} of ${respondentCount}`;
+  if (firstPlaceCount === respondentCount) return t('Ranked first by everyone');
+  return t('Ranked first by {{first}} of {{total}}', { first: firstPlaceCount, total: respondentCount });
 }
 
 export const DecisionReorderTeamOrder: React.FC<{
@@ -119,13 +120,13 @@ export const DecisionReorderTeamOrder: React.FC<{
   return (
     <div className="decision-reorder-result">
       <div className="decision-view-toggle-row">
-        <span className="decision-view-toggle" role="group" aria-label="Ranking view">
+        <span className="decision-view-toggle" role="group" aria-label={t('Ranking view')}>
           <button
             type="button"
             className={view === 'team' ? 'decision-view-on' : undefined}
             onClick={() => setView('team')}
           >
-            Team order
+            {t('Team order')}
           </button>
           <button
             type="button"
@@ -133,16 +134,14 @@ export const DecisionReorderTeamOrder: React.FC<{
             onClick={() => setView('yours')}
             disabled={yourOrder.length === 0}
           >
-            Yours
+            {t('Yours')}
           </button>
         </span>
         <span className="decision-grow" />
         <span className="decision-quiet">
           {view === 'team'
-            ? `mean position across ${tally.respondentCount} ${
-                tally.respondentCount === 1 ? 'ranking' : 'rankings'
-              }`
-            : 'the order you submitted'}
+            ? t('mean position across {{count}} rankings', { count: tally.respondentCount })
+            : t('the order you submitted')}
         </span>
       </div>
 
@@ -165,7 +164,7 @@ export const DecisionReorderTeamOrder: React.FC<{
                 }`}
               >
                 {/* The team moved it up relative to you, or down, or neither. */}
-                {row.viewerPosition === row.rank ? 'same' : `you had ${row.viewerPosition}`}
+                {row.viewerPosition === row.rank ? t('same') : t('you had {{position}}', { position: row.viewerPosition })}
               </span>
             ) : null}
             <AvatarStack voterIds={row.voterIds} members={members} />
@@ -181,7 +180,7 @@ export const DecisionReorderTeamOrder: React.FC<{
               <li key={entry.entryId}>
                 <s>{labelFor(entry.entryId)}</s>
                 <span className="decision-quiet">
-                  {` dropped by ${entry.removedByVoterIds.length}`}
+                  {' '}{t('dropped by {{number}}', { number: entry.removedByVoterIds.length })}
                 </span>
               </li>
             ))}

@@ -11,6 +11,7 @@
 
 import type { FieldDefinition } from '@nimbalyst/tracker-schema';
 
+import { t } from '../../i18n';
 import type { TrackerRecord } from '../../core/TrackerRecord';
 import { globalRegistry } from '../TrackerPlugin/models';
 import { formatTrackerDateCell } from '../TrackerPlugin/components/trackerColumns';
@@ -94,7 +95,7 @@ function formatFieldValue(field: FieldDefinition, value: unknown): { value: stri
     const { display, title } = formatTrackerDateCell(value);
     return display ? { value: display, title: title || undefined } : null;
   }
-  if (field.type === 'boolean' || typeof value === 'boolean') return { value: value ? 'Yes' : 'No' };
+  if (field.type === 'boolean' || typeof value === 'boolean') return { value: value ? t('Yes') : t('No') };
   if (field.options?.length) {
     const option = field.options.find(candidate => candidate.value === value);
     if (option) return { value: option.label };

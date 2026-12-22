@@ -4,6 +4,7 @@
  * and reset a dragged size.
  */
 
+import { t } from '../../../i18n';
 import { draggableBlockMenuRegistry } from '../DraggableBlockPlugin/DraggableBlockMenuRegistry';
 import { registerBlockActionMenuItem } from '../DraggableBlockPlugin/blockActions';
 import { $isCodeExcerptNode, CodeExcerptNode } from './CodeExcerptNodeCore';
@@ -11,13 +12,13 @@ import { excerptHasSize } from './excerptFence';
 
 const NODE_TYPES = [CodeExcerptNode.getType()];
 
-registerBlockActionMenuItem({ id: 'excerpt:update', label: 'Update to current file', icon: 'sync', nodeTypes: NODE_TYPES, order: 0, action: 'update' });
-registerBlockActionMenuItem({ id: 'excerpt:open-file', label: 'Open file', icon: 'open_in_new', nodeTypes: NODE_TYPES, order: 1, action: 'open-file' });
-registerBlockActionMenuItem({ id: 'excerpt:recheck', label: 'Check against file again', icon: 'refresh', nodeTypes: NODE_TYPES, order: 2, action: 'recheck' });
+registerBlockActionMenuItem({ id: 'excerpt:update', label: t('Update to current file'), icon: 'sync', nodeTypes: NODE_TYPES, order: 0, action: 'update' });
+registerBlockActionMenuItem({ id: 'excerpt:open-file', label: t('Open file'), icon: 'open_in_new', nodeTypes: NODE_TYPES, order: 1, action: 'open-file' });
+registerBlockActionMenuItem({ id: 'excerpt:recheck', label: t('Check against file again'), icon: 'refresh', nodeTypes: NODE_TYPES, order: 2, action: 'recheck' });
 
 draggableBlockMenuRegistry.registerMenuItem({
   id: 'excerpt:reset-size',
-  label: 'Reset size',
+  label: t('Reset size'),
   icon: 'fit_screen',
   nodeTypes: NODE_TYPES,
   order: 20,

@@ -7,6 +7,7 @@
 import type { JSX } from 'react';
 import type { LexicalEditor } from 'lexical';
 
+import { t } from '../../../i18n';
 import { $collectCitationNodes, useCitationIndex } from './citationIndex';
 import { getCitationHost } from './citationHost';
 import { citationInitials, isWebSource, type Citation } from '../../../core/citationSyntax';
@@ -32,7 +33,7 @@ function CitationRow({ citation, onReveal }: { citation: Citation; onReveal: () 
   const host = getCitationHost();
   if (citation.kind === 'human') {
     const name = citation.by ?? citation.label;
-    const origin = [citation.sessionTitle ?? 'Session', displayDate(citation.at)].filter(Boolean).join(' · ');
+    const origin = [citation.sessionTitle ?? t('Session'), displayDate(citation.at)].filter(Boolean).join(' · ');
     const canOpen = Boolean(host.openHumanCitation) && (host.canOpenHumanCitation?.(citation) ?? true);
     return (
       <li className="citation-sources-row flex gap-2.5 py-2">
@@ -55,7 +56,7 @@ function CitationRow({ citation, onReveal }: { citation: Citation; onReveal: () 
           {citation.quote && <q className="mt-0.5 block select-text text-xs italic text-nim-muted">{citation.quote}</q>}
         </div>
         <button type="button" className="citation-sources-reveal shrink-0 self-start border-none bg-transparent p-0 text-xs text-nim-faint hover:text-nim" onClick={onReveal}>
-          Go to
+          {t('Go to')}
         </button>
       </li>
     );
@@ -70,14 +71,14 @@ function CitationRow({ citation, onReveal }: { citation: Citation; onReveal: () 
             className="citation-sources-open max-w-full truncate border-none bg-transparent p-0 text-left text-xs text-nim-faint hover:text-nim-primary"
             onClick={() => host.openSource?.(citation.target)}
           >
-            {isWebSource(citation.target) ? 'Open link' : 'Open document'} &#8250;
+            {isWebSource(citation.target) ? t('Open link') : t('Open document')} &#8250;
           </button>
         ) : (
           <div className="truncate select-text text-xs text-nim-faint">{citation.target}</div>
         )}
       </div>
       <button type="button" className="citation-sources-reveal shrink-0 self-start border-none bg-transparent p-0 text-xs text-nim-faint hover:text-nim" onClick={onReveal}>
-        Go to
+        {t('Go to')}
       </button>
     </li>
   );
@@ -86,7 +87,7 @@ function CitationRow({ citation, onReveal }: { citation: Citation; onReveal: () 
 export default function CitationSourcesList({ editor }: { editor: LexicalEditor }): JSX.Element {
   const { citations } = useCitationIndex(editor);
   if (citations.length === 0) {
-    return <div className="text-xs text-nim-faint">This page cites nothing yet.</div>;
+    return <div className="text-xs text-nim-faint">{t('This page cites nothing yet.')}</div>;
   }
   return (
     <ul className="citation-sources-list m-0 list-none divide-y divide-[var(--nim-border)] p-0" data-testid="citation-sources-list">

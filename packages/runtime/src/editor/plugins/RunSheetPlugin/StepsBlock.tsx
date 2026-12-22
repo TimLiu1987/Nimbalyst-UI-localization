@@ -5,6 +5,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { acceptedStageIndex, parseStepsFence, rollupRunSheetStep, runSheetEditTargets, setStepChildDone } from '../../../core/runSheet';
 import type { RunSheetStep, RunSheetStepsBlock } from '../../../core/runSheetTypes';
 import { CheckGlyph, OwnerChip, RunSheetBroken, RunSheetFrame, writeBlockSource } from './RunSheetShared';
@@ -13,17 +14,28 @@ import type { StepFixRound } from './editorFindings';
 
 type StepState = 'fix' | 'accepted' | 'active' | 'waiting' | 'blocked' | 'planned';
 
-const CANNOT_WRITE_BACK = 'This child is written in a layout that cannot be changed from here. Edit the block to change it.';
-const CHILD_CHANGED = 'This child changed before your change was saved.';
+const CANNOT_WRITE_BACK = t('This child is written in a layout that cannot be changed from here. Edit the block to change it.');
+const CHILD_CHANGED = t('This child changed before your change was saved.');
 
 function childKey(stepId: string, index: number): string {
   return `child:${stepId}:${index}`;
 }
 
 function fixRoundText(fix: StepFixRound): string {
-  const findings = `${fix.open} open ${fix.open === 1 ? 'finding' : 'findings'}`;
-  return fix.round === undefined ? `Fix round, ${findings}` : `Fix round ${fix.round}, ${findings}`;
+  return fix.round === undefined
+    ? t('Fix round, {{count}} open findings', { count: fix.open })
+    : t('Fix round {{round}}, {{count}} open findings', { round: fix.round, count: fix.open });
 }
+
+/** What a screen reader says for the glyph. */
+const STATE_LABEL: Record<StepState, string> = {
+  fix: t('fix'),
+  accepted: t('Complete'),
+  active: t('active'),
+  waiting: t('waiting'),
+  blocked: t('blocked'),
+  planned: t('planned'),
+};
 
 function StepRow({
   writable,
@@ -53,15 +65,15 @@ function StepRow({
     : accepted ? 'accepted'
     : reached > 0 || progress !== undefined || live?.state === 'running' ? 'active'
     : 'planned';
-  const stage = accepted && reached <= acceptedStageIndex(block) ? 'done'
-    : step.stage ?? (progress !== undefined ? 'started' : 'planned');
+  const stage = accepted && reached <= acceptedStageIndex(block) ? t('done')
+    : step.stage ?? (progress !== undefined ? t('started') : t('planned'));
   const children = step.steps ?? [];
   const unknown = step.stage && !blocked && !reached && step.stage !== 'planned';
   return (
     <li className={`run-sheet-step run-sheet-step--${state}`} data-step-id={step.id} data-state={state} data-testid="run-sheet-step">
       <details className="run-sheet-step-details">
         <summary className="run-sheet-step-summary">
-          <span className={`run-sheet-glyph run-sheet-glyph--${state}`} aria-label={state === 'accepted' ? 'Complete' : state}>
+          <span className={`run-sheet-glyph run-sheet-glyph--${state}`} aria-label={STATE_LABEL[state]}>
             {state === 'accepted' ? <CheckGlyph />
               : state === 'waiting' ? '?'
               : state === 'fix' || state === 'blocked' ? '!'
@@ -69,21 +81,25 @@ function StepRow({
               : null}
           </span>
           <span className="run-sheet-step-title select-text">
-            {step.title || 'Untitled step'}
-            {state === 'waiting' ? <span className="run-sheet-warning">Needs input</span> : null}
-            {state === 'blocked' ? <span className="run-sheet-warning">Blocked</span> : null}
+            {step.title || t('Untitled step')}
+            {state === 'waiting' ? <span className="run-sheet-warning">{t('Needs input')}</span> : null}
+            {state === 'blocked' ? <span className="run-sheet-warning">{t('Blocked')}</span> : null}
             {fix ? <span className="run-sheet-warning run-sheet-fix-round">{fixRoundText(fix)}</span> : null}
-            {unknown ? <span className="run-sheet-warning">Unknown stage &ldquo;{step.stage}&rdquo;</span> : null}
+            {unknown ? <span className="run-sheet-warning">{t('Unknown stage “{{stage}}”', { stage: step.stage ?? '' })}</span> : null}
           </span>
-          {state === 'active' ? <span className="run-sheet-active-label">{progress === undefined ? 'In progress' : `${progress}%`}</span> : null}
+          {state === 'active' ? <span className="run-sheet-active-label">{progress === undefined ? t('In progress') : `${progress}%`}</span> : null}
         </summary>
         <div className="run-sheet-step-meta">
-          <span>Step {step.id} · {stage}</span>
-          {step.owner ? <OwnerChip owner={step.owner} filePath={filePath} role="Owner" /> : null}
+          <span>{t('Step {{step}} · {{stage}}', { step: step.id, stage })}</span>
+          {step.owner ? <OwnerChip owner={step.owner} filePath={filePath} role={t('Owner')} /> : null}
           {step.evidence ? <span className="run-sheet-evidence select-text">{step.evidence}</span> : null}
           {step.files?.length ? <span className="run-sheet-files select-text">{step.files.join(', ')}</span> : null}
           {block.stages.length > 1 ? (
-            <span>Stages · {block.stages.join(' → ')}{block.acceptedAt ? ` · complete at ${block.acceptedAt}` : ''}</span>
+            <span>
+              {block.acceptedAt
+                ? t('Stages · {{stages}} · complete at {{stage}}', { stages: block.stages.join(' → '), stage: block.acceptedAt })
+                : t('Stages · {{stages}}', { stages: block.stages.join(' → ') })}
+            </span>
           ) : null}
         </div>
       </details>
@@ -187,7 +203,7 @@ export function StepsBlock({
   return (
     <RunSheetFrame kind="steps" source={source} nodeKey={nodeKey}>
       {block.items.length === 0 ? (
-        <div className="run-sheet-empty">No steps yet.</div>
+        <div className="run-sheet-empty">{t('No steps yet.')}</div>
       ) : (
         <ul className="run-sheet-steps">
           {block.items.map((step, i) => (

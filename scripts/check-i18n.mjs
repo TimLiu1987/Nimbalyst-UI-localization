@@ -91,12 +91,19 @@ function readLocale(locale) {
   return { messages, duplicates };
 }
 
+/** Singular forms kept out of the browser build although code it can load uses them. */
+export function misplacedDesktopForms(sharedKeys, desktopForms) {
+  return Object.keys(desktopForms).filter((entry) => sharedKeys.has(entry.replace(PLURAL_SUFFIX, '')));
+}
+
+/** `sharedKeys` are the ones found outside packages/electron. */
 function collectKeys() {
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'packages/*.ts', 'packages/*.tsx'],
     { cwd: repoRoot, encoding: 'utf8', maxBuffer: 1 << 26 })
     .split('\n')
     .filter((file) => file && !/__tests__|\.(test|spec|d)\.tsx?$/.test(file));
   const keys = new Set();
+  const sharedKeys = new Set();
   for (const file of files) {
     let text;
     try {
@@ -105,7 +112,10 @@ function collectKeys() {
       continue; // Deleted in the working tree.
     }
     if (!text.includes('runtime/i18n') && !file.includes('runtime/src/')) continue;
-    for (const key of sourceKeys(file, text)) keys.add(key);
+    for (const key of sourceKeys(file, text)) {
+      keys.add(key);
+      if (!file.startsWith('packages/electron/')) sharedKeys.add(key);
+    }
   }
   // File type names come from extension manifests, not from a literal.
   const manifests = execFileSync('git', ['ls-files', 'packages/extensions/*/manifest.json'],
@@ -114,15 +124,16 @@ function collectKeys() {
     const { contributions } = JSON.parse(readFileSync(path.join(repoRoot, file), 'utf8'));
     for (const { displayName } of contributions?.newFileMenu ?? []) keys.add(displayName);
   }
-  return keys;
+  return { keys, sharedKeys };
 }
 
 function main() {
-  const keys = collectKeys();
+  const { keys, sharedKeys } = collectKeys();
   if (process.argv.includes('--keys')) {
     console.log(JSON.stringify([...keys], null, 2));
     return;
   }
+  const desktopForms = JSON.parse(readFileSync(path.join(repoRoot, LOCALES_DIR, 'en/desktop.json'), 'utf8'));
   let failed = false;
   const locales = readdirSync(path.join(repoRoot, LOCALES_DIR), { withFileTypes: true })
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
@@ -136,6 +147,8 @@ function main() {
       ['Unused (the source text changed or was removed)', unused],
       ['Wrong {{placeholders}}', mismatched],
       ['Defined in two files', duplicates],
+      ['Used outside packages/electron: move from desktop.json to plurals.json',
+        locale === 'en' ? misplacedDesktopForms(sharedKeys, desktopForms) : []],
     ]) {
       if (entries.length === 0) continue;
       failed = true;

@@ -5,6 +5,7 @@ import type { RunSheetStepRollup } from '@nimbalyst/runtime/core/runSheetTypes';
 import { useRunSheetSession } from '@nimbalyst/runtime/editor/plugins/RunSheetPlugin/runSheetLive';
 import { DocumentHeaderRegistry, type DocumentHeaderComponentProps } from '@nimbalyst/runtime/plugins/TrackerPlugin/documentHeader';
 import { navigateToTrackerReference, useResolvedTrackerReference } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/trackerReferenceData';
+import { t } from '@nimbalyst/runtime/i18n';
 
 function TrackerLink({ reference }: { reference: string }) {
   const item = useResolvedTrackerReference(reference);
@@ -22,17 +23,17 @@ function StepLink({ step, filePath, editor, index }: {
   index: number;
 }) {
   const live = useRunSheetSession(step.owner, filePath);
-  const state = live?.state === 'waiting' ? 'Waiting'
-    : step.blocked ? 'Blocked'
-    : step.inFixRound ? 'Needs review'
-    : step.accepted ? 'Complete'
-    : step.progress !== undefined ? `${step.progress}%`
-    : live?.state === 'running' ? 'Running'
-    : step.reached ? 'In progress' : 'Planned';
+  const [state, tone] = live?.state === 'waiting' ? [t('Waiting'), 'yellow']
+    : step.blocked ? [t('Blocked'), 'yellow']
+    : step.inFixRound ? [t('Needs review'), 'yellow']
+    : step.accepted ? [t('Complete'), 'green']
+    : step.progress !== undefined ? [`${step.progress}%`, 'active']
+    : live?.state === 'running' ? [t('Running'), 'active']
+    : step.reached ? [t('In progress'), 'active'] : [t('Planned'), 'planned'];
   const label = `${step.title} — ${state}`;
-  const color = state === 'Complete' ? 'bg-[var(--nim-text-color-green)]'
-    : state === 'Waiting' || state === 'Blocked' || state === 'Needs review' ? 'bg-[var(--nim-text-color-yellow)]'
-    : state === 'Planned' ? 'bg-[var(--nim-text-muted)]' : 'bg-nim-primary';
+  const color = tone === 'green' ? 'bg-[var(--nim-text-color-green)]'
+    : tone === 'yellow' ? 'bg-[var(--nim-text-color-yellow)]'
+    : tone === 'planned' ? 'bg-[var(--nim-text-muted)]' : 'bg-nim-primary';
   return (
     <button type="button" title={label} aria-label={label} className="flex-1 min-w-0 py-2"
       onClick={() => editor.getRootElement()?.querySelectorAll('[data-step-id]')[index]?.scrollIntoView({ block: 'center' })}>
@@ -63,14 +64,14 @@ function RunSheetHeader({ editor, getContent, contentVersion, filePath }: Docume
   return (
     <div className="flex flex-wrap items-center gap-2 px-3 pt-2 text-xs text-nim-muted" data-testid="run-sheet-progress">
       {sheet.frontmatter.tracker && <TrackerLink reference={sheet.frontmatter.tracker} />}
-      <span>{acceptedSteps} of {steps.length} complete</span>
+      <span>{t('{{done}} of {{total}} complete', { done: acceptedSteps, total: steps.length })}</span>
       <div className="flex flex-1 min-w-16 gap-0.5">
         {steps.map((step, index) => <StepLink key={index} {...{ step, index, filePath, editor }} />)}
       </div>
       {openQuestions > 0 && (
         <button type="button" className="text-nim-link"
           onClick={() => editor.getRootElement()?.querySelector('.decision-block:not(.decision-block--broken)')?.scrollIntoView({ block: 'center' })}>
-          {openQuestions} open {openQuestions === 1 ? 'question' : 'questions'}
+          {t('{{count}} open questions', { count: openQuestions })}
         </button>
       )}
     </div>

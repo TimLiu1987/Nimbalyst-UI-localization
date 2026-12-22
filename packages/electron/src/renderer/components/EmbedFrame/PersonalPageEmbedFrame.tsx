@@ -15,6 +15,7 @@ import { openConsoleLinkInWindow } from '../../utils/openConsoleLink';
 import { PersonalExtensionPageView } from '../CollabMode/PersonalExtensionPageBody';
 import { EmbedFrameShell, EmbedUnresolved } from './EmbedFrameShell';
 import { HTML_PAGE_DOCUMENT_TYPE } from '@nimbalyst/runtime/ui/htmlEmbed/htmlPageCodec';
+import { t } from '@nimbalyst/runtime/i18n';
 
 const NO_DOCUMENTS_ATOM = atom<SharedDocument[]>([]);
 
@@ -32,7 +33,7 @@ export const PersonalPageEmbedFrame: React.FC<EmbedFrameProps & { pageId: string
         displayName={label || src}
         label={label}
         src={src}
-        error="This Personal page is not on this device, or it is in Trash."
+        error={t('This Personal page is not on this device, or it is in Trash.')}
         onOpen={onOpen}
         testId="personal-page-embed-unresolved"
       />
@@ -48,7 +49,7 @@ export const PersonalPageEmbedFrame: React.FC<EmbedFrameProps & { pageId: string
       displayName={title}
       onOpen={onOpen}
       markers={{ 'data-embed-personal': 'true', 'data-embed-page-id': pageId }}
-      loadingText="Loading page..."
+      loadingText={t('Loading page...')}
       interactive={page.documentType === HTML_PAGE_DOCUMENT_TYPE}
     >
       <PersonalExtensionPageView

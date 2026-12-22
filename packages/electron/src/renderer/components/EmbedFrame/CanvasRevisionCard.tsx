@@ -39,6 +39,7 @@ import type {
   EditorHost,
 } from '@nimbalyst/runtime';
 import { buildCollabUri } from '@nimbalyst/collab-protocol';
+import { t } from '@nimbalyst/runtime/i18n';
 
 import type { CustomEditorRegistration } from '../CustomEditors/types';
 import { useTheme } from '../../hooks/useTheme';
@@ -143,7 +144,7 @@ export const CanvasRevisionCard: React.FC<CanvasRevisionCardProps> = ({
         className="canvas-card-host__notice select-text"
         data-canvas-card-state="revision-loading"
       >
-        <div className="canvas-card-host__notice-note">Loading revision...</div>
+        <div className="canvas-card-host__notice-note">{t('Loading revision...')}</div>
       </div>
     );
   }

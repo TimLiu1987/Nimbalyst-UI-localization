@@ -11,6 +11,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { NodeKey } from 'lexical';
 
+import { t } from '../../../i18n';
 import { isUnresolvedFinding, parseFindingsFence, runSheetEditTargets, setFindingState } from '../../../core/runSheet';
 import type { RunSheetFinding, RunSheetFindingState } from '../../../core/runSheetTypes';
 import { OwnerChip, RunSheetBroken, RunSheetFrame, writeBlockSource } from './RunSheetShared';
@@ -18,18 +19,27 @@ import { OwnerChip, RunSheetBroken, RunSheetFrame, writeBlockSource } from './Ru
 const NO_FINDINGS: RunSheetFinding[] = [];
 
 const STATE_LABEL: Record<RunSheetFinding['state'], string> = {
-  open: 'open',
-  accepted: 'accepted',
-  fixed: 'fixed, unverified',
-  verified: 'verified',
-  closed: 'closed',
-  'wont-fix': "won't fix",
+  open: t('open'),
+  accepted: t('accepted'),
+  fixed: t('fixed, unverified'),
+  verified: t('verified'),
+  closed: t('closed'),
+  'wont-fix': t("won't fix"),
 };
 
-const ACTIONS: { state: RunSheetFindingState; label: string; offered: (finding: RunSheetFinding) => boolean }[] = [
-  { state: 'accepted', label: 'Accept', offered: (finding) => finding.state === 'open' },
-  { state: 'closed', label: 'Close', offered: (finding) => isUnresolvedFinding(finding) },
-  { state: 'open', label: 'Reopen', offered: (finding) => finding.state !== 'open' },
+const STATE_BY_USER_LABEL: Record<RunSheetFinding['state'], string> = {
+  open: t('reopened by you'),
+  accepted: t('accepted by you'),
+  fixed: t('fixed, unverified by you'),
+  verified: t('verified by you'),
+  closed: t('closed by you'),
+  'wont-fix': t("won't fix by you"),
+};
+
+const ACTIONS: { id: string; state: RunSheetFindingState; label: string; offered: (finding: RunSheetFinding) => boolean }[] = [
+  { id: 'accept', state: 'accepted', label: t('Accept'), offered: (finding) => finding.state === 'open' },
+  { id: 'close', state: 'closed', label: t('Close'), offered: (finding) => isUnresolvedFinding(finding) },
+  { id: 'reopen', state: 'open', label: t('Reopen'), offered: (finding) => finding.state !== 'open' },
 ];
 
 /** What the row hands up when a person confirms an action. */
@@ -63,11 +73,13 @@ function FindingActions({
           <input
             className="run-sheet-finding-reason-input"
             value={reason}
-            placeholder="Reason (optional)"
+            placeholder={t('Reason (optional)')}
             autoFocus
             onChange={(event) => setReason(event.target.value)}
             onKeyDown={(event) => {
               event.stopPropagation();
+              // Enter and Escape belong to the IME while it is composing.
+              if (event.nativeEvent.isComposing) return;
               if (event.key === 'Enter') confirm();
               if (event.key === 'Escape') close();
             }}
@@ -77,7 +89,7 @@ function FindingActions({
             {picked.label}
           </button>
           <button type="button" className="run-sheet-edit" onClick={close}>
-            Cancel
+            {t('Cancel')}
           </button>
         </span>
       ) : (
@@ -87,7 +99,7 @@ function FindingActions({
             type="button"
             className="run-sheet-edit"
             onClick={() => setPicked(action)}
-            data-testid={`run-sheet-finding-${action.label.toLowerCase()}`}
+            data-testid={`run-sheet-finding-${action.id}`}
           >
             {action.label}
           </button>
@@ -111,7 +123,7 @@ function FindingRow({
   actions?: { error: string | undefined; onAct: FindingAction };
 }): JSX.Element {
   const unresolved = isUnresolvedFinding(finding);
-  const disposition = [finding.by === 'user' ? (finding.state === 'open' ? 'reopened by you' : `${STATE_LABEL[finding.state]} by you`) : STATE_LABEL[finding.state], finding.step ? `step ${finding.step}` : '', finding.round !== undefined ? `round ${finding.round}` : '']
+  const disposition = [(finding.by === 'user' ? STATE_BY_USER_LABEL : STATE_LABEL)[finding.state], finding.step ? t('step {{step}}', { step: finding.step }) : '', finding.round !== undefined ? t('round {{round}}', { round: finding.round }) : '']
     .filter(Boolean)
     .join(' · ');
   return (
@@ -128,8 +140,8 @@ function FindingRow({
   );
 }
 
-const CANNOT_WRITE_FINDING = 'This finding is written in a layout that cannot be changed from here. Edit the block to change it.';
-const FINDING_CHANGED = 'This finding changed before your change was saved.';
+const CANNOT_WRITE_FINDING = t('This finding is written in a layout that cannot be changed from here. Edit the block to change it.');
+const FINDING_CHANGED = t('This finding changed before your change was saved.');
 
 function findingKey(id: string): string {
   return `finding:${id}`;
@@ -218,14 +230,14 @@ export function FindingsBlock({
       nodeKey={nodeKey}
       summary={
         <>
-          {items.length === 0 ? 'None yet' : null}
-          {unresolved.length ? <span className="run-sheet-warning">{unresolved.length} open</span> : null}
+          {items.length === 0 ? t('None yet') : null}
+          {unresolved.length ? <span className="run-sheet-warning">{t('{{count}} open', { count: unresolved.length })}</span> : null}
           {resolved.length ? (
             <button type="button" className="run-sheet-edit" onClick={() => setShowResolved(!showResolved)} aria-expanded={showResolved}>
-              {showResolved ? 'Hide resolved' : `${resolved.length} resolved`}
+              {showResolved ? t('Hide resolved') : t('{{count}} resolved', { count: resolved.length })}
             </button>
           ) : null}
-          {reviewer ? <OwnerChip owner={reviewer} filePath={filePath} role="Reviewer" /> : null}
+          {reviewer ? <OwnerChip owner={reviewer} filePath={filePath} role={t('Reviewer')} /> : null}
         </>
       }
     >

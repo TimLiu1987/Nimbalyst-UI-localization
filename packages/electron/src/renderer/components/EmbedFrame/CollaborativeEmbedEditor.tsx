@@ -13,6 +13,7 @@ import {
   type CollaborativeEmbedProviderRequest,
 } from "../../services/CollaborativeEmbedProviderCache";
 import { buildCollabUri } from "@nimbalyst/collab-protocol";
+import { t } from "@nimbalyst/runtime/i18n";
 import { createCollabExtensionHost } from "../TabEditor/collabExtensionHost";
 
 interface CollaborativeEmbedEditorProps {
@@ -191,7 +192,7 @@ export const CollaborativeEmbedEditor: React.FC<
         className="embed-frame__body--placeholder"
         data-testid="collaborative-embed-error"
       >
-        <p>Could not load shared embed</p>
+        <p>{t('Could not load shared embed')}</p>
         <code>{error.message}</code>
       </div>
     );
@@ -203,7 +204,7 @@ export const CollaborativeEmbedEditor: React.FC<
         className="embed-frame__loading"
         data-testid="collaborative-embed-loading"
       >
-        Loading shared embed...
+        {t("Loading shared embed...")}
       </div>
     );
   }
