@@ -1,0 +1,16 @@
+{
+  "{{count}} windows have unsaved changes and did not reload. Save them, then reload again._one": "{{count}} window has unsaved changes and did not reload. Save it, then reload again.",
+  "{{total}} or more items_one": "{{total}} or more item",
+  "{{total}} more items_one": "{{total}} more item",
+  "{{failed}} of {{count}} files could not be deleted._one": "{{failed}} of {{count}} file could not be deleted.",
+  "{{failed}} of {{count}} items could not be copied into {{folder}}._one": "{{failed}} of {{count}} item could not be copied into {{folder}}.",
+  "{{failed}} of {{count}} items could not be moved into {{folder}}._one": "{{failed}} of {{count}} item could not be moved into {{folder}}.",
+  "{{count}} awaiting input sessions_one": "{{count}} awaiting input session",
+  "{{count}} running sessions_one": "{{count}} running session",
+  "{{count}} unread sessions_one": "{{count}} unread session",
+  "{{project}} has {{count}} streaming sessions. Close anyway? Sessions will be paused._one": "{{project}} has {{count}} streaming session. Close anyway? Sessions will be paused.",
+  "{{count}} days ago_one": "{{count}} day ago",
+  "{{count}} hours ago_one": "{{count}} hour ago",
+  "{{count}} minutes ago_one": "{{count}} minute ago",
+  "{{count}} full resets available_one": "{{count}} full reset available"
+}

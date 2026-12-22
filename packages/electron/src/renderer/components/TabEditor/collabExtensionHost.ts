@@ -48,6 +48,7 @@ import {
   type CollaborationCommentsHostConfig,
   type HostedCollaborationComments,
 } from './collaborationCommentsService';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /**
  * The DocumentSync -> y-protocols awareness bridge now lives in the runtime so
@@ -118,8 +119,8 @@ export function createCollaborationContext(args: {
       if (outcome.ok) return;
       const detail = outcome.error instanceof Error ? outcome.error.message : String(outcome.error ?? '');
       errorNotificationService.showWarning(
-        'Shared document seed not confirmed',
-        'The initial shared content was not confirmed by the server. Re-upload the local source before teammates rely on this document.',
+        t('Shared document seed not confirmed'),
+        t('The initial shared content was not confirmed by the server. Re-upload the local source before teammates rely on this document.'),
         { details: detail || undefined, duration: 10000 },
       );
     },

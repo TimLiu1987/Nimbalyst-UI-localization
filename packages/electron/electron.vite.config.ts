@@ -479,6 +479,14 @@ const config = {
         // sidesteps the reorder.
         const prismCore = installedPackageFile('prismjs', 'prism.js');
         targets.push({ src: toPosix(prismCore), dest: '', overwrite: true });
+        // Monaco ships its own translations as classic scripts that must run
+        // before it evaluates. Copy the ones for languages we have.
+        for (const locale of fs.readdirSync(resolve(runtimeSrcDir, 'i18n/locales'))) {
+          const file = `esm/nls.messages.${locale.toLowerCase()}.js`;
+          if (fs.existsSync(resolve(__dirname, '../../node_modules/monaco-editor', file))) {
+            targets.push({ src: toPosix(installedPackageFile('monaco-editor', file)), dest: 'monaco-nls', overwrite: true });
+          }
+        }
         return viteStaticCopy({ targets });
       })()
     ].filter(Boolean),

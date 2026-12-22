@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
+- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The window frame, file sidebar, tabs and editor header of Files mode are translated so far, and the rest stays in English. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
 
 ### Changed
 <!-- Changes to existing functionality go here -->

@@ -29,6 +29,7 @@ import {
     normalizeFileSaveSource,
     type FileSaveSource,
 } from './fileSaveErrors';
+import { t } from '@nimbalyst/runtime/i18n';
 
 // Helper function to get file type from extension
 function getFileType(filePath: string): string {
@@ -67,8 +68,8 @@ export function registerFileHandlers() {
     }) => {
         const window = BrowserWindow.fromWebContents(event.sender);
         const dialogOptions: Electron.OpenDialogOptions = {
-            title: options?.title || 'Select File',
-            buttonLabel: options?.buttonLabel || 'Open',
+            title: options?.title || t('Select File'),
+            buttonLabel: options?.buttonLabel || t('Open'),
             properties: ['openFile'],
             filters: options?.filters,
             defaultPath: getDialogDefaultPath({ window, explicitPath: options?.defaultPath }),
@@ -334,9 +335,9 @@ export function registerFileHandlers() {
         try {
             const result = await dialog.showSaveDialog(window, {
                 filters: [
-                    { name: 'Markdown Files', extensions: ['md'] },
-                    { name: 'Text Files', extensions: ['txt'] },
-                    { name: 'All Files', extensions: ['*'] }
+                    { name: t('Markdown Files'), extensions: ['md'] },
+                    { name: t('Text Files'), extensions: ['txt'] },
+                    { name: t('All Files'), extensions: ['*'] }
                 ],
                 // An already-saved doc reopens at its own path; a new one lands
                 // in the active workspace as untitled.md.
@@ -406,13 +407,13 @@ export function registerFileHandlers() {
         const window = BrowserWindow.fromWebContents(event.sender);
         if (!window) {
             console.error('[SET_FILE] ✗ No window found for event sender');
-            return { success: false, error: 'No window found' };
+            return { success: false, error: t('No window found') };
         }
 
         const windowId = getWindowId(window);
         if (windowId === null) {
             console.error('[SET_FILE] Failed to find custom window ID');
-            return { success: false, error: 'Window ID not found' };
+            return { success: false, error: t('Window ID not found') };
         }
         let state = windowStates.get(windowId);
 
@@ -459,13 +460,13 @@ export function registerFileHandlers() {
         const window = BrowserWindow.fromWebContents(event.sender);
         if (!window) {
             console.error('[CREATE_DOC] No window found for event sender');
-            return { success: false, error: 'No window found' };
+            return { success: false, error: t('No window found') };
         }
 
         const windowId = getWindowId(window);
         if (windowId === null) {
             console.error('[CREATE_DOC] Failed to find custom window ID');
-            return { success: false, error: 'Window ID not found' };
+            return { success: false, error: t('Window ID not found') };
         }
 
         // The renderer names no project, so the document goes to the one on
@@ -473,7 +474,7 @@ export function registerFileHandlers() {
         const workspacePath = resolveRequestWorkspacePath(windowStates.get(windowId));
         if (!workspacePath) {
             console.error('[CREATE_DOC] No workspace path in window state');
-            return { success: false, error: 'No workspace open' };
+            return { success: false, error: t('No workspace open') };
         }
 
         try {
@@ -495,7 +496,7 @@ export function registerFileHandlers() {
                 if (!overwriteIfExists) {
                   return {
                     success: false,
-                    error: 'File already exists',
+                    error: t('File already exists'),
                     filePath: absolutePath
                   };
                 }
@@ -580,7 +581,7 @@ export function registerFileHandlers() {
             if (!existsSync(absolutePath)) {
                 return {
                     success: false,
-                    error: 'File not found'
+                    error: t('File not found')
                 };
             }
 
@@ -608,7 +609,7 @@ export function registerFileHandlers() {
             if (!content || !content.trim()) {
                 return {
                     success: false,
-                    error: 'Content cannot be empty'
+                    error: t('Content cannot be empty')
                 };
             }
 

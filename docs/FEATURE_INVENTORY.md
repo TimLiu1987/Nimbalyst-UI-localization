@@ -558,6 +558,7 @@ Companion app; pairs with a desktop over encrypted sync. Voice mode is not inclu
 ## Settings
 
 - Application: theme, AI providers, MCP servers, notifications, advanced, beta features, and extensions
+- Interface language (Settings > Application > Language / 語言): follow the system language, English (default), or Traditional Chinese (繁體中文); applies after reloading the window, and untranslated text appears in English. Currently covers the window frame, file sidebar, tabs and editor chrome of Files mode, and the native menus and dialogs they open. See [LOCALIZATION.md](./LOCALIZATION.md)
 - Account: signed-in accounts, sync-account selection, mobile app setup and management (active zero-knowledge mobile-sync profile, paired devices), and account-attributed shared links
 - Project: sharing/organization attachment, project access, AI provider overrides, agent permissions, tracker config, GitHub, and extensions
 - Tools & Token Cost panel: per-tool-group estimated context-token cost and load policy (eager / on-demand / conditional) across built-in, extension, and user MCP servers; trackers toggle inline; reachable from the AI panel's token meter ("Manage tools")

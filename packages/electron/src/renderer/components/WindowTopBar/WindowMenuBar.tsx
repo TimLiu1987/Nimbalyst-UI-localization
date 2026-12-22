@@ -44,6 +44,7 @@ import type { SerializedMenuItem } from '../../../shared/menuBar';
 import { windowMenuBarAtom } from '../../store/atoms/windowMenu';
 import { NO_DRAG_REGION } from './dragRegion';
 import './WindowMenuBar.css';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface MenuBarContextValue {
   revision: number;
@@ -323,7 +324,7 @@ export function WindowMenuBar() {
         className="window-menu-bar"
         data-component="WindowMenuBar"
         data-testid="window-menu-bar"
-        aria-label="Application menu"
+        aria-label={t('Application menu')}
       >
         <FloatingTree>
           {menuBar.items.map((item) => (

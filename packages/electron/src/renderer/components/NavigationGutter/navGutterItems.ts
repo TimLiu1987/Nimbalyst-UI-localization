@@ -15,6 +15,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /**
  * Logical grouping of a gutter item. Sections render top-to-bottom in
@@ -81,9 +82,9 @@ export const GUTTER_SECTION_ORDER: GutterSection[] = ['modes', 'panels', 'indica
 
 /** Section headers shown in the customize popover. */
 export const GUTTER_SECTION_LABELS: Record<GutterSection, string> = {
-  modes: 'Navigation Modes',
-  panels: 'Panels',
-  indicators: 'Indicators',
+  modes: t('Navigation Modes'),
+  panels: t('Panels'),
+  indicators: t('Indicators'),
 };
 
 /**

@@ -1,6 +1,7 @@
 import type { OrganizationDirectoryResult } from '../shared/organizationDirectory';
 import type { PendingCleared, ReviewRequest, ReviewResponse } from '../shared/ipc/bulkReview';
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import { LOCALE_GLOBAL } from '@nimbalyst/runtime/i18n/localeGlobal';
 import { createIpcSubscriber } from './ipcSubscriptions.ts';
 import type { GhCliStatus } from '../main/services/GhCliDetector.ts';
 import type { ProjectMoveJob } from '../main/ipc/ProjectMigrationHandlers.ts';
@@ -96,6 +97,8 @@ if (process.env.PLAYWRIGHT === '1') {
 
 // Expose build mode flags to renderer for dev mode indicators
 contextBridge.exposeInMainWorld('IS_OFFICIAL_BUILD', process.env.OFFICIAL_BUILD === 'true');
+// Synchronous: module-level strings are translated as the page's scripts load.
+contextBridge.exposeInMainWorld(LOCALE_GLOBAL, ipcRenderer.sendSync('ui-language:get-active-sync'));
 contextBridge.exposeInMainWorld('IS_DEV_MODE', process.env.IS_DEV_MODE === 'true');
 contextBridge.exposeInMainWorld('DEV_MODE_LABEL', (() => {
   const customDir = process.env.NIMBALYST_USER_DATA_DIR;

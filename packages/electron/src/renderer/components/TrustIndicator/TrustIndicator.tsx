@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import {
   workspacePermissionsAtomFamily,
@@ -208,12 +209,12 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
 
   const getStatusLabel = (): string => {
     if (!status || loading) {
-      return 'Loading trust status...';
+      return t('Loading trust status...');
     }
     if (currentPresentation) {
-      return `${currentPresentation.label} mode`;
+      return t('{{mode}} mode', { mode: currentPresentation.label });
     }
-    return 'Workspace not trusted for agent';
+    return t('Workspace not trusted for agent');
   };
 
   const getStatusDescription = (): string => {
@@ -223,7 +224,7 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
     if (currentPresentation) {
       return currentPresentation.description;
     }
-    return 'Trust this workspace to allow the AI agent to run commands.';
+    return t('Trust this workspace to allow the AI agent to run commands.');
   };
 
   return (
@@ -256,14 +257,14 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
         >
           <div className="trust-menu-header flex items-center justify-between px-3 pt-3 pb-2">
             <span className="trust-menu-title text-[13px] font-semibold text-[var(--nim-text)]">
-              Agent Permissions
+              {t('Agent Permissions')}
             </span>
           </div>
 
           {/* Current mode - prominent display */}
           <div className={`trust-menu-current-mode ${getStatusClass()} ${getCurrentModeClasses()}`}>
             <div className="trust-menu-current-mode-label text-[11px] font-medium text-[var(--nim-text-faint)] uppercase tracking-[0.5px] mb-1.5">
-              Current mode:
+              {t('Current mode:')}
             </div>
             <div className={`trust-menu-current-mode-value flex items-center gap-2 text-sm font-semibold mb-1 ${getModeValueColorClass()}`}>
               <MaterialSymbol
@@ -271,7 +272,7 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
                 size={20}
               />
               <span>
-                {currentPresentation?.label ?? 'Not Trusted'}
+                {currentPresentation?.label ?? t('Not Trusted')}
               </span>
             </div>
             <div className="trust-menu-current-mode-description text-xs text-[var(--nim-text-muted)] leading-[1.4]">
@@ -281,7 +282,7 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
 
           {status?.trustedAt && (
             <div className="trust-menu-date px-3 pb-2 text-[11px] text-[var(--nim-text-faint)]">
-              Trusted {new Date(status.trustedAt).toLocaleDateString()}
+              {t('Trusted {{date}}', { date: new Date(status.trustedAt).toLocaleDateString() })}
             </div>
           )}
 
@@ -294,7 +295,7 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
                 role="menuitem"
               >
                 <MaterialSymbol icon="swap_horiz" size={18} className="text-[var(--nim-text-muted)]" />
-                <span>Change permission mode</span>
+                <span>{t('Change permission mode')}</span>
               </button>
             <button
               className="trust-menu-action flex items-center gap-2 w-full p-2 border-none bg-transparent text-[var(--nim-text)] text-[13px] font-inherit text-left rounded cursor-pointer transition-colors duration-100 hover:bg-[var(--nim-bg-hover)]"
@@ -302,7 +303,7 @@ export const TrustIndicator: React.FC<TrustIndicatorProps> = ({
               role="menuitem"
             >
               <MaterialSymbol icon="settings" size={18} className="text-[var(--nim-text-muted)]" />
-              <span>Permission settings</span>
+              <span>{t('Permission settings')}</span>
             </button>
           </div>
         </div>

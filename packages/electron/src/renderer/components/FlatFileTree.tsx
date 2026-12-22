@@ -26,6 +26,7 @@ import { detachWorkspaceFolder } from '../store/actions/workspaceFolders';
 import { dialogRef } from '../contexts/DialogContext';
 import { DIALOG_IDS } from '../dialogs/registry';
 import { requestConfirmation } from '../dialogs/requestConfirmation';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface FlatFileTreeProps {
   items: RendererFileTreeItem[];
@@ -449,9 +450,9 @@ export function FlatFileTree({
       // trash" when the trash folder is unwritable, common on Linux). See #195.
       console.error('Failed to delete file:', result.error);
       dialogRef.current?.open(DIALOG_IDS.ERROR, {
-        title: 'Delete failed',
-        message: `Could not delete ${filePath.split(/[/\\]/).pop() || filePath}.`,
-        details: result.error || 'The OS did not provide a reason. Check that the file still exists and that the trash folder is writable.',
+        title: t('Delete failed'),
+        message: t('Could not delete {{name}}.', { name: filePath.split(/[/\\]/).pop() || filePath }),
+        details: result.error || t('The OS did not provide a reason. Check that the file still exists and that the trash folder is writable.'),
       });
     }
   };
@@ -470,11 +471,11 @@ export function FlatFileTree({
       // Same silent-failure concern as handleDelete, but rolled up into a
       // single summary dialog rather than one per failed file. See #195.
       const failureSummary = failures
-        .map(f => `- ${f.path.split(/[/\\]/).pop() || f.path}: ${f.error || 'unknown error'}`)
+        .map(f => `- ${f.path.split(/[/\\]/).pop() || f.path}: ${f.error || t('unknown error')}`)
         .join('\n');
       dialogRef.current?.open(DIALOG_IDS.ERROR, {
-        title: failures.length === filePaths.length ? 'Delete failed' : 'Some files could not be deleted',
-        message: `${failures.length} of ${filePaths.length} file${filePaths.length === 1 ? '' : 's'} could not be deleted.`,
+        title: failures.length === filePaths.length ? t('Delete failed') : t('Some files could not be deleted'),
+        message: t('{{failed}} of {{count}} files could not be deleted.', { failed: failures.length, count: filePaths.length }),
         details: failureSummary,
       });
     }
@@ -511,7 +512,7 @@ export function FlatFileTree({
     // Custom drag image
     const dragImage = document.createElement('div');
     dragImage.textContent = sourcePaths.length > 1
-      ? `${sourcePaths.length} items`
+      ? t('{{count}} items', { count: sourcePaths.length })
       : node.name;
     dragImage.style.position = 'absolute';
     dragImage.style.top = '-1000px';
@@ -623,7 +624,7 @@ export function FlatFileTree({
         for (const file of externalFiles) {
           const sourcePath = window.electronAPI.getPathForFile(file);
           if (!sourcePath) {
-            externalFailures.push({ name: file.name, error: 'No filesystem path' });
+            externalFailures.push({ name: file.name, error: t('No filesystem path') });
             continue;
           }
           const result = await window.electronAPI.copyFile(sourcePath, node.path);
@@ -639,11 +640,11 @@ export function FlatFileTree({
         }
         if (externalFailures.length > 0) {
           const failureSummary = externalFailures
-            .map((f) => `- ${f.name}: ${f.error || 'unknown error'}`)
+            .map((f) => `- ${f.name}: ${f.error || t('unknown error')}`)
             .join('\n');
           dialogRef.current?.open(DIALOG_IDS.ERROR, {
-            title: externalFailures.length === externalFiles.length ? 'Copy failed' : 'Some files could not be copied',
-            message: `${externalFailures.length} of ${externalFiles.length} item${externalFiles.length === 1 ? '' : 's'} could not be copied into ${node.name}.`,
+            title: externalFailures.length === externalFiles.length ? t('Copy failed') : t('Some files could not be copied'),
+            message: t('{{failed}} of {{count}} items could not be copied into {{folder}}.', { failed: externalFailures.length, count: externalFiles.length, folder: node.name }),
             details: failureSummary,
           });
         }
@@ -698,13 +699,17 @@ export function FlatFileTree({
         // Same single-summary-dialog pattern as handleDeleteMultiple (#216)
         // so users do not get one error dialog per failed file.
         const failureSummary = failures
-          .map((f) => `- ${f.path.split(/[/\\]/).pop() || f.path}: ${f.error || 'unknown error'}`)
+          .map((f) => `- ${f.path.split(/[/\\]/).pop() || f.path}: ${f.error || t('unknown error')}`)
           .join('\n');
-        const verb = isCopy ? 'copied' : 'moved';
-        const verbCap = isCopy ? 'Copy' : 'Move';
+        const allFailed = failures.length === sourcePaths.length;
+        const counts = { failed: failures.length, count: sourcePaths.length, folder: node.name };
         dialogRef.current?.open(DIALOG_IDS.ERROR, {
-          title: failures.length === sourcePaths.length ? `${verbCap} failed` : `Some files could not be ${verb}`,
-          message: `${failures.length} of ${sourcePaths.length} item${sourcePaths.length === 1 ? '' : 's'} could not be ${verb} into ${node.name}.`,
+          title: isCopy
+            ? allFailed ? t('Copy failed') : t('Some files could not be copied')
+            : allFailed ? t('Move failed') : t('Some files could not be moved'),
+          message: isCopy
+            ? t('{{failed}} of {{count}} items could not be copied into {{folder}}.', counts)
+            : t('{{failed}} of {{count}} items could not be moved into {{folder}}.', counts),
           details: failureSummary,
         });
       }
@@ -875,13 +880,13 @@ export function FlatFileTree({
 
         // Show confirmation before deleting (matches context menu behavior)
         const confirmMessage = paths.length > 1
-          ? `Are you sure you want to delete ${paths.length} items?`
-          : `Are you sure you want to delete "${paths[paths.length - 1].split('/').pop()}"?`;
+          ? t('Are you sure you want to delete {{count}} items?', { count: paths.length })
+          : t('Are you sure you want to delete "{{name}}"?', { name: paths[paths.length - 1].split('/').pop() ?? '' });
 
         const confirmed = await requestConfirmation({
-          title: paths.length > 1 ? 'Delete items?' : 'Delete item?',
+          title: paths.length > 1 ? t('Delete items?') : t('Delete item?'),
           message: confirmMessage,
-          confirmLabel: 'Delete',
+          confirmLabel: t('Delete'),
           destructive: true,
         });
         if (!confirmed) return;
@@ -1011,7 +1016,7 @@ export function FlatFileTree({
         ref={containerRef}
         className="file-tree-container"
         role="tree"
-        aria-label="File Explorer"
+        aria-label={t('File Explorer')}
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onClick={handleContainerInteraction}

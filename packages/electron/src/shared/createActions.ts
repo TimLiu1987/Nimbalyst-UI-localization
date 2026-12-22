@@ -14,6 +14,8 @@
  * opened the *local* file dialog.
  */
 
+import { t } from '@nimbalyst/runtime/i18n';
+
 /**
  * Mirrors the renderer's `CreateActionMode`. Declared here rather than imported so
  * the main process does not reach into renderer types; the unions are the same
@@ -49,13 +51,14 @@ export interface CreateAction {
   destination: string | null;
 }
 
-const NOUNS: Partial<Record<CreateActionMode, { kind: CreateKind; label: string }>> = {
-  files: { kind: 'file', label: 'New file' },
+// Labels resolve on use: main loads this module before it knows the language.
+const NOUNS: Partial<Record<CreateActionMode, { kind: CreateKind; label: () => string }>> = {
+  files: { kind: 'file', label: () => t('New file') },
   // Named in full: this is the one mode whose noun lands on the team's server
   // rather than on disk, and the label is where that distinction is carried.
-  collab: { kind: 'sharedDoc', label: 'New shared doc' },
-  agent: { kind: 'session', label: 'New session' },
-  tracker: { kind: 'trackerItem', label: 'New item' },
+  collab: { kind: 'sharedDoc', label: () => t('New shared doc') },
+  agent: { kind: 'session', label: () => t('New session') },
+  tracker: { kind: 'trackerItem', label: () => t('New item') },
 };
 
 /**
@@ -72,7 +75,7 @@ export function resolveCreateAction(
 
   return {
     kind: noun.kind,
-    label: noun.label,
+    label: noun.label(),
     destination: selection.selectedFolder ?? selection.root ?? null,
   };
 }

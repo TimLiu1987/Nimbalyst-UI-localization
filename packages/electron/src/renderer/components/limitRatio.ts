@@ -1,3 +1,5 @@
+import { t } from '@nimbalyst/runtime/i18n';
+
 /** Historical elapsed-time fraction divided by consumed fraction; not a forecast. */
 export function limitRatio(elapsed: number | null, usage: number): number | null {
   if (elapsed === null || !Number.isFinite(elapsed) || elapsed < 0 || elapsed > 100 ||
@@ -7,7 +9,7 @@ export function limitRatio(elapsed: number | null, usage: number): number | null
 }
 
 export function formatLimitRatio(ratio: number | null): string {
-  return ratio === null ? 'unavailable' : ratio === Infinity ? '∞' : `${ratio.toFixed(1)}×`;
+  return ratio === null ? t('unavailable') : ratio === Infinity ? '∞' : `${ratio.toFixed(1)}×`;
 }
 
-export const LIMIT_RATIO_EXPLANATION = 'Elapsed time divided by usage. Above 1 means below linear consumption pace; below 1 means above pace. This is historical, not a forecast.';
+export const LIMIT_RATIO_EXPLANATION = t('Elapsed time divided by usage. Above 1 means below linear consumption pace; below 1 means above pace. This is historical, not a forecast.');

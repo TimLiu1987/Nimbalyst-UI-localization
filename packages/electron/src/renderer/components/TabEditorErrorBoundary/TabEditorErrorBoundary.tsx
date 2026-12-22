@@ -8,6 +8,7 @@
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { logger } from '../../utils/logger';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface Props {
   children: ReactNode;
@@ -78,7 +79,7 @@ export class TabEditorErrorBoundary extends Component<Props, State> {
               color: 'var(--nim-text)',
               fontSize: '18px',
             }}>
-              Unable to Load Editor
+              {t('Unable to Load Editor')}
             </h3>
 
             <p style={{
@@ -86,7 +87,7 @@ export class TabEditorErrorBoundary extends Component<Props, State> {
               color: 'var(--nim-text-muted)',
               fontSize: '14px',
             }}>
-              An error occurred while loading "{this.props.fileName}".
+              {t('An error occurred while loading "{{name}}".', { name: this.props.fileName })}
             </p>
 
             <p style={{
@@ -94,7 +95,7 @@ export class TabEditorErrorBoundary extends Component<Props, State> {
               color: 'var(--nim-text-faint)',
               fontSize: '13px',
             }}>
-              Other tabs should continue to work normally.
+              {t('Other tabs should continue to work normally.')}
             </p>
 
             {this.state.error && (
@@ -133,7 +134,7 @@ export class TabEditorErrorBoundary extends Component<Props, State> {
                   fontSize: '14px',
                 }}
               >
-                Try Again
+                {t('Try Again')}
               </button>
 
               {this.props.onClose && (
@@ -149,7 +150,7 @@ export class TabEditorErrorBoundary extends Component<Props, State> {
                     fontSize: '14px',
                   }}
                 >
-                  Close Tab
+                  {t('Close Tab')}
                 </button>
               )}
             </div>

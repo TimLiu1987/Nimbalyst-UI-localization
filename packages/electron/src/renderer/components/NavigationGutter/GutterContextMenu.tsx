@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { useFloatingMenu, FloatingPortal, virtualElement } from '../../hooks/useFloatingMenu';
 import type { GutterItemMeta } from './navGutterItems';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface GutterContextMenuProps {
   x: number;
@@ -73,7 +74,7 @@ export function GutterContextMenu({
               onClick={() => { onToggleHidden(targetButton!); onClose(); }}
             >
               <MaterialSymbol icon="visibility_off" size={16} className="text-nim-muted" />
-              <span>Hide {labelOf(targetButton!)}</span>
+              <span>{t('Hide {{item}}', { item: labelOf(targetButton!) })}</span>
             </button>
             <div className="my-1 border-t border-nim" />
           </>
@@ -89,7 +90,7 @@ export function GutterContextMenu({
                 onClick={() => { onToggleHidden(id); onClose(); }}
               >
                 <MaterialSymbol icon="visibility" size={16} className="text-nim-muted" />
-                <span>Show {labelOf(id)}</span>
+                <span>{t('Show {{item}}', { item: labelOf(id) })}</span>
               </button>
             ))}
             <div className="my-1 border-t border-nim" />
@@ -103,7 +104,7 @@ export function GutterContextMenu({
           data-testid="gutter-customize-button"
         >
           <MaterialSymbol icon="tune" size={16} className="text-nim-muted" />
-          <span>Customize Gutter…</span>
+          <span>{t('Customize Gutter…')}</span>
         </button>
 
         {hasHidden && (
@@ -112,7 +113,7 @@ export function GutterContextMenu({
             onClick={() => { onReset(); onClose(); }}
           >
             <MaterialSymbol icon="restart_alt" size={16} className="text-nim-muted" />
-            <span>Show All</span>
+            <span>{t('Show All')}</span>
           </button>
         )}
       </div>

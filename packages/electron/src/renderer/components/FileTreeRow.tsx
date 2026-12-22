@@ -8,6 +8,7 @@ import {
   type FlatTreeNode,
   type FileGitStatus,
 } from '../store';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /**
  * Helper to convert atom git status to display string.
@@ -20,13 +21,13 @@ function getStatusDisplay(status: FileGitStatus | undefined): { code: string; cl
 
   switch (code) {
     case 'M':
-      return { code: 'M', className: 'modified', title: 'Modified - Changes not staged for commit' };
+      return { code: 'M', className: 'modified', title: t('Modified - Changes not staged for commit') };
     case 'A':
-      return { code: 'S', className: 'staged', title: 'Staged - Changes ready to commit' };
+      return { code: 'S', className: 'staged', title: t('Staged - Changes ready to commit') };
     case '?':
-      return { code: '?', className: 'untracked', title: 'Untracked - New file not yet added to git' };
+      return { code: '?', className: 'untracked', title: t('Untracked - New file not yet added to git') };
     case 'D':
-      return { code: 'D', className: 'deleted', title: 'Deleted - File removed' };
+      return { code: 'D', className: 'deleted', title: t('Deleted - File removed') };
     default:
       return null;
   }
@@ -66,10 +67,10 @@ const DirectoryGitStatusIndicator = memo<{ dirPath: string }>(({ dirPath }) => {
     <span
       className={`file-tree-git-status file-tree-git-status--${display.className} file-tree-git-status--inherited`}
       title={
-        display.className === 'modified' ? 'Contains modified files' :
-        display.className === 'staged' ? 'Contains staged files' :
-        display.className === 'untracked' ? 'Contains untracked files' :
-        display.className === 'deleted' ? 'Contains deleted files' : ''
+        display.className === 'modified' ? t('Contains modified files') :
+        display.className === 'staged' ? t('Contains staged files') :
+        display.className === 'untracked' ? t('Contains untracked files') :
+        display.className === 'deleted' ? t('Contains deleted files') : ''
       }
     >
       {display.code}
@@ -162,9 +163,9 @@ const InlineRenameInput = memo<{
  * selection, and not in the node list that keyboard navigation walks.
  */
 function omittedEntriesLabel(count: number, isMinimum: boolean): string {
-  if (isMinimum && count === 0) return 'More items not shown';
-  const items = count === 1 ? 'item' : 'items';
-  return `${count.toLocaleString()} ${isMinimum ? `or more ${items}` : `more ${items}`}`;
+  if (isMinimum && count === 0) return t('More items not shown');
+  const values = { count, total: count.toLocaleString() };
+  return isMinimum ? t('{{total}} or more items', values) : t('{{total}} more items', values);
 }
 
 export const OmittedEntriesRow = memo<{ count: number; depth: number; isMinimum: boolean }>(({ count, depth, isMinimum }) => (
@@ -250,7 +251,7 @@ export const FileTreeRow = memo<FileTreeRowProps>(({
           <>
             <span className="file-tree-name">
               {node.name}
-              {node.isDragOver && isCopyDrag && <span style={{ marginLeft: '4px', fontSize: '10px', opacity: 0.7 }}>(copy)</span>}
+              {node.isDragOver && isCopyDrag && <span style={{ marginLeft: '4px', fontSize: '10px', opacity: 0.7 }}>{t('(copy)')}</span>}
             </span>
             <DirectoryGitStatusIndicator dirPath={node.path} />
           </>

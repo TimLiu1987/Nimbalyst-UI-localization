@@ -39,6 +39,7 @@ it('routes a session Keep through preload, the owning participant and guarded hi
     ipcRenderer: Object.assign(renderer, {
       invoke: (channel: string, ...args: unknown[]) => handlers.get(channel)!({ sender }, ...args),
       send: (channel: string, ...args: unknown[]) => main.emit(channel, { sender }, ...args),
+      sendSync: () => 'en',
     }),
   }));
   windows.set(1, { isDestroyed: () => false, webContents: sender } as unknown as Electron.BrowserWindow);

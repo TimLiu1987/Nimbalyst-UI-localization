@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { ZoomableImageSurface } from '@nimbalyst/runtime/ui/AgentTranscript/components/ZoomableImageSurface';
 import { nimAssetUrl } from '../utils/assetUrl';
 import { DiskChangeSubscription } from '../services/document-model/DiskChangeSubscription';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface ImageViewerProps {
   filePath: string;
@@ -37,13 +38,13 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({ filePath, fileName }) 
       // text through DocumentModel just to invalidate their preview.
       async () => freshUrl(),
       ({ content }) => showImage(content as string),
-      () => setError('Image file no longer exists'),
+      () => setError(t('Image file no longer exists')),
     );
     return () => subscription.dispose();
   }, [filePath]);
 
   const handleImageError = () => {
-    setError('Failed to load image');
+    setError(t('Failed to load image'));
   };
 
   if (error) {
@@ -61,7 +62,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({ filePath, fileName }) 
   if (!imageSrc) {
     return (
       <div className="flex items-center justify-center h-full text-nim-muted">
-        Loading...
+        {t('Loading...')}
       </div>
     );
   }

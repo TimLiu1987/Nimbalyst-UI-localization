@@ -5,6 +5,7 @@ import type {
   LocalDocumentReplicaOutboxState,
   LocalDocumentReplicaState,
 } from '@nimbalyst/runtime/sync';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface CollabDocumentState {
   /**
@@ -55,8 +56,8 @@ export function deriveCollabProductStatus(
   if (state.replica === 'corrupt') {
     return {
       kind: 'local-copy-damaged',
-      label: 'Local copy damaged — downloading a clean copy',
-      detail: 'The damaged local replica was quarantined. A complete copy will be downloaded when the server is reachable.',
+      label: t('Local copy damaged — downloading a clean copy'),
+      detail: t('The damaged local replica was quarantined. A complete copy will be downloaded when the server is reachable.'),
       severity: 'error',
       showPresence: false,
       showRejectedActions: state.outbox === 'rejected',
@@ -65,8 +66,8 @@ export function deriveCollabProductStatus(
   if (state.replica === 'unavailable') {
     return {
       kind: 'local-saving-unavailable',
-      label: 'Changes are not saved locally',
-      detail: 'Local persistence is unavailable. Keep this document open and reconnect before closing it.',
+      label: t('Changes are not saved locally'),
+      detail: t('Local persistence is unavailable. Keep this document open and reconnect before closing it.'),
       severity: 'error',
       showPresence: state.transport === 'connected',
       showRejectedActions: state.outbox === 'rejected',
@@ -75,7 +76,7 @@ export function deriveCollabProductStatus(
   if (state.replica === 'loading') {
     return {
       kind: 'opening-local-copy',
-      label: 'Opening local copy…',
+      label: t('Opening local copy…'),
       detail: null,
       severity: 'neutral',
       showPresence: false,
@@ -85,8 +86,8 @@ export function deriveCollabProductStatus(
   if (state.outbox === 'rejected') {
     return {
       kind: 'access-changed',
-      label: 'Access changed — local edits have not been uploaded',
-      detail: 'Copy the current document before discarding this local copy.',
+      label: t('Access changed — local edits have not been uploaded'),
+      detail: t('Copy the current document before discarding this local copy.'),
       severity: 'error',
       showPresence: false,
       showRejectedActions: true,
@@ -99,8 +100,8 @@ export function deriveCollabProductStatus(
   if (state.renderFailed) {
     return {
       kind: 'not-receiving-changes',
-      label: 'Not showing other people’s changes',
-      detail: 'Edits from collaborators are arriving but cannot be displayed. Reopen this document; if it persists, avoid editing to prevent conflicting with changes you cannot see.',
+      label: t('Not showing other people’s changes'),
+      detail: t('Edits from collaborators are arriving but cannot be displayed. Reopen this document; if it persists, avoid editing to prevent conflicting with changes you cannot see.'),
       severity: 'error',
       showPresence: state.transport === 'connected',
       showRejectedActions: false,
@@ -117,7 +118,7 @@ export function deriveCollabProductStatus(
   if (state.transport === 'connected') {
     return {
       kind: 'synced',
-      label: 'Synced',
+      label: t('Synced'),
       detail: null,
       severity: 'success',
       showPresence: true,
@@ -127,7 +128,7 @@ export function deriveCollabProductStatus(
   if (state.outbox === 'replaying' || state.transport === 'replaying') {
     return {
       kind: 'replaying',
-      label: 'Syncing offline changes…',
+      label: t('Syncing offline changes…'),
       detail: null,
       severity: 'info',
       showPresence: false,
@@ -137,7 +138,7 @@ export function deriveCollabProductStatus(
   if (state.transport === 'connecting' || state.transport === 'syncing') {
     return {
       kind: 'connecting',
-      label: 'Connecting…',
+      label: t('Connecting…'),
       detail: null,
       severity: 'info',
       showPresence: false,
@@ -147,11 +148,11 @@ export function deriveCollabProductStatus(
   return {
     kind: 'offline-safe',
     label: state.replica === undefined
-      ? 'Offline'
-      : 'Offline — changes saved on this device',
+      ? t('Offline')
+      : t('Offline — changes saved on this device'),
     detail: state.replica === undefined
-      ? 'Reconnect to continue syncing this tracker body.'
-      : 'Offline changes are saved locally and shared with other open windows on this device.',
+      ? t('Reconnect to continue syncing this tracker body.')
+      : t('Offline changes are saved locally and shared with other open windows on this device.'),
     severity: 'warning',
     showPresence: false,
     showRejectedActions: false,

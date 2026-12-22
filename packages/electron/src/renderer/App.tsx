@@ -335,6 +335,7 @@ import {
   openTerminalPanelAtom,
   loadTerminalPanelState,
 } from './store/atoms/terminals';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface TitleBarGitActionState {
   busyAction: 'pull' | 'push' | null;
@@ -1295,12 +1296,12 @@ export default function App() {
     if (activeMode === 'files') {
       return {
         left: {
-          label: 'Files sidebar',
+          label: t('Files sidebar'),
           collapsed: filesSidebarCollapsed,
           onToggle: toggleActiveLeftPane,
         },
         right: {
-          label: 'AI chat',
+          label: t('AI chat'),
           collapsed: filesAIChatCollapsed,
           onToggle: toggleActiveRightPane,
         },
@@ -1309,12 +1310,12 @@ export default function App() {
     if (activeMode === 'agent') {
       return {
         left: {
-          label: 'Session history',
+          label: t('Session history'),
           collapsed: agentHistoryCollapsed,
           onToggle: toggleActiveLeftPane,
         },
         right: agentPanelState.available ? {
-          label: 'Agent right panel',
+          label: t('Agent right panel'),
           collapsed: !agentPanelState.visible,
           onToggle: toggleActiveRightPane,
           // No 'Hidden' entry: the split button's toggle half hides the panel,
@@ -1332,12 +1333,12 @@ export default function App() {
     if (activeMode === 'collab') {
       return {
         left: {
-          label: 'Shared documents sidebar',
+          label: t('Shared documents sidebar'),
           collapsed: collabPanelState.sidebarCollapsed,
           onToggle: toggleActiveLeftPane,
         },
         right: {
-          label: 'Shared documents chat',
+          label: t('Shared documents chat'),
           collapsed: collabPanelState.chatCollapsed,
           onToggle: toggleActiveRightPane,
         },
@@ -1348,7 +1349,7 @@ export default function App() {
       // the main view.
       return {
         left: {
-          label: 'Tracker sidebar',
+          label: t('Tracker sidebar'),
           collapsed: trackerSidebarCollapsed,
           onToggle: toggleActiveLeftPane,
         },
@@ -1359,7 +1360,7 @@ export default function App() {
       // persisted right-side AI pane through the title-bar controls.
       return {
         right: {
-          label: 'Pull request chat',
+          label: t('Pull request chat'),
           collapsed: prPanelState.chatCollapsed,
           onToggle: toggleActiveRightPane,
         },
@@ -1417,7 +1418,7 @@ export default function App() {
       }
     };
 
-    return { label: 'New session', onCreate: startSession, primaryIcon: 'forum' };
+    return { label: t('New session'), onCreate: startSession, primaryIcon: 'forum' };
   }, [activeFullscreenPanel?.aiSupported, activeMode, isFullscreenPanelActive, setActiveMode]);
 
   /**
@@ -1475,13 +1476,13 @@ export default function App() {
 
   const activeModeLabel = useMemo(() => {
     const labels: Record<ContentMode, string> = {
-      files: 'Files',
-      agent: 'Agent',
-      tracker: 'Tracker',
-      collab: 'Wiki',
-      org: 'Organization',
-      'pr-review': 'PR Review',
-      settings: 'Settings',
+      files: t('Files'),
+      agent: t('Agent'),
+      tracker: t('Tracker'),
+      collab: t('Wiki'),
+      org: t('Organization'),
+      'pr-review': t('PR Review'),
+      settings: t('Settings'),
     };
     return labels[activeMode];
   }, [activeMode]);
@@ -1503,13 +1504,13 @@ export default function App() {
     try {
       const result = await window.electronAPI.invoke(`git:${action}`, repoPath);
       if (!result?.success) {
-        throw new Error(result?.error || `Git ${action} failed`);
+        throw new Error(result?.error || (action === 'pull' ? t('Git pull failed') : t('Git push failed')));
       }
       setGitActionForRepo(repoPath, () => ({
         busyAction: null,
         feedback: {
           kind: 'success',
-          message: action === 'pull' ? 'Pull completed' : 'Push completed',
+          message: action === 'pull' ? t('Pull completed') : t('Push completed'),
         },
       }));
     } catch (error) {
@@ -1532,7 +1533,7 @@ export default function App() {
           ...current,
           feedback: {
             kind: 'error',
-            message: 'Git Log is not available. Enable the Git extension to open it.',
+            message: t('Git Log is not available. Enable the Git extension to open it.'),
           },
         }));
       }
@@ -3134,7 +3135,7 @@ export default function App() {
                 </TabsProvider>
               ) : (
                 <WorkspaceWelcome
-                  workspaceName="Open a workspace to get started"
+                  workspaceName={t('Open a workspace to get started')}
                   hasWorkspace={false}
                 />
               )}

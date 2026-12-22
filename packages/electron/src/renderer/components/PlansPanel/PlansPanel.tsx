@@ -8,6 +8,7 @@ import { PlanListItem, type PlanData } from './PlanListItem';
 import { PlanFilters } from './PlanFilters';
 import { getFileName } from '../../utils/pathUtils';
 import type { DocumentMetadataEntry, MetadataChangeEvent } from '../../../../../runtime/src/core/DocumentService';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface PlansPanelProps {
   currentFilePath: string | null;
@@ -34,13 +35,13 @@ export function PlansPanel({ currentFilePath, onPlanSelect }: PlansPanelProps): 
 
         if (!documentService) {
           console.log('[PlansPanel] Document service not available yet');
-          setError('Document service not available');
+          setError(t('Document service not available'));
           setLoading(false);
           return;
         }
 
         if (!documentService.listDocumentMetadata) {
-          setError('Document metadata not supported');
+          setError(t('Document metadata not supported'));
           setLoading(false);
           return;
         }
@@ -71,7 +72,7 @@ export function PlansPanel({ currentFilePath, onPlanSelect }: PlansPanelProps): 
       } catch (err) {
         if (cancelled) return;
         console.error('Failed to load plan documents:', err);
-        setError('Failed to load plans');
+        setError(t('Failed to load plans'));
         setLoading(false);
       }
     }
@@ -104,7 +105,7 @@ export function PlansPanel({ currentFilePath, onPlanSelect }: PlansPanelProps): 
 
         return {
           id: planStatus.planId || doc.id,
-          title: planStatus.title || frontmatter.title || getFileName(doc.path).replace('.md', '') || 'Untitled',
+          title: planStatus.title || frontmatter.title || getFileName(doc.path).replace('.md', '') || t('Untitled'),
           status: planStatus.status || frontmatter.status || 'draft',
           owner: planStatus.owner || frontmatter.owner || 'unassigned',
           priority: planStatus.priority || frontmatter.priority || 'medium',
@@ -173,7 +174,7 @@ export function PlansPanel({ currentFilePath, onPlanSelect }: PlansPanelProps): 
       <div className="plans-panel flex flex-col h-full bg-nim">
         <div className="plans-loading flex flex-col items-center justify-center py-10 px-5 text-nim-muted gap-3">
           <div className="spinner w-6 h-6 border-[3px] border-nim-secondary border-t-nim-accent rounded-full animate-spin"></div>
-          <span>Loading plans...</span>
+          <span>{t('Loading plans...')}</span>
         </div>
       </div>
     );
@@ -208,8 +209,8 @@ export function PlansPanel({ currentFilePath, onPlanSelect }: PlansPanelProps): 
             <span className="material-symbols-outlined text-5xl mb-3 opacity-50">description</span>
             <div className="plans-empty-text text-[13px] leading-normal">
               {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || hideCompleted
-                ? 'No plans match your filters'
-                : 'No plan documents found'}
+                ? t('No plans match your filters')
+                : t('No plan documents found')}
             </div>
           </div>
         ) : (

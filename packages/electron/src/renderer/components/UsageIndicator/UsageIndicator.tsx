@@ -10,9 +10,11 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import { useAtomValue } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import { UsageRingTimeMarker } from '../UsageRingTimeMarker';
 import { UsagePopover } from './UsagePopover';
 import { USAGE_PROVIDER_UI } from './usageProviders';
+import { usageLabel } from './usageLabels';
 import { formatResetTime, providerUsageAtom } from '../../store/atoms/providerUsageAtoms';
 import { refreshProviderUsage } from '../../store/listeners/providerUsageListeners';
 import {
@@ -34,17 +36,22 @@ const STROKE_CLASSES: Record<'green' | 'yellow' | 'red' | 'muted', string> = {
 };
 
 function meterLine(meter: UsageMeter): string {
-  const label = meter.group ? `${meter.group.name} · ${meter.label}` : meter.label;
-  return `${label}: ${Math.round(meter.utilization)}% used (resets ${formatResetTime(meter.resetsAt)})`;
+  const name = usageLabel(meter.label);
+  const label = meter.group ? `${meter.group.name} · ${name}` : name;
+  return t('{{label}}: {{percent}}% used (resets {{time}})', {
+    label,
+    percent: Math.round(meter.utilization),
+    time: formatResetTime(meter.resetsAt),
+  });
 }
 
 /** One line per visible meter, ring meter first; the error follows stale meters. */
 export function usageTooltip(displayName: string, snapshot: ProviderUsageSnapshot | null): string {
   const ring = ringMeter(snapshot);
-  if (!snapshot) return `${displayName} usage unavailable`;
+  if (!snapshot) return t('{{provider}} usage unavailable', { provider: displayName });
   if (!ring) {
-    if (snapshot.error) return `${displayName} usage unavailable: ${snapshot.error}`;
-    return `${displayName} usage (limits unavailable)`;
+    if (snapshot.error) return t('{{provider}} usage unavailable: {{error}}', { provider: displayName, error: snapshot.error });
+    return t('{{provider}} usage (limits unavailable)', { provider: displayName });
   }
   const others = snapshot.meters.filter(meter => !meter.hidden && meter.id !== ring.id);
   return [meterLine(ring), ...others.map(meterLine), ...(snapshot.error ? [snapshot.error] : [])].join('\n');
@@ -81,7 +88,7 @@ export const UsageIndicator: React.FC<{ provider: UsageProviderId; className?: s
         onClick={handleClick}
         title={usageTooltip(ui.displayName, snapshot)}
         className="relative w-9 h-9 flex items-center justify-center bg-transparent border-none rounded-md cursor-pointer transition-all duration-150 p-0 hover:bg-nim-tertiary active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--nim-primary)] focus-visible:outline-offset-2"
-        aria-label={`${ui.displayName} Usage`}
+        aria-label={t('{{provider}} Usage', { provider: ui.displayName })}
         data-testid={`${ui.gutterItemId}-indicator`}
       >
         <svg width="32" height="32" viewBox="0 0 32 32" className="transform -rotate-90">

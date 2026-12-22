@@ -50,6 +50,8 @@
             console.log('[THEME-INIT] Resolved theme from main process:', theme);
 
             const root = document.documentElement;
+            // Also picks the regional Han glyphs, e.g. Traditional Chinese.
+            root.lang = window.__NIMBALYST_LOCALE__ || 'en';
 
             // Apply theme directly - getResolvedThemeSync() already resolved
             // system + extension themes to a base class for us.
@@ -84,6 +86,16 @@
                 }
             } catch (err) {
                 console.error('[THEME-INIT] Error seeding --nim-bg:', err);
+            }
+        })();
+
+        // Monaco reads its translations while its modules evaluate, so they
+        // must be in place before the module graph below. A classic script
+        // written during parsing blocks until it has run.
+        (function() {
+            const locale = document.documentElement.lang;
+            if (locale !== 'en') {
+                document.write('<script src="./monaco-nls/nls.messages.' + locale.toLowerCase() + '.js"><\/script>');
             }
         })();
     </script>

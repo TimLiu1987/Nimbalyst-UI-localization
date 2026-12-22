@@ -9,6 +9,7 @@ import {
   collabAwarenessAtom,
   collabProductStatusAtom,
 } from '../../store/atoms/collabEditor';
+import { t } from '@nimbalyst/runtime/i18n';
 
 function statusDotClass(severity: ReturnType<typeof useCollabStatus>['severity']): string {
   if (severity === 'success') return 'bg-[var(--nim-success)]';
@@ -88,7 +89,7 @@ export const CollabDocumentHeaderMeta: React.FC<{
         data-testid="collab-sync-dot"
         data-status-kind={status.kind}
         role="status"
-        aria-label={`Sync status: ${statusDescription}`}
+        aria-label={t('Sync status: {{status}}', { status: statusDescription })}
         title={statusDescription}
       />
       <CollabAvatars filePath={filePath} />
@@ -140,14 +141,14 @@ export const CollabRecoveryBanner: React.FC<{
         className="collab-copy-unsent-edits rounded border border-[var(--nim-border)] px-2 py-1 text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]"
         onClick={() => { void onCopyCurrentDocument(); }}
       >
-        Copy current document
+        {t('Copy current document')}
       </button>
       <button
         type="button"
         className="collab-discard-local-copy rounded border border-[var(--nim-error)] px-2 py-1 text-[var(--nim-error)] hover:bg-[var(--nim-bg-hover)]"
         onClick={() => { void onDiscardLocalCopy(); }}
       >
-        Discard local copy
+        {t('Discard local copy')}
       </button>
     </div>
   );

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { FloatingPortal } from '@floating-ui/react';
+import { t } from '@nimbalyst/runtime/i18n';
+import { tRich } from '@nimbalyst/runtime/i18n/rich';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { track } from '../../analytics/track';
 import { permissionsChangedVersionAtom } from '../../store/atoms/permissions';
@@ -251,16 +253,22 @@ function TrustNoticeBar({
 }): React.ReactElement {
   let text: React.ReactNode;
   let primary: string | null = null;
-  let secondary = 'Choose...';
+  let secondary = t('Choose...');
   if (kind === 'default_applied') {
-    text = <><strong className="font-semibold text-nim">Agent-verified:</strong> Claude Agent and Codex check actions before they run.</>;
-    secondary = 'Change';
+    text = tRich('{{mode}} Claude Agent and Codex check actions before they run.', {
+      mode: <strong className="font-semibold text-nim">{t('Agent-verified:')}</strong>,
+    });
+    secondary = t('Change');
   } else if (kind === 'needs_click') {
-    text = <>This folder has its own MCP servers or hooks. Choose how agents may work here{heldSend ? '; your message sends after you choose' : ''}.</>;
-    primary = 'Use Agent-verified';
+    text = heldSend
+      ? t('This folder has its own MCP servers or hooks. Choose how agents may work here; your message sends after you choose.')
+      : t('This folder has its own MCP servers or hooks. Choose how agents may work here.');
+    primary = t('Use Agent-verified');
   } else {
-    text = <>{agentName ?? 'This agent'} runs actions in this project without checks{heldSend ? '. Your message sends after you allow it' : ''}.</>;
-    primary = 'Allow';
+    text = heldSend
+      ? t('{{agent}} runs actions in this project without checks. Your message sends after you allow it.', { agent: agentName ?? t('This agent') })
+      : t('{{agent}} runs actions in this project without checks.', { agent: agentName ?? t('This agent') });
+    primary = t('Allow');
   }
 
   // Portaled to <body> and, while a send is held, stacked above the launch
@@ -306,7 +314,7 @@ function TrustNoticeBar({
           type="button"
           className="project-trust-notice-dismiss flex cursor-pointer items-center rounded border-none bg-transparent p-1 text-nim-faint hover:text-nim"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={t('Dismiss')}
           data-testid="project-trust-notice-dismiss"
         >
           <MaterialSymbol icon="close" size={16} />
@@ -333,7 +341,7 @@ function TrustChoicesDialog({
   const [selectedChoice, setSelectedChoice] = useState<ProjectTrustChoice>(DEFAULT_PROJECT_TRUST_CHOICE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const titleId = useId();
-  const projectName = workspacePath.split(/[\\/]/).pop() || 'this project';
+  const projectName = workspacePath.split(/[\\/]/).pop() || t('this project');
 
   useEffect(() => {
     let cancelled = false;
@@ -383,9 +391,9 @@ function TrustChoicesDialog({
   const handleDontTrust = async () => {
     if (isSubmitting) return;
     const confirmed = await requestConfirmation({
-      title: 'Stop trusting project',
-      message: `Stop trusting "${projectName}"?\n\nThe AI agent won't run any tools in this workspace until you trust it again.`,
-      confirmLabel: 'Stop trusting',
+      title: t('Stop trusting project'),
+      message: t('Stop trusting "{{project}}"?\n\nThe AI agent won\'t run any tools in this workspace until you trust it again.', { project: projectName }),
+      confirmLabel: t('Stop trusting'),
       destructive: true,
     });
     if (!confirmed) return;
@@ -415,10 +423,10 @@ function TrustChoicesDialog({
         data-testid="project-trust-choices"
       >
         <h2 id={titleId} className="project-trust-toast-title m-0 mb-1 text-[17px] font-semibold text-nim">
-          How agents work in "{projectName}"
+          {t('How agents work in "{{project}}"', { project: projectName })}
         </h2>
         <p className="project-trust-toast-subtitle m-0 mb-4 text-[13px] leading-[1.45] text-nim-muted">
-          You can change this anytime in the project's settings.
+          {t('You can change this anytime in the project\'s settings.')}
         </p>
         <div className="project-trust-toast-options mb-4 flex flex-col gap-2" role="radiogroup" aria-labelledby={titleId}>
           {PROJECT_TRUST_CHOICES.map((choice) => {
@@ -454,16 +462,18 @@ function TrustChoicesDialog({
           })}
         </div>
         <p className="project-trust-toast-footnote m-0 mb-5 text-xs leading-[1.5] text-nim-faint">
-          Agents can run this project's code. If you don't recognize where this project came from,{' '}
-          <button
-            type="button"
-            className="project-trust-toast-revoke-link cursor-pointer border-none bg-transparent p-0 font-inherit text-nim-muted underline disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={handleDontTrust}
-            disabled={isSubmitting}
-          >
-            don't trust it
-          </button>
-          .
+          {tRich('Agents can run this project\'s code. If you don\'t recognize where this project came from, {{link}}.', {
+            link: (
+              <button
+                type="button"
+                className="project-trust-toast-revoke-link cursor-pointer border-none bg-transparent p-0 font-inherit text-nim-muted underline disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleDontTrust}
+                disabled={isSubmitting}
+              >
+                {t('don\'t trust it')}
+              </button>
+            ),
+          })}
         </p>
         <div className="project-trust-toast-footer flex items-center justify-between">
           {onOpenSettings ? (
@@ -472,7 +482,7 @@ function TrustChoicesDialog({
               className="project-trust-toast-settings-link cursor-pointer rounded border-none bg-transparent px-0.5 py-1 text-[13px] text-nim-faint hover:underline"
               onClick={onOpenSettings}
             >
-              Advanced settings
+              {t('Advanced settings')}
             </button>
           ) : <span />}
           <div className="project-trust-toast-actions flex gap-2">
@@ -482,7 +492,7 @@ function TrustChoicesDialog({
               onClick={onCancel}
               disabled={isSubmitting}
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
@@ -491,7 +501,7 @@ function TrustChoicesDialog({
               disabled={isSubmitting}
               data-testid="project-trust-choices-save"
             >
-              {isSubmitting ? 'Saving...' : 'Save'}
+              {isSubmitting ? t('Saving...') : t('Save')}
             </button>
           </div>
         </div>

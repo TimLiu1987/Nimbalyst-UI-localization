@@ -32,6 +32,7 @@ import type {
   HostedCollaborationComments,
   HostedCommentsPanelSource,
 } from './collaborationCommentsService';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface CollabCommentsPanelState {
   isOpen: boolean;
@@ -43,13 +44,13 @@ export interface CollabCommentsPanelState {
 }
 
 const NO_TARGET_NOTICE =
-  'That comment is no longer in this document. It may have been deleted.';
+  t('That comment is no longer in this document. It may have been deleted.');
 const ORPHANED_NOTICE =
-  'What this comment pointed at is no longer in the document, so there is nothing to jump to. The conversation is kept.';
+  t('What this comment pointed at is no longer in the document, so there is nothing to jump to. The conversation is kept.');
 const UNSUPPORTED_NOTICE =
-  'This comment points at something this editor does not understand, so it cannot be shown in place. The conversation is kept.';
+  t('This comment points at something this editor does not understand, so it cannot be shown in place. The conversation is kept.');
 const UNAVAILABLE_NOTICE =
-  'This editor could not bring that comment into view.';
+  t('This editor could not bring that comment into view.');
 
 /**
  * Why focus failed, read from the same source the panel renders from — so the
@@ -157,12 +158,12 @@ function newCommentMutationId(): string {
   return uuid ?? `collab-comment-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function reportRefusal(action: string, error: unknown): void {
+function reportRefusal(title: string, error: unknown): void {
   // A refused write must not vanish. The panel has no error surface of its
   // own, so it goes to the app's notification lane rather than a console line
   // nobody reads.
   errorNotificationService.showError(
-    `Could not ${action} this comment`,
+    title,
     error instanceof Error ? error.message : String(error),
   );
 }
@@ -184,7 +185,7 @@ export function CollabCommentsPanelDock({
   return (
     <aside
       className="collab-comments-dock flex w-80 shrink-0 flex-col overflow-hidden border-l border-nim bg-nim"
-      aria-label="Document comments"
+      aria-label={t('Document comments')}
     >
       {panel.focusNotice && (
         <div
@@ -203,15 +204,15 @@ export function CollabCommentsPanelDock({
         getMembers={getMembers}
         emptyMessage={
           view.canComment
-            ? 'No comments yet. Add one from the editor to start a thread.'
-            : 'No comments yet.'
+            ? t('No comments yet. Add one from the editor to start a thread.')
+            : t('No comments yet.')
         }
         onClose={panel.close}
         onSelectThread={panel.selectThread}
         onSetThreadResolved={(thread, resolved) => {
           void service
             .setResolved(thread.id, resolved)
-            .catch((error) => reportRefusal('resolve', error));
+            .catch((error) => reportRefusal(t('Could not resolve this comment'), error));
         }}
         onReply={(thread, text, mentionedUserIds) => {
           void service
@@ -221,17 +222,17 @@ export function CollabCommentsPanelDock({
               clientMutationId: newCommentMutationId(),
               mentionedUserIds,
             })
-            .catch((error) => reportRefusal('reply to', error));
+            .catch((error) => reportRefusal(t('Could not reply to this comment'), error));
         }}
         onDeleteThread={(thread) => {
           void panelSource
             .deleteThread(thread.id)
-            .catch((error) => reportRefusal('delete', error));
+            .catch((error) => reportRefusal(t('Could not delete this comment'), error));
         }}
         onDeleteComment={(comment, thread) => {
           void panelSource
             .deleteComment(thread.id, comment.id)
-            .catch((error) => reportRefusal('delete', error));
+            .catch((error) => reportRefusal(t('Could not delete this comment'), error));
         }}
         onOpenAgentSession={(sessionId) => {
           window.dispatchEvent(

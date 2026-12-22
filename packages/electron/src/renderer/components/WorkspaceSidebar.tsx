@@ -22,6 +22,7 @@ import { useTabsActions } from '../contexts/TabsContext';
 import { useProjectOrg } from '../hooks/useProjectOrg';
 import { WorkspaceSummaryHeader } from './WorkspaceSummaryHeader';
 import { errorNotificationService } from '../services/ErrorNotificationService';
+import { t } from '@nimbalyst/runtime/i18n';
 
 type FileTreeItem = RendererFileTreeItem;
 
@@ -344,7 +345,7 @@ export function WorkspaceSidebar({
       .sort((a, b) => a.displayName.localeCompare(b.displayName))
       .map((extType) => ({
         id: `ext:${extType.extension}`,
-        label: extType.displayName,
+        label: t(extType.displayName),
         icon: extType.icon,
         onSelect: () => createHandlersRef.current.handleNewFileTypeSelect(`ext:${extType.extension}`),
       }));
@@ -358,13 +359,13 @@ export function WorkspaceSidebar({
         ...typeItems,
         {
           id: 'any',
-          label: 'New File…',
+          label: t('New File…'),
           icon: 'note_add',
           onSelect: () => createHandlersRef.current.handleNewFileTypeSelect('any'),
         },
         {
           id: 'folder',
-          label: 'New folder',
+          label: t('New folder'),
           icon: 'create_new_folder',
           separatorBefore: true,
           onSelect: () => createHandlersRef.current.handleNewFolder(),
@@ -424,11 +425,11 @@ export function WorkspaceSidebar({
         handleRefreshFileTree();
         onFileSelect(filePath);
       } else {
-        errorNotificationService.showError('Create file failed', 'Failed to create file: ' + (result?.error || 'Unknown error'));
+        errorNotificationService.showError(t('Create file failed'), t('Failed to create file: {{error}}', { error: result?.error || t('Unknown error') }));
       }
     } catch (error) {
       console.error('Failed to create file:', error);
-      errorNotificationService.showError('Create file failed', 'Failed to create file: ' + error);
+      errorNotificationService.showError(t('Create file failed'), t('Failed to create file: {{error}}', { error: String(error) }));
     } finally {
       setTargetFolder(null);
     }
@@ -446,11 +447,11 @@ export function WorkspaceSidebar({
         // Refresh file tree
         handleRefreshFileTree();
       } else {
-        errorNotificationService.showError('Create folder failed', 'Failed to create folder: ' + (result?.error || 'Unknown error'));
+        errorNotificationService.showError(t('Create folder failed'), t('Failed to create folder: {{error}}', { error: result?.error || t('Unknown error') }));
       }
     } catch (error) {
       console.error('Failed to create folder:', error);
-      errorNotificationService.showError('Create folder failed', 'Failed to create folder: ' + error);
+      errorNotificationService.showError(t('Create folder failed'), t('Failed to create folder: {{error}}', { error: String(error) }));
     } finally {
       setTargetFolder(null);
     }
@@ -506,11 +507,11 @@ export function WorkspaceSidebar({
         handleRefreshFileTree();
         onFileSelect(filePath);
       } else {
-        errorNotificationService.showError('Create file failed', 'Failed to create file: ' + (result?.error || 'Unknown error'));
+        errorNotificationService.showError(t('Create file failed'), t('Failed to create file: {{error}}', { error: result?.error || t('Unknown error') }));
       }
     } catch (error) {
       console.error('Failed to create file:', error);
-      errorNotificationService.showError('Create file failed', 'Failed to create file: ' + error);
+      errorNotificationService.showError(t('Create file failed'), t('Failed to create file: {{error}}', { error: String(error) }));
     } finally {
       setIsNewFileDialogOpen(false);
       setNewFileDialogDirectory(null);
@@ -964,10 +965,10 @@ export function WorkspaceSidebar({
       : 0;
   const shouldShowFilterHint = isAISessionFilter && (!hasActiveClaudeSession || activeClaudeFilterCount === 0);
   const aiFilterHintText = !hasActiveClaudeSession
-    ? 'Open a Claude Agent session to see which files the agent reads or writes.'
+    ? t('Open a Claude Agent session to see which files the agent reads or writes.')
     : fileTreeFilter === 'ai-read'
-      ? 'No files have been read by this Claude Agent session yet.'
-      : 'No files have been written by this Claude Agent session yet.';
+      ? t('No files have been read by this Claude Agent session yet.')
+      : t('No files have been written by this Claude Agent session yet.');
 
   // Check if filtered tree is empty
   const isFilteredTreeEmpty = filteredFileTree.length === 0;
@@ -977,46 +978,46 @@ export function WorkspaceSidebar({
     switch (fileTreeFilter) {
       case 'markdown':
         return {
-          title: 'No Markdown Files',
-          description: 'No .md or .markdown files found in this workspace.'
+          title: t('No Markdown Files'),
+          description: t('No .md or .markdown files found in this workspace.')
         };
       case 'known':
         return {
-          title: 'No Known File Types',
-          description: 'No files with recognized extensions found. Showing files with extensions like .md, .txt, .json, .js, .ts, etc.'
+          title: t('No Known File Types'),
+          description: t('No files with recognized extensions found. Showing files with extensions like .md, .txt, .json, .js, .ts, etc.')
         };
       case 'git-uncommitted':
         return {
-          title: 'No Uncommitted Changes',
+          title: t('No Uncommitted Changes'),
           description: isGitRepo
-            ? 'No uncommitted files found in this git repository.'
-            : 'This workspace is not a git repository.'
+            ? t('No uncommitted files found in this git repository.')
+            : t('This workspace is not a git repository.')
         };
       case 'git-worktree':
         return {
-          title: 'No Worktree Changes',
+          title: t('No Worktree Changes'),
           description: isGitWorktree
-            ? 'No files modified in this git worktree.'
-            : 'This workspace is not a git worktree.'
+            ? t('No files modified in this git worktree.')
+            : t('This workspace is not a git worktree.')
         };
       case 'ai-read':
         return {
-          title: 'No Files Read',
+          title: t('No Files Read'),
           description: hasActiveClaudeSession
-            ? 'No files have been read by this Claude Agent session yet.'
-            : 'Open a Claude Agent session to see which files the agent reads.'
+            ? t('No files have been read by this Claude Agent session yet.')
+            : t('Open a Claude Agent session to see which files the agent reads.')
         };
       case 'ai-written':
         return {
-          title: 'No Files Written',
+          title: t('No Files Written'),
           description: hasActiveClaudeSession
-            ? 'No files have been written by this Claude Agent session yet.'
-            : 'Open a Claude Agent session to see which files the agent writes.'
+            ? t('No files have been written by this Claude Agent session yet.')
+            : t('Open a Claude Agent session to see which files the agent writes.')
         };
       default:
         return {
-          title: 'No Files',
-          description: 'No files match the current filter.'
+          title: t('No Files'),
+          description: t('No files match the current filter.')
         };
     }
   };
@@ -1150,8 +1151,8 @@ export function WorkspaceSidebar({
                     data-testid="file-tree-refresh-button"
                     className="workspace-action-button bg-transparent border-none p-1.5 cursor-pointer rounded text-[var(--nim-text-faint)] flex items-center justify-center transition-all duration-200 relative hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
                     onClick={handleRefreshFileTree}
-                    title="Refresh file tree"
-                    aria-label="Refresh file tree"
+                    title={t('Refresh file tree')}
+                    aria-label={t('Refresh file tree')}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
                       refresh
@@ -1164,7 +1165,7 @@ export function WorkspaceSidebar({
                       data-testid="file-tree-quick-open-button"
                       className="workspace-action-button bg-transparent border-none p-1.5 cursor-pointer rounded text-[var(--nim-text-faint)] flex items-center justify-center transition-all duration-200 relative hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
                       onClick={onOpenQuickSearch}
-                      aria-label="Search files"
+                      aria-label={t('Search files')}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
                         search
@@ -1178,13 +1179,13 @@ export function WorkspaceSidebar({
                     data-testid="file-tree-filter-button"
                     className="workspace-action-button bg-transparent border-none p-1.5 cursor-pointer rounded text-[var(--nim-text-faint)] flex items-center justify-center transition-all duration-200 relative hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
                     onClick={handleFilterButtonClick}
-                    aria-label="Filter files"
+                    aria-label={t('Filter files')}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
                       filter_alt
                     </span>
                     {fileTreeFilter !== 'all' && (
-                      <span className="filter-active-indicator text-[var(--nim-primary)] font-bold text-base leading-none absolute top-0.5 right-0.5" title="Filter active">•</span>
+                      <span className="filter-active-indicator text-[var(--nim-primary)] font-bold text-base leading-none absolute top-0.5 right-0.5" title={t('Filter active')}>•</span>
                     )}
                   </button>
                 </HelpTooltip>
@@ -1196,7 +1197,7 @@ export function WorkspaceSidebar({
 
       {currentView === 'files' ? (
         <>
-          <div className="workspace-section-label nim-section-label py-1.5 px-3 border-b border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] shrink-0">Files</div>
+          <div className="workspace-section-label nim-section-label py-1.5 px-3 border-b border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] shrink-0">{t('Files')}</div>
           <div className={`workspace-file-tree nim-scrollbar flex-1 overflow-y-auto overflow-x-hidden py-2 relative transition-colors duration-200 ${isDragOverRoot ? 'drag-over-root bg-[var(--nim-accent-subtle)] border-2 border-dashed border-[var(--nim-primary)] !py-1.5' : ''}`}>
             {shouldShowFilterHint && (
               <div className="file-tree-filter-hint py-2 px-3 text-xs text-[var(--nim-text-faint)] leading-relaxed border-b border-[var(--nim-border)] mb-1">
@@ -1206,7 +1207,7 @@ export function WorkspaceSidebar({
             {isFilteredTreeEmpty && fileTreeFilter === 'all' && !fileTreeLoaded ? (
               <div className="flex items-center gap-2 px-4 py-3 text-[13px] text-[var(--nim-text-muted)]">
                 <span className="material-symbols-outlined text-base animate-spin">progress_activity</span>
-                Loading files...
+                {t('Loading files...')}
               </div>
             ) : isFilteredTreeEmpty && fileTreeFilter === 'all' ? (
               // A project opened from an organization starts as an empty
@@ -1220,11 +1221,11 @@ export function WorkspaceSidebar({
                 <span className="material-symbols-outlined file-tree-empty-icon text-5xl text-[var(--nim-text-faint)] opacity-50 mb-4">
                   folder_open
                 </span>
-                <h3 className="file-tree-empty-title m-0 mb-2 text-base font-semibold text-[var(--nim-text)]">This folder is empty</h3>
+                <h3 className="file-tree-empty-title m-0 mb-2 text-base font-semibold text-[var(--nim-text)]">{t('This folder is empty')}</h3>
                 <p className="file-tree-empty-description m-0 text-[13px] text-[var(--nim-text-muted)] leading-normal max-w-[280px]">
                   {projectOrg
-                    ? `Shared documents and tracker items for ${projectOrg.name} open from the sidebar, not from this folder. Files you add here stay on this computer.`
-                    : 'Files you add to this folder will show up here.'}
+                    ? t('Shared documents and tracker items for {{organization}} open from the sidebar, not from this folder. Files you add here stay on this computer.', { organization: projectOrg.name })
+                    : t('Files you add to this folder will show up here.')}
                 </p>
               </div>
             ) : isFilteredTreeEmpty && fileTreeFilter !== 'all' ? (
@@ -1238,7 +1239,7 @@ export function WorkspaceSidebar({
                   className="file-tree-clear-filter-btn nim-btn-primary px-4 py-2 rounded-md text-[13px] font-medium hover:opacity-90 hover:-translate-y-px active:translate-y-0 transition-all duration-200"
                   onClick={() => handleFilterChange('all')}
                 >
-                  Clear Filter
+                  {t('Clear Filter')}
                 </button>
               </div>
             ) : (
@@ -1259,7 +1260,7 @@ export function WorkspaceSidebar({
             )}
             {isDragOverRoot && (
               <div className="root-drop-indicator sticky top-0 bg-gradient-to-b from-[var(--nim-accent-subtle)] to-transparent text-center text-[13px] font-medium text-[var(--nim-primary)] z-10 mb-2 rounded">
-                Drop here to move to workspace root
+                {t('Drop here to move to workspace root')}
               </div>
             )}
           </div>
@@ -1308,23 +1309,23 @@ export function WorkspaceSidebar({
         isOpen={isFileModalOpen}
         title={(() => {
           if (pendingFileType === 'markdown') {
-            return targetFolder ? `New Markdown File in ${getFileName(targetFolder)}` : "New Markdown File";
+            return targetFolder ? t('New Markdown File in {{folder}}', { folder: getFileName(targetFolder) }) : t('New Markdown File');
           }
           if (pendingFileType === 'mockup') {
-            return targetFolder ? `New Mockup in ${getFileName(targetFolder)}` : "New Mockup";
+            return targetFolder ? t('New Mockup in {{folder}}', { folder: getFileName(targetFolder) }) : t('New Mockup');
           }
           if (pendingFileType?.startsWith('ext:')) {
             const extName = pendingFileType.slice(4);
             const extType = extensionFileTypes.find(e => e.extension === extName);
-            const displayName = extType?.displayName || 'File';
-            return targetFolder ? `New ${displayName} in ${getFileName(targetFolder)}` : `New ${displayName}`;
+            const displayName = extType?.displayName ? t(extType.displayName) : t('File');
+            return targetFolder ? t('New {{type}} in {{folder}}', { type: displayName, folder: getFileName(targetFolder) }) : t('New {{type}}', { type: displayName });
           }
-          return targetFolder ? `New File in ${getFileName(targetFolder)}` : "New File";
+          return targetFolder ? t('New File in {{folder}}', { folder: getFileName(targetFolder) }) : t('New File');
         })()}
         placeholder={
           pendingFileType === 'markdown' || pendingFileType === 'mockup' || pendingFileType?.startsWith('ext:')
-            ? "Enter name"
-            : "Enter file name with extension"
+            ? t('Enter name')
+            : t('Enter file name with extension')
         }
         suffix={(() => {
           if (pendingFileType === 'markdown') return ".md";
@@ -1346,8 +1347,8 @@ export function WorkspaceSidebar({
 
       <InputModal
         isOpen={isFolderModalOpen}
-        title={targetFolder ? `New Folder in ${getFileName(targetFolder)}` : "New Folder"}
-        placeholder="Enter folder name"
+        title={targetFolder ? t('New Folder in {{folder}}', { folder: getFileName(targetFolder) }) : t('New Folder')}
+        placeholder={t('Enter folder name')}
         defaultValue=""
         onConfirm={handleCreateFolder}
         onCancel={() => {

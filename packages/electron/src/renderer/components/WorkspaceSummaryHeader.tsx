@@ -6,6 +6,7 @@ import { getFileName } from '../utils/pathUtils';
 
 import { generateWorkspaceAccentColor } from '../../shared/projectAppearance';
 import { projectAppearanceAtom } from '../store/atoms/projectAppearance';
+import { t } from '@nimbalyst/runtime/i18n';
 export { generateWorkspaceAccentColor } from '../../shared/projectAppearance';
 
 interface WorkspaceSummaryHeaderProps {
@@ -31,7 +32,7 @@ export function WorkspaceSummaryHeader({
 }: WorkspaceSummaryHeaderProps) {
   const appearance = useAtomValue(projectAppearanceAtom(workspacePath)).snapshot?.appearance;
   const remoteHost = useAtomValue(selectedMachineAtom(workspacePath));
-  const displayName = workspaceName || getFileName(workspacePath) || 'Workspace';
+  const displayName = workspaceName || getFileName(workspacePath) || t('Workspace');
 
   return (
     <>
@@ -66,7 +67,7 @@ export function WorkspaceSummaryHeader({
           className="workspace-summary-header-path mt-0.5 text-[11px] text-[var(--nim-text-muted)] overflow-hidden text-ellipsis whitespace-nowrap opacity-75 font-normal"
           title={workspacePath}
         >
-          {showMachineSelector && remoteHost ? "Remote workspace" : workspacePath}
+          {showMachineSelector && remoteHost ? t('Remote workspace') : workspacePath}
         </div>
       </div>
     </>

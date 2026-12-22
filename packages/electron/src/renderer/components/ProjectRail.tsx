@@ -50,14 +50,15 @@ import { errorNotificationService } from '../services/ErrorNotificationService';
 import { useProjectRailDrag } from './hooks/useProjectRailDrag';
 import { addProjectToRail, removeProjectFromRail, PROJECT_LIMIT_WARNING } from '../store/actions/railProjects';
 import './ProjectRail.css';
+import { t } from '@nimbalyst/runtime/i18n';
 
 const REVEAL_LABEL = getShowInFileBrowserLabel();
 
-const BADGE_LABELS: Record<ProjectRailBadge['color'], string> = {
-  orange: 'awaiting input',
-  green: 'running',
-  blue: 'unread',
-};
+function badgeLabel({ color, count }: ProjectRailBadge): string {
+  if (color === 'orange') return t('{{count}} awaiting input sessions', { count });
+  if (color === 'green') return t('{{count}} running sessions', { count });
+  return t('{{count}} unread sessions', { count });
+}
 
 interface ProjectRailIconProps {
   project: OpenProject;
@@ -167,7 +168,7 @@ function ProjectRailIcon({
           onContextMenu(project, rect.right, rect.top);
         }}
         aria-haspopup="menu"
-        aria-label={`Switch to project ${project.name}`}
+        aria-label={t('Switch to project {{name}}', { name: project.name })}
         aria-current={isActive ? 'true' : undefined}
       >
         <ProjectIcon name={project.name} appearance={appearance} />
@@ -180,7 +181,7 @@ function ProjectRailIcon({
           role="img"
           className="project-rail-item-badge"
           data-state={badge.color}
-          aria-label={`${badge.count} ${BADGE_LABELS[badge.color]} session${badge.count === 1 ? '' : 's'}`}
+          aria-label={badgeLabel(badge)}
         >
           {badge.count}
         </span>
@@ -195,7 +196,7 @@ function ProjectRailIcon({
           >
             <span className="project-rail-tooltip-name">{project.name}</span>
             <span className="project-rail-tooltip-path">{project.path}</span>
-            <span className="project-rail-tooltip-hint">Right-click for options. Middle-click to close.</span>
+            <span className="project-rail-tooltip-hint">{t('Right-click for options. Middle-click to close.')}</span>
           </div>
         </FloatingPortal>
       )}
@@ -327,9 +328,9 @@ export function ProjectRail() {
       const streaming = activity.get(project.path)?.streaming.size ?? 0;
       if (streaming > 0) {
         const proceed = await requestConfirmation({
-          title: 'Close project',
-          message: `${project.name} has ${streaming} streaming session${streaming === 1 ? '' : 's'}. Close anyway? Sessions will be paused.`,
-          confirmLabel: 'Close project',
+          title: t('Close project'),
+          message: t('{{project}} has {{count}} streaming sessions. Close anyway? Sessions will be paused.', { project: project.name, count: streaming }),
+          confirmLabel: t('Close project'),
         });
         if (!proceed) return;
       }
@@ -472,7 +473,7 @@ export function ProjectRail() {
   if (!isMultiProjectMode) return null;
 
   return (
-    <nav className="project-rail" data-testid="project-rail" aria-label="Open projects">
+    <nav className="project-rail" data-testid="project-rail" aria-label={t('Open projects')}>
       {/* Epic H1: org switcher sits above the project switcher. */}
       <OrgSwitcher />
       <div ref={projectListRef} className="project-rail-projects" data-testid="project-rail-projects" {...drag.listProps}>
@@ -503,7 +504,7 @@ export function ProjectRail() {
         onClick={handleOpenAddMenu}
         disabled={atCap}
         data-testid="project-rail-add"
-        aria-label="Add project to rail"
+        aria-label={t('Add project to rail')}
         {...getAddTooltipRefProps()}
       >
         +
@@ -518,7 +519,7 @@ export function ProjectRail() {
             style={addTooltipFloatingStyles}
             {...getAddTooltipFloatingProps()}
           >
-            {atCap ? 'Eight-project limit reached. Enable Allow unlimited projects in Settings > Advanced.' : 'Add project'}
+            {atCap ? t('Eight-project limit reached. Enable Allow unlimited projects in Settings > Advanced.') : t('Add project')}
           </div>
         </FloatingPortal>
       )}
@@ -540,12 +541,12 @@ export function ProjectRail() {
                 handlePickFolder();
               }}
             >
-              Open folder…
+              {t('Open folder…')}
             </button>
             {filteredRecents.length > 0 && (
               <>
                 <div className="project-rail-context-menu-divider" />
-                <div className="project-rail-context-menu-heading">Recent projects</div>
+                <div className="project-rail-context-menu-heading">{t('Recent projects')}</div>
                 {filteredRecents.map((recent) => (
                   <button
                     key={recent.path}
@@ -590,15 +591,15 @@ export function ProjectRail() {
           >
             <button type="button" role="menuitem" className="project-rail-context-menu-item"
               disabled={menuIndex <= 0} onClick={() => moveMenuProject(-1)}>
-              Move up
+              {t('Move up')}
             </button>
             <button type="button" role="menuitem" className="project-rail-context-menu-item"
               disabled={menuIndex < 0 || menuIndex === openProjects.length - 1} onClick={() => moveMenuProject(1)}>
-              Move down
+              {t('Move down')}
             </button>
             <button type="button" role="menuitem" className="project-rail-context-menu-item"
               disabled={openProjects.length < 2} onClick={() => { sortProjects(); closeMenu(); }}>
-              Sort by name
+              {t('Sort by name')}
             </button>
             <div className="project-rail-context-menu-divider" />
             <button
@@ -611,14 +612,14 @@ export function ProjectRail() {
                 closeMenu();
               }}
             >
-              Customize appearance…
+              {t('Customize appearance…')}
             </button>
             <button
               type="button"
               className="project-rail-context-menu-item"
               onClick={() => handleOpenInNewWindow(menu.project)}
             >
-              Open in new window
+              {t('Open in new window')}
             </button>
             <button
               type="button"
@@ -638,7 +639,7 @@ export function ProjectRail() {
                 handleClose(menu.project);
               }}
             >
-              Close project
+              {t('Close project')}
             </button>
           </div>
           </FloatingFocusManager>

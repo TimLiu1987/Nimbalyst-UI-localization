@@ -55,6 +55,7 @@ import { quickOpenFileNameCache } from '../file/QuickOpenFileNameCache';
 import { notifyContentModeChanged } from '../menu/menuShortcuts';
 import { AISessionsRepository } from '@nimbalyst/runtime/storage/repositories/AISessionsRepository';
 import { findEndedMcpAppSessions, pruneEndedMcpAppTabs } from '../utils/workstreamStatePrune';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /**
  * Deep merge utility for workspace state updates.
@@ -691,7 +692,7 @@ export function registerWorkspaceHandlers() {
                 }
 
                 if (!isSameFile) {
-                    return { success: false, error: 'File already exists' };
+                    return { success: false, error: t('File already exists') };
                 }
             }
 
@@ -1024,14 +1025,14 @@ export function registerWorkspaceHandlers() {
     // Open file/folder in external editor
     safeHandle('open-in-external-editor', async (event, filePath: string) => {
         if (!filePath) {
-            return { success: false, error: 'File path is required' };
+            return { success: false, error: t('File path is required') };
         }
 
         const editorType = getAppSetting('externalEditorType') as string | undefined;
         const customPath = getAppSetting('externalEditorCustomPath') as string | undefined;
 
         if (!editorType || editorType === 'none') {
-            return { success: false, error: 'No external editor configured' };
+            return { success: false, error: t('No external editor configured') };
         }
 
         // Map editor type to command
@@ -1047,7 +1048,7 @@ export function registerWorkspaceHandlers() {
         let command: string;
         if (editorType === 'custom') {
             if (!customPath) {
-                return { success: false, error: 'Custom editor path not configured' };
+                return { success: false, error: t('Custom editor path not configured') };
             }
             command = customPath;
         } else {

@@ -9,6 +9,7 @@
  */
 
 import type { DocumentSyncStatus } from '@nimbalyst/runtime/sync';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface CollabHydrationFailure {
   /** `open-failed`: the local copy or its provider could not be set up. */
@@ -39,17 +40,17 @@ export class CollabHydrationWatch {
         this.attempting = true;
         return null;
       case 'error':
-        return { kind: 'unreachable', message: 'The server refused this page.' };
+        return { kind: 'unreachable', message: t('The server refused this page.') };
       case 'disconnected':
       case 'offline-unsynced': {
         if (!this.attempting) return null;
         this.attempting = false;
         this.failedAttempts += 1;
         if (authRejectionStatus === 401 || authRejectionStatus === 403 || authRejectionStatus === 404) {
-          return { kind: 'no-access', message: "You don't have access to this page, or it no longer exists." };
+          return { kind: 'no-access', message: t("You don't have access to this page, or it no longer exists.") };
         }
         return this.failedAttempts >= UNREACHABLE_AFTER_FAILED_ATTEMPTS
-          ? { kind: 'unreachable', message: 'Could not reach the collaboration server.' }
+          ? { kind: 'unreachable', message: t('Could not reach the collaboration server.') }
           : null;
       }
     }

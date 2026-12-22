@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NewFileDialog } from '../NewFileDialog';
 
 vi.mock('@nimbalyst/runtime/ui/icons/MaterialSymbol', () => ({
@@ -35,5 +35,23 @@ describe('NewFileDialog', () => {
     expect(screen.getByLabelText('Type').tagName).toBe('SELECT');
     screen.getByTestId('new-file-type-chevron');
     expect(document.querySelector('[data-icon="expand_more"]')).toBeTruthy();
+  });
+
+  it('stays open when Escape cancels an IME composition', () => {
+    const onClose = vi.fn();
+    render(
+      <NewFileDialog
+        isOpen={true}
+        onClose={onClose}
+        currentDirectory="/workspace"
+        workspacePath="/workspace"
+        onCreateFile={() => {}}
+      />,
+    );
+    const input = screen.getByRole('textbox');
+    fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

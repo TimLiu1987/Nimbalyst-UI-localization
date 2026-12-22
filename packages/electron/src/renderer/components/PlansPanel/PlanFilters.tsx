@@ -4,6 +4,7 @@
 
 import type { JSX } from 'react';
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface PlanFiltersProps {
   searchTerm: string;
@@ -27,22 +28,22 @@ export function PlanFilters({
   onHideCompletedChange
 }: PlanFiltersProps): JSX.Element {
   const statusOptions = [
-    { value: 'all', label: 'All Status' },
-    { value: 'draft', label: 'Draft' },
-    { value: 'ready-for-development', label: 'Ready' },
-    { value: 'in-development', label: 'In Dev' },
-    { value: 'in-review', label: 'Review' },
-    { value: 'completed', label: 'Done' },
-    { value: 'blocked', label: 'Blocked' },
-    { value: 'rejected', label: 'Rejected' },
+    { value: 'all', label: t('All Status') },
+    { value: 'draft', label: t('Draft') },
+    { value: 'ready-for-development', label: t('Ready') },
+    { value: 'in-development', label: t('In Dev') },
+    { value: 'in-review', label: t('Review') },
+    { value: 'completed', label: t('Done') },
+    { value: 'blocked', label: t('Blocked') },
+    { value: 'rejected', label: t('Rejected') },
   ];
 
   const priorityOptions = [
-    { value: 'all', label: 'All Priority' },
-    { value: 'critical', label: 'Critical' },
-    { value: 'high', label: 'High' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'low', label: 'Low' },
+    { value: 'all', label: t('All Priority') },
+    { value: 'critical', label: t('Critical') },
+    { value: 'high', label: t('High') },
+    { value: 'medium', label: t('Medium') },
+    { value: 'low', label: t('Low') },
   ];
 
   return (
@@ -54,7 +55,7 @@ export function PlanFilters({
         <input
           type="text"
           className="plan-search-input w-full py-2 pr-8 pl-9 border border-[var(--nim-border)] rounded-md bg-[var(--nim-bg)] text-[var(--nim-text)] text-[13px] outline-none transition-colors duration-150 placeholder:text-[var(--nim-text-faint)] focus:border-[var(--nim-border-focus)]"
-          placeholder="Search plans..."
+          placeholder={t('Search plans...')}
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -62,7 +63,7 @@ export function PlanFilters({
           <button
             className="plan-search-clear absolute right-1.5 top-1/2 -translate-y-1/2 bg-transparent border-none cursor-pointer p-1 flex items-center justify-center text-[var(--nim-text-faint)] rounded transition-colors duration-150 hover:bg-[var(--nim-bg-hover)] [&_.material-symbols-outlined]:text-base"
             onClick={() => onSearchChange('')}
-            aria-label="Clear search"
+            aria-label={t('Clear search')}
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -102,7 +103,7 @@ export function PlanFilters({
             checked={hideCompleted}
             onChange={(e) => onHideCompletedChange(e.target.checked)}
           />
-          <span>Hide completed</span>
+          <span>{t('Hide completed')}</span>
         </label>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import {
   FloatingPortal,
@@ -142,7 +143,7 @@ export function AccountInspectorPopover({
           onClick={onOpenApplicationSettings}
         >
           <MaterialSymbol icon="settings" size={20} className="shrink-0 text-[var(--nim-text-muted)]" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">Application Settings</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{t('Application Settings')}</span>
           <MaterialSymbol icon="chevron_right" size={18} className="text-[var(--nim-text-faint)]" />
         </button>
         <button
@@ -152,7 +153,7 @@ export function AccountInspectorPopover({
           onClick={onOpenProjectSettings}
         >
           <MaterialSymbol icon="tune" size={20} className="shrink-0 text-[var(--nim-text-muted)]" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">Project Settings</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{t('Project Settings')}</span>
           <MaterialSymbol icon="chevron_right" size={18} className="text-[var(--nim-text-faint)]" />
         </button>
 
@@ -168,13 +169,13 @@ export function AccountInspectorPopover({
             data-testid="account-inspector-messages-row"
             aria-label={
               messagesUnreadCount > 0
-                ? `Messages, ${messagesUnreadCount} unread`
-                : 'Messages'
+                ? t('Messages, {{count}} unread', { count: messagesUnreadCount })
+                : t('Messages')
             }
             onClick={() => onOpenMessages(projectOrg.orgId)}
           >
             <MaterialSymbol icon="forum" size={20} className="shrink-0 text-[var(--nim-text-muted)]" />
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">Messages</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{t('Messages')}</span>
             {messagesUnreadCount > 0 && (
               <span
                 className="shrink-0 rounded-full bg-[var(--nim-error)] px-1.5 text-[10px] font-bold leading-[18px] text-white"
@@ -204,7 +205,7 @@ export function AccountInspectorPopover({
             data-testid="account-inspector-organization-loading"
           >
             <MaterialSymbol icon="corporate_fare" size={20} className="shrink-0 text-[var(--nim-text-faint)]" />
-            <span className="min-w-0 flex-1 truncate text-sm text-[var(--nim-text-muted)]">Loading organization…</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-[var(--nim-text-muted)]">{t('Loading organization…')}</span>
           </div>
         ) : orgRow.kind === 'organization' ? (
           <button
@@ -227,7 +228,7 @@ export function AccountInspectorPopover({
             onClick={onAddProjectToOrganization}
           >
             <MaterialSymbol icon="corporate_fare" size={20} className="shrink-0 text-[var(--nim-text-muted)]" />
-            <span className="min-w-0 flex-1 truncate text-sm">Add this project to an organization</span>
+            <span className="min-w-0 flex-1 truncate text-sm">{t('Add this project to an organization')}</span>
             <MaterialSymbol icon="chevron_right" size={18} className="text-[var(--nim-text-faint)]" />
           </button>
         ) : null}
@@ -253,7 +254,7 @@ export function AccountInspectorPopover({
               className={`shrink-0 ${SYNC_TONE_CLASS[sync.tone]}`}
             />
             <span className="min-w-0 flex-1 text-sm font-medium">
-              Mobile App
+              {t('Mobile App')}
             </span>
             <span className={`min-w-0 shrink truncate text-xs ${SYNC_TONE_CLASS[sync.tone]}`}>
               {sync.detail}
@@ -269,10 +270,10 @@ export function AccountInspectorPopover({
           >
             <MaterialSymbol icon="smartphone" size={20} className="shrink-0 text-[var(--nim-text-muted)]" />
             <span className="min-w-0 flex-1 text-sm font-medium">
-              Mobile App
+              {t('Mobile App')}
             </span>
             <span className="min-w-0 shrink truncate text-xs text-[var(--nim-primary)]">
-              Connect your phone
+              {t('Connect your phone')}
             </span>
             <MaterialSymbol icon="chevron_right" size={18} className="shrink-0 text-[var(--nim-text-faint)]" />
           </button>
@@ -289,10 +290,10 @@ export function AccountInspectorPopover({
             {email ? (email[0] ?? '?').toUpperCase() : <MaterialSymbol icon="person" size={18} />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--nim-text-faint)]">Account</span>
-            <span className="block truncate text-sm font-medium">{email ?? 'Sign in'}</span>
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--nim-text-faint)]">{t('Account')}</span>
+            <span className="block truncate text-sm font-medium">{email ?? t('Sign in')}</span>
             <span className={`block text-[11px] ${expired ? 'text-[var(--nim-warning)]' : 'text-[var(--nim-text-muted)]'}`}>
-              {email ? (expired ? 'Session expired — reconnect' : 'Manage account & sign-in') : 'Sign in to sync and collaborate'}
+              {email ? (expired ? t('Session expired — reconnect') : t('Manage account & sign-in')) : t('Sign in to sync and collaborate')}
             </span>
           </span>
           <MaterialSymbol icon="chevron_right" size={18} className="text-[var(--nim-text-faint)]" />

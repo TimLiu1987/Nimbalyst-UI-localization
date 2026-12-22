@@ -91,6 +91,7 @@ import {
   resolveManualSaveReviewGate,
   type DiffPresentationMode,
 } from './resolveDiffAutosaveGate';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /**
  * How the autosave gate must read each apply outcome. `detached` maps to
@@ -193,9 +194,9 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   // dirty draft. Protect conflicts at this path across either transition.
   const sheetPath = !!runSheetCoordinatorIdFromPath(filePath);
   const sheet = useMemo(() => isRunSheetDocument(filePath, initialContent), [filePath, initialContent]);
-  const [saveStatus, setSaveStatus] = useState('Saved');
+  const [saveStatus, setSaveStatus] = useState(t('Saved'));
   const onDirtyChange = useCallback((dirty: boolean) => {
-    if (sheet) setSaveStatus(dirty ? 'Unsaved' : 'Saved');
+    if (sheet) setSaveStatus(dirty ? t('Unsaved') : t('Saved'));
     notifyDirty?.(dirty);
   }, [sheet, notifyDirty]);
 
@@ -510,7 +511,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         if (sessionData) {
           setDiffSessionInfo({
             sessionId,
-            sessionTitle: sessionData.title || 'AI Session',
+            sessionTitle: sessionData.title || t('AI Session'),
             editedAt: editedAt || Date.now(),
             provider: sessionData.provider
           });
@@ -855,7 +856,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       // conflict path preserves the buffer rather than clobbering disk.
       // Set saving flag BEFORE saving to prevent file watcher from reloading
       isSavingRef.current = true;
-      if (sheet) setSaveStatus('Saving…');
+      if (sheet) setSaveStatus(t('Saving…'));
 
       // Update refs BEFORE saving so file watcher can detect it's our own save
       // CRITICAL: Update both ref and state synchronously to ensure file watcher sees the change
@@ -901,13 +902,16 @@ export const TabEditor: React.FC<TabEditorProps> = ({
           confirmOverwrite: () => {
             logger.ui.info('[TabEditor] Save conflict detected, prompting user');
             return requestConfirmation({
-              title: 'Overwrite external changes?',
+              title: t('Overwrite external changes?'),
               message:
-                'The file has been modified externally since you opened it.\n\n' +
-                'Do you want to overwrite the external changes with your edits?\n\n' +
-                (sheetPath || isMarkdown ? 'Overwrite saves your draft. Cancel keeps both versions open for review.' :
-                  'Click OK to overwrite, or Cancel to reload the file from disk.'),
-              confirmLabel: 'Overwrite',
+                [
+                  t('The file has been modified externally since you opened it.'),
+                  t('Do you want to overwrite the external changes with your edits?'),
+                  sheetPath || isMarkdown
+                    ? t('Overwrite saves your draft. Cancel keeps both versions open for review.')
+                    : t('Click OK to overwrite, or Cancel to reload the file from disk.'),
+                ].join('\n\n'),
+              confirmLabel: t('Overwrite'),
               destructive: true,
             });
           },
@@ -1025,7 +1029,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
           }
         }, 10000);
     } catch (error) {
-      if (sheet) setSaveStatus('Save failed');
+      if (sheet) setSaveStatus(t('Save failed'));
       logger.ui.error(`[TabEditor] Failed to save file ${filePath}:`, error);
       // Reset refs on error
       lastSaveTimeRef.current = null;
@@ -1393,9 +1397,9 @@ export const TabEditor: React.FC<TabEditorProps> = ({
           diskContent: conflictDisk,
           confirmOverwrite: async () => {
             cancelled = !await requestConfirmation({
-              title: 'Overwrite external changes?',
-              message: 'Both versions are saved in local history. Overwrite saves your current draft, keeps the remaining changes as displayed and replaces the external version. Cancel keeps both versions open for review.',
-              confirmLabel: 'Overwrite', destructive: true,
+              title: t('Overwrite external changes?'),
+              message: t('Both versions are saved in local history. Overwrite saves your current draft, keeps the remaining changes as displayed and replaces the external version. Cancel keeps both versions open for review.'),
+              confirmLabel: t('Overwrite'), destructive: true,
             });
             return !cancelled;
           },
@@ -1403,9 +1407,9 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         fallback: mode !== 'presented-without-inline' ? undefined : {
           confirmDiscard: async () => {
             cancelled = !await requestConfirmation({
-              title: 'Revert and discard your edits?',
-              message: 'Your draft is saved in local history. Reverting this file replaces the whole document, including your unsaved edits.',
-              confirmLabel: 'Revert', destructive: true,
+              title: t('Revert and discard your edits?'),
+              message: t('Your draft is saved in local history. Reverting this file replaces the whole document, including your unsaved edits.'),
+              confirmLabel: t('Revert'), destructive: true,
             });
             return !cancelled;
           },
@@ -2647,7 +2651,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       readBinaryFile: async (path: string): Promise<ArrayBuffer> => {
         const result = await window.electronAPI.readFileContent(path, { binary: true });
         if (!result || !result.success) {
-          const errorMsg = result && !result.success ? result.error : 'Failed to read binary file';
+          const errorMsg = result && !result.success ? result.error : t('Failed to read binary file');
           throw new Error(errorMsg);
         }
         // Convert base64 to ArrayBuffer
@@ -2910,12 +2914,14 @@ export const TabEditor: React.FC<TabEditorProps> = ({
               return false;
             }
             const discard = await requestConfirmation({
-              title: 'Discard unsaved edits?',
+              title: t('Discard unsaved edits?'),
               message:
-                'An AI edit is still pending review, so these edits cannot be saved yet.\n\n' +
-                'Switching editors reloads the file from disk and discards them.\n\n' +
-                'Click OK to discard your edits, or Cancel to stay here and resolve the review first.',
-              confirmLabel: 'Discard',
+                [
+                  t('An AI edit is still pending review, so these edits cannot be saved yet.'),
+                  t('Switching editors reloads the file from disk and discards them.'),
+                  t('Click OK to discard your edits, or Cancel to stay here and resolve the review first.'),
+                ].join('\n\n'),
+              confirmLabel: t('Discard'),
               destructive: true,
             });
             if (!discard || !stillCurrent()) {
@@ -3130,9 +3136,9 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         <UnifiedEditorHeaderBar
           breadcrumbContent={sheet ? (
             <div className="flex min-w-0 items-center gap-2 text-xs" title={filePath}>
-              <span className="truncate">Run Sheet</span>
+              <span className="truncate">{t('Run Sheet')}</span>
               <span role="status" className="shrink-0 text-nim-muted" data-testid="run-sheet-save-status">
-                {saveFailure ? 'Save failed' : autosaveConflictDiskContent !== null ? 'Unsaved' : saveStatus}
+                {saveFailure ? t('Save failed') : autosaveConflictDiskContent !== null ? t('Unsaved') : saveStatus}
               </span>
             </div>
           ) : undefined}
@@ -3188,7 +3194,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
               className="px-2 py-1 rounded border border-nim text-nim hover:bg-nim-active"
               data-testid="save-failure-banner-retry"
             >
-              Retry
+              {t('Retry')}
             </button>
           </div>
         )}
@@ -3199,7 +3205,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
             data-testid="autosave-conflict-banner"
           >
             <span className="flex-1">
-              File changed on disk. Your unsaved edits are kept until you reload.
+              {t('File changed on disk. Your unsaved edits are kept until you reload.')}
             </span>
             {reviewConflictRef.current && isMarkdown && !sourceMode && isDirtyRef.current && !unverifiedReloadRef.current && (
               <button
@@ -3208,7 +3214,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
                 className="px-2 py-1 rounded border border-nim text-nim hover:bg-nim-active"
                 data-testid="autosave-conflict-banner-keep-draft"
               >
-                Keep my draft…
+                {t('Keep my draft…')}
               </button>
             )}
             <button
@@ -3234,9 +3240,9 @@ export const TabEditor: React.FC<TabEditorProps> = ({
                     if (draft === undefined) return;
                     await verifyReviewDraft(filePath, draft);
                     if (!current() || !await requestConfirmation({
-                      title: 'Reload from disk?',
-                      message: 'Your draft is saved in local history. Reloading replaces your unsaved changes.',
-                      confirmLabel: 'Reload',
+                      title: t('Reload from disk?'),
+                      message: t('Your draft is saved in local history. Reloading replaces your unsaved changes.'),
+                      confirmLabel: t('Reload'),
                       destructive: true,
                     })) return;
                   }
@@ -3273,7 +3279,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
               className="px-2 py-1 rounded border border-nim text-nim hover:bg-nim-active"
               data-testid="autosave-conflict-banner-reload"
             >
-              Reload
+              {t('Reload')}
             </button>
             <button
               type="button"
@@ -3285,7 +3291,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
               className="px-2 py-1 rounded border border-nim text-nim hover:bg-nim-active"
               data-testid="autosave-conflict-banner-dismiss"
             >
-              Dismiss
+              {t('Dismiss')}
             </button>
           </div>
         )}
@@ -3296,13 +3302,13 @@ export const TabEditor: React.FC<TabEditorProps> = ({
                 <>
                   <div className="custom-editor-source-toolbar py-2 px-4 border-b border-nim flex justify-end items-center gap-2 bg-nim-secondary">
                     <span className="mr-auto text-[13px] text-nim-muted">
-                      Source Mode
+                      {t('Source Mode')}
                     </span>
                     <button
                       onClick={() => editorHost.toggleSourceMode?.()}
                       className="py-1 px-3 text-[13px] cursor-pointer bg-nim border border-nim rounded text-nim"
                     >
-                      Editor
+                      {t('Editor')}
                     </button>
                   </div>
                   <MonacoEditor
@@ -3427,7 +3433,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
             const fileExt = filePath.substring(filePath.lastIndexOf('.'));
             return (
               <div className="p-5 text-nim">
-                <p>No custom editor found for file type: {fileExt}</p>
+                <p>{t('No custom editor found for file type: {{extension}}', { extension: fileExt })}</p>
               </div>
             );
           })() : isImage ? (
@@ -3533,13 +3539,13 @@ export const TabEditor: React.FC<TabEditorProps> = ({
             <>
               <div className="monaco-markdown-toolbar py-2 px-4 border-b border-nim flex justify-end items-center gap-2 bg-nim-secondary">
                 <span className="mr-auto text-[13px] text-nim-muted">
-                  Source Mode
+                  {t('Source Mode')}
                 </span>
                 <button
                   onClick={() => editorHost.toggleSourceMode?.()}
                   className="py-1 px-3 text-[13px] cursor-pointer bg-nim border border-nim rounded text-nim"
                 >
-                  Rich Text
+                  {t('Rich Text')}
                 </button>
               </div>
               <MonacoEditor
@@ -3643,25 +3649,25 @@ export const TabEditor: React.FC<TabEditorProps> = ({
             <div
               className="file-conflict-dialog bg-nim border border-nim rounded-lg p-6 max-w-[500px] shadow-[0_4px_12px_rgba(0,0,0,0.3)]"
             >
-              <h3 className="mt-0 text-nim">File Changed on Disk</h3>
+              <h3 className="mt-0 text-nim">{t('File Changed on Disk')}</h3>
               <p className="text-nim-muted">
-                The file "{fileName}" has been changed on disk but you have unsaved changes.
+                {t('The file "{{name}}" has been changed on disk but you have unsaved changes.', { name: fileName })}
               </p>
               <p className="text-nim-muted">
-                Do you want to reload the file from disk and lose your changes?
+                {t('Do you want to reload the file from disk and lose your changes?')}
               </p>
               <div className="flex gap-3 mt-6 justify-end">
                 <button
                   onClick={handleKeepLocalChanges}
                   className="py-2 px-4 bg-nim-secondary border border-nim rounded text-nim cursor-pointer"
                 >
-                  Keep My Changes
+                  {t('Keep My Changes')}
                 </button>
                 <button
                   onClick={handleReloadFromDisk}
                   className="py-2 px-4 bg-nim-primary border-none rounded text-nim-on-primary cursor-pointer"
                 >
-                  Reload from Disk
+                  {t('Reload from Disk')}
                 </button>
               </div>
             </div>

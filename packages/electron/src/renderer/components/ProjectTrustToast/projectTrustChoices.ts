@@ -1,3 +1,5 @@
+import { t } from '@nimbalyst/runtime/i18n';
+
 export type PermissionMode = 'ask' | 'allow-all' | 'bypass-all';
 
 export type ProjectTrustChoice =
@@ -25,10 +27,10 @@ export const DEFAULT_PROJECT_TRUST_CHOICE: ProjectTrustChoice =
   'agent-verified';
 
 export const PROJECT_TRUST_CHOICE_LABELS: Record<ProjectTrustChoice, string> = {
-  'agent-verified': 'Agent-verified',
-  'allow-everything': 'Allow everything',
-  'allow-edits-only': 'Allow edits only',
-  'ask-every-time': 'Ask every time',
+  'agent-verified': t('Agent-verified'),
+  'allow-everything': t('Allow everything'),
+  'allow-edits-only': t('Allow edits only'),
+  'ask-every-time': t('Ask every time'),
 };
 
 export const PROJECT_TRUST_CHOICE_DESCRIPTIONS: Record<
@@ -36,13 +38,13 @@ export const PROJECT_TRUST_CHOICE_DESCRIPTIONS: Record<
   string
 > = {
   'agent-verified':
-    'Works without interrupting you. Claude Agent and Codex check each action and pause risky ones, like deploys and destructive commands, for your OK. Other agents run actions without checks.',
+    t('Works without interrupting you. Claude Agent and Codex check each action and pause risky ones, like deploys and destructive commands, for your OK. Other agents run actions without checks.'),
   'allow-everything':
-    'No prompts, no checks — every action runs immediately. For projects you fully trust.',
+    t('No prompts, no checks — every action runs immediately. For projects you fully trust.'),
   'allow-edits-only':
-    'File edits run automatically; shell commands and web requests ask first.',
+    t('File edits run automatically; shell commands and web requests ask first.'),
   'ask-every-time':
-    'Approve each action before it runs. Your approvals are remembered.',
+    t('Approve each action before it runs. Your approvals are remembered.'),
 };
 
 const PROJECT_TRUST_SETTINGS_BY_CHOICE: Record<

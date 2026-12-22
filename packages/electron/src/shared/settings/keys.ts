@@ -98,6 +98,13 @@ export const SETTINGS_REGISTRY = {
     { store: 'app-settings', path: 'allowUnlimitedProjects' },
     false,
   ),
+  // A locale id from `@nimbalyst/runtime/i18n`, or 'system'. A plain string, so a
+  // language that a later build drops does not fail the parse.
+  'app.language': setting(
+    z.string(),
+    { store: 'app-settings', path: 'language' },
+    'en',
+  ),
   // ---- AI providers (per-key) ----
   'ai.provider.claude': setting(
     ProviderConfigSchema,

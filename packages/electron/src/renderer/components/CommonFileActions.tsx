@@ -22,6 +22,7 @@ import { personalPageSupportsType } from '../services/personalPageTypes';
 import { isCollabUri } from '@nimbalyst/collab-protocol';
 import { getCollaborativeDocumentTypeCatalog } from '../services/CollaborativeDocumentTypeCatalog';
 import { askShareToTeam, shareFileToTeam } from '../services/shareToTeamFlow';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface CommonFileActionsProps {
   filePath: string;
@@ -106,7 +107,7 @@ export function CommonFileActions({
         onClick={() => { actions.openInDefaultApp(); onClose(); }}
       >
         {showIcons && <MaterialSymbol icon="launch" size={iconSize} />}
-        <span>Open in Default App</span>
+        <span>{t('Open in Default App')}</span>
       </Item>
 
       {/* Open in External Editor (conditional) */}
@@ -116,7 +117,7 @@ export function CommonFileActions({
           onClick={() => { actions.openInExternalEditor(); onClose(); }}
         >
           {showIcons && <MaterialSymbol icon="open_in_new" size={iconSize} />}
-          <span>Open in {actions.externalEditorName}</span>
+          <span>{t('Open in {{app}}', { app: actions.externalEditorName ?? '' })}</span>
         </Item>
       )}
 
@@ -136,7 +137,7 @@ export function CommonFileActions({
           onClick={() => { actions.copyFilePath(); onClose(); }}
         >
           {showIcons && <MaterialSymbol icon="content_copy" size={iconSize} />}
-          <span>Copy Path</span>
+          <span>{t('Copy Path')}</span>
         </Item>
       )}
 
@@ -147,7 +148,7 @@ export function CommonFileActions({
           onClick={() => { actions.shareLink(); onClose(); }}
         >
           {showIcons && <MaterialSymbol icon="share" size={iconSize} />}
-          <span>Share Link</span>
+          <span>{t('Share Link')}</span>
         </Item>
       )}
 
@@ -169,7 +170,7 @@ export function CommonFileActions({
             <MaterialSymbol icon={isDirectory ? 'drive_folder_upload' : 'group'} size={iconSize} />
           )}
           <span className="min-w-0 flex-1">
-            <span className="block">{isDirectory ? 'Share Folder to Team' : 'Copy to Wiki...'}</span>
+            <span className="block">{isDirectory ? t('Share Folder to Team') : t('Copy to Wiki...')}</span>
             {shareability.state === 'unsupported' && (
               <span className="block text-[11px] leading-snug text-nim-disabled mt-0.5">
                 {shareability.reason}

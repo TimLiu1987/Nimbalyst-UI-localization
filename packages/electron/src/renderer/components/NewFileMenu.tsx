@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { MaterialSymbol, type NewFileMenuContribution } from '@nimbalyst/runtime';
 import { useFloatingMenu, FloatingPortal, virtualElement } from '../hooks/useFloatingMenu';
+import { t } from '@nimbalyst/runtime/i18n';
 
 // Built-in file types
 export type BuiltInFileType = 'markdown' | 'mockup' | 'any';
@@ -58,14 +59,14 @@ export function NewFileMenu({
       // here would duplicate it.
       ...extensionFileTypes.map((extType) => ({
         key: `ext:${extType.extension}`,
-        label: extType.displayName,
+        label: t(extType.displayName),
         icon: extType.icon,
         fileType: `ext:${extType.extension}` as NewFileType,
       })),
     ];
     rest.sort((a, b) => a.label.localeCompare(b.label));
     return [
-      { key: 'markdown', label: 'Markdown File', icon: 'description', fileType: 'markdown' as NewFileType },
+      { key: 'markdown', label: t('Markdown File'), icon: 'description', fileType: 'markdown' as NewFileType },
       ...rest,
     ];
   }, [extensionFileTypes]);
@@ -96,7 +97,7 @@ export function NewFileMenu({
           onClick={() => handleSelect('any')}
         >
           <MaterialSymbol icon="note_add" size={18} />
-          <span>New File...</span>
+          <span>{t('New File...')}</span>
         </div>
       </div>
     </FloatingPortal>

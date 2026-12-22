@@ -9,6 +9,7 @@
  */
 
 import type { SessionSyncStatus } from '../../../shared/sessionSyncStatus';
+import { t } from '@nimbalyst/runtime/i18n';
 import { describePersonalSyncWriteGate } from '@nimbalyst/runtime/sync/personalSyncWriteGate';
 
 export interface SyncStatusSnapshot extends SessionSyncStatus {
@@ -37,11 +38,11 @@ export function formatLastSync(lastSyncedAt: number | null, now: number): string
   if (!lastSyncedAt) return null;
   const diffMs = now - lastSyncedAt;
   const diffMins = Math.floor(diffMs / 60000);
-  if (diffMins < 1) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffMins < 1) return t('just now');
+  if (diffMins < 60) return t('{{count}}m ago', { count: diffMins });
   const diffHours = Math.floor(diffMs / 3600000);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return `${Math.floor(diffMs / 86400000)}d ago`;
+  if (diffHours < 24) return t('{{count}}h ago', { count: diffHours });
+  return t('{{count}}d ago', { count: Math.floor(diffMs / 86400000) });
 }
 
 export function summarizeSyncStatus(
@@ -53,7 +54,7 @@ export function summarizeSyncStatus(
 
   // A project the user deliberately opted out of is not a problem to flag.
   if (!status.projectEnabled) {
-    return { tone: 'idle', detail: 'Off for this project', needsAttention: false };
+    return { tone: 'idle', detail: t('Off for this project'), needsAttention: false };
   }
 
   if (status.error) {
@@ -62,22 +63,22 @@ export function summarizeSyncStatus(
 
   const gate = status.personalSyncWriteGate;
   if (gate?.state === 'blocked') {
-    return { tone: 'error', detail: describePersonalSyncWriteGate(gate) ?? 'Session sync is paused.', needsAttention: true };
+    return { tone: 'error', detail: describePersonalSyncWriteGate(gate) ?? t('Session sync is paused.'), needsAttention: true };
   }
   if (status.connected && gate?.state === 'unverified') {
-    return { tone: 'idle', detail: 'Checking session sync…', needsAttention: false };
+    return { tone: 'idle', detail: t('Checking session sync…'), needsAttention: false };
   }
 
   if (status.syncing) {
-    return { tone: 'ok', detail: 'Syncing…', needsAttention: false };
+    return { tone: 'ok', detail: t('Syncing…'), needsAttention: false };
   }
 
   if (status.connected) {
     const age = formatLastSync(status.lastSyncedAt, now);
-    return { tone: 'ok', detail: age ? `Synced ${age}` : 'Connected', needsAttention: false };
+    return { tone: 'ok', detail: age ? t('Synced {{age}}', { age }) : t('Connected'), needsAttention: false };
   }
 
   // Enabled for this project but not connected — the case the old cloud icon
   // existed to make visible, so it has to keep reaching the user somehow.
-  return { tone: 'warning', detail: 'Disconnected', needsAttention: true };
+  return { tone: 'warning', detail: t('Disconnected'), needsAttention: true };
 }

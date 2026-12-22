@@ -42,6 +42,7 @@ import { DatabasePanel } from '../GlobalSettings/panels/DatabasePanel';
 import { StoragePanel } from '../GlobalSettings/panels/StoragePanel';
 import { AgentFeaturesPanel } from './AgentFeaturesPanel';
 import { BetaFeaturesPanel } from '../GlobalSettings/panels/BetaFeaturesPanel';
+import { LanguagePanel } from '../GlobalSettings/panels/LanguagePanel';
 import { NotificationsPanel } from '../GlobalSettings/panels/NotificationsPanel';
 import { VoiceModePanel } from './VoiceModePanel';
 import { DictationPanel } from './DictationPanel';
@@ -1057,6 +1058,8 @@ export function SettingsView({
         return <CloudflareSandboxesPanel workspacePath={workspacePath ?? undefined} />;
       case 'beta-features':
         return <BetaFeaturesPanel />;
+      case 'language':
+        return <LanguagePanel />;
       case 'notifications':
         // NotificationsPanel is now self-contained - uses Jotai atoms directly
         return <NotificationsPanel />;

@@ -13,6 +13,7 @@
  */
 
 import { atom, type PrimitiveAtom } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import {
   USAGE_PROVIDER_IDS,
   type ProviderUsageSnapshot,
@@ -79,27 +80,27 @@ export function hasUsageMetersOrError(snapshot: ProviderUsageSnapshot | null): b
 
 /** Time until reset as "2d 3h", "4h 10m" or "12m". */
 export function formatResetTime(resetsAt: string | null): string {
-  if (!resetsAt) return 'Unknown';
+  if (!resetsAt) return t('Unknown');
 
   const diffMs = new Date(resetsAt).getTime() - Date.now();
-  if (diffMs < 0) return 'Now';
+  if (diffMs < 0) return t('Now');
 
   const diffMinutes = Math.floor(diffMs / (1000 * 60));
   const diffHours = Math.floor(diffMinutes / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffDays > 0) return `${diffDays}d ${diffHours % 24}h`;
-  if (diffHours > 0) return `${diffHours}h ${diffMinutes % 60}m`;
-  return `${diffMinutes}m`;
+  if (diffDays > 0) return t('{{days}}d {{hours}}h', { days: diffDays, hours: diffHours % 24 });
+  if (diffHours > 0) return t('{{hours}}h {{minutes}}m', { hours: diffHours, minutes: diffMinutes % 60 });
+  return t('{{minutes}}m', { minutes: diffMinutes });
 }
 
 export function formatLastUpdated(timestamp: number): string {
   const diffSeconds = Math.floor((Date.now() - timestamp) / 1000);
   const diffMinutes = Math.floor(diffSeconds / 60);
-  if (diffSeconds < 60) return 'just now';
-  if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes === 1 ? '' : 's'} ago`;
+  if (diffSeconds < 60) return t('just now');
+  if (diffMinutes < 60) return t('{{count}} minutes ago', { count: diffMinutes });
   const diffHours = Math.floor(diffMinutes / 60);
-  return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
+  return t('{{count}} hours ago', { count: diffHours });
 }
 
 /** Percent (0-100) of the current window that has elapsed, or null when the window or reset is unknown. */

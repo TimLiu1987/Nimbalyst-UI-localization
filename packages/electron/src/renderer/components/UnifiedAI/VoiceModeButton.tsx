@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAtomValue } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { VoiceStartupTiming } from '../../../shared/voiceStartupTiming';
 import { prepareVoiceReadyChime } from '../../utils/voiceReadyChime';
@@ -437,13 +438,13 @@ export function VoiceModeButton({ workspacePath }: VoiceModeButtonProps) {
   };
 
   const getButtonTitle = () => {
-    if (isReconnecting) return 'Voice Mode reconnecting...';
-    if (isConnecting) return 'Connecting...';
-    if (error) return `Error: ${getErrorMessage(error)}`;
-    if (isVoiceActive && isSleeping) return 'Voice Mode (sleeping) - Click to wake';
-    if (isVoiceActive) return 'Stop Voice Mode';
-    if (!activeSessionId) return 'Voice Mode (no active session)';
-    return 'Start Voice Mode';
+    if (isReconnecting) return t('Voice Mode reconnecting...');
+    if (isConnecting) return t('Connecting...');
+    if (error) return t('Error: {{message}}', { message: getErrorMessage(error) });
+    if (isVoiceActive && isSleeping) return t('Voice Mode (sleeping) - Click to wake');
+    if (isVoiceActive) return t('Stop Voice Mode');
+    if (!activeSessionId) return t('Voice Mode (no active session)');
+    return t('Start Voice Mode');
   };
 
   // Disabled when no session is selected and voice isn't already active
@@ -548,7 +549,7 @@ export function VoiceModeButton({ workspacePath }: VoiceModeButtonProps) {
             <div className="flex items-start gap-2 text-nim">
               <MaterialSymbol icon="error" size={18} className="text-nim-error shrink-0" />
               <div className="text-[13px] leading-[1.4]">
-                <div className="font-semibold mb-1">Voice Mode Error</div>
+                <div className="font-semibold mb-1">{t('Voice Mode Error')}</div>
                 <div className="text-nim-muted">{getErrorMessage(error)}</div>
                 {shouldShowVoiceModeSettingsLink(error) && (
                   <button
@@ -557,7 +558,7 @@ export function VoiceModeButton({ workspacePath }: VoiceModeButtonProps) {
                     data-testid="voice-mode-error-open-settings"
                     className="voice-mode-error-settings-link mt-2 bg-transparent border-none cursor-pointer p-0 text-left text-[var(--nim-link)] hover:text-[var(--nim-link-hover)]"
                   >
-                    Open Voice Mode Settings
+                    {t('Open Voice Mode Settings')}
                   </button>
                 )}
               </div>
@@ -582,15 +583,15 @@ export function VoiceModeButton({ workspacePath }: VoiceModeButtonProps) {
 function getErrorMessage(error: { type: string; message: string }): string {
   switch (error.type) {
     case 'insufficient_quota':
-      return 'OpenAI API quota exceeded. Please check your billing at platform.openai.com.';
+      return t('OpenAI API quota exceeded. Please check your billing at platform.openai.com.');
     case 'rate_limit_exceeded':
-      return 'Too many requests. Please wait a moment and try again.';
+      return t('Too many requests. Please wait a moment and try again.');
     case 'invalid_api_key':
-      return 'Invalid OpenAI API key. Please check your settings.';
+      return t('Invalid OpenAI API key. Please check your settings.');
     case 'connection_failed':
-      return error.message || 'Failed to connect to voice service.';
+      return error.message || t('Failed to connect to voice service.');
     default:
-      return error.message || 'An unexpected error occurred.';
+      return error.message || t('An unexpected error occurred.');
   }
 }
 

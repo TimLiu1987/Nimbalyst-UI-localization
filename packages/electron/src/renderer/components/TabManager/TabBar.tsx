@@ -16,6 +16,7 @@ import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardS
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { trackerItemByIdAtom } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerDataAtoms';
 import { getTypeIcon } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /**
  * Label for a tracker resource tab. Subscribes to the canonical tracker atom so
@@ -54,15 +55,15 @@ const TabDirtyIndicator = memo<{ filePath: string }>(({ filePath }) => {
   const hasUnacceptedChanges = useTabHasUnacceptedChanges(filePath);
 
   if (hasUnacceptedChanges) {
-    return <span className="tab-unaccepted-indicator font-bold ml-0.5 text-xl leading-none text-[var(--nim-primary)]" title="Has unaccepted AI changes">•</span>;
+    return <span className="tab-unaccepted-indicator font-bold ml-0.5 text-xl leading-none text-[var(--nim-primary)]" title={t('Has unaccepted AI changes')}>•</span>;
   }
 
   if (isDirty) {
-    return <span className="tab-dirty-indicator font-bold ml-0.5 text-[var(--nim-warning)]" title="Unsaved changes">•</span>;
+    return <span className="tab-dirty-indicator font-bold ml-0.5 text-[var(--nim-warning)]" title={t('Unsaved changes')}>•</span>;
   }
 
   if (hasCollabUnsyncedChanges) {
-    return <span className="tab-dirty-indicator font-bold ml-0.5 text-orange-500" title="Collaborative changes not yet synced">•</span>;
+    return <span className="tab-dirty-indicator font-bold ml-0.5 text-orange-500" title={t('Collaborative changes not yet synced')}>•</span>;
   }
 
   return null;
@@ -164,7 +165,7 @@ const TabItem: React.FC<TabItemProps> = ({
       )}
       {tab.isPinned && <span className="tab-pin-icon text-[10px] mr-1 opacity-70">📌</span>}
       {tab.isProcessing && (
-        <span className="tab-processing-indicator inline-flex items-center justify-center mr-1.5 text-[var(--nim-primary)] opacity-80" title="Processing...">
+        <span className="tab-processing-indicator inline-flex items-center justify-center mr-1.5 text-[var(--nim-primary)] opacity-80" title={t('Processing...')}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeDasharray="32 16" strokeLinecap="round">
               <animateTransform
@@ -180,7 +181,7 @@ const TabItem: React.FC<TabItemProps> = ({
         </span>
       )}
       {tab.hasUnread && !tab.isProcessing && (
-        <span className="tab-unread-indicator inline-block w-2 h-2 rounded-full bg-[var(--nim-primary)] mr-1.5 shrink-0" title="Unread response"></span>
+        <span className="tab-unread-indicator inline-block w-2 h-2 rounded-full bg-[var(--nim-primary)] mr-1.5 shrink-0" title={t('Unread response')}></span>
       )}
       {editingTabId === tab.id ? (
         <input
@@ -223,7 +224,7 @@ const TabItem: React.FC<TabItemProps> = ({
           data-testid={`tab-close-button-${tab.id}`}
           data-filename={tab.fileName}
           onClick={(e) => onCloseClick(e, tab.id)}
-          title="Close tab"
+          title={t('Close tab')}
         >
           ×
         </button>
@@ -511,6 +512,8 @@ export const TabBar: React.FC<TabBarProps> = ({
 
   // Handle rename input key down
   const handleRenameKeyDown = useCallback((e: React.KeyboardEvent) => {
+    // Enter and Escape belong to the IME while it is composing.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       completeRename(true);
@@ -729,7 +732,7 @@ export const TabBar: React.FC<TabBarProps> = ({
             <button
               className="tab-menu-button flex items-center justify-center w-7 h-7 border border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] text-[var(--nim-text-muted)] cursor-pointer rounded p-0 transition-all duration-200 hover:bg-[var(--nim-bg-tertiary)] hover:text-[var(--nim-text)]"
               onClick={toggleTabMenu}
-              title="Tab menu"
+              title={t('Tab menu')}
             >
               <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
                 <path d="M6 8L2 4h8z"/>
@@ -737,7 +740,7 @@ export const TabBar: React.FC<TabBarProps> = ({
             </button>
 
             {showTabMenu && (
-              <div className="tab-menu-dropdown absolute top-[calc(100%+4px)] right-0 bg-[var(--nim-bg-secondary)] border border-[var(--nim-border)] rounded-md shadow-lg min-w-[200px] max-w-[300px] max-h-[400px] overflow-y-auto z-[1000]" role="menu" aria-label="Tab menu">
+              <div className="tab-menu-dropdown absolute top-[calc(100%+4px)] right-0 bg-[var(--nim-bg-secondary)] border border-[var(--nim-border)] rounded-md shadow-lg min-w-[200px] max-w-[300px] max-h-[400px] overflow-y-auto z-[1000]" role="menu" aria-label={t('Tab menu')}>
                 <div className="tab-menu-section py-1">
                   <div
                     className={`tab-menu-item tab-menu-action flex items-center justify-between px-3 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 whitespace-nowrap overflow-hidden text-ellipsis outline-none font-medium hover:bg-[var(--nim-bg-tertiary)] ${menuSelectedIndex === 0 ? 'selected bg-[var(--nim-bg-tertiary)] shadow-[inset_0_0_0_1px_var(--nim-primary)]' : ''}`}
@@ -745,7 +748,7 @@ export const TabBar: React.FC<TabBarProps> = ({
                     role="menuitem"
                     tabIndex={0}
                   >
-                    Close All Tabs
+                    {t('Close All Tabs')}
                   </div>
                 </div>
                 {tabs.length > 0 && (
@@ -779,8 +782,8 @@ export const TabBar: React.FC<TabBarProps> = ({
               className="ai-chat-toggle-button flex items-center justify-center w-7 h-7 border border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] text-[var(--nim-primary)] cursor-pointer rounded p-0 transition-all duration-200 hover:bg-[var(--nim-bg-tertiary)] hover:scale-105 active:scale-95"
               data-testid="ai-sidebar-toggle"
               onClick={onToggleAIChat}
-              title={`${isAIChatCollapsed ? 'Open' : 'Close'} AI Assistant (${getShortcutDisplay(KeyboardShortcuts.view.toggleAIChat)})`}
-              aria-label={isAIChatCollapsed ? "Open AI Assistant" : "Close AI Assistant"}
+              title={`${isAIChatCollapsed ? t('Open AI Assistant') : t('Close AI Assistant')} (${getShortcutDisplay(KeyboardShortcuts.view.toggleAIChat)})`}
+              aria-label={isAIChatCollapsed ? t('Open AI Assistant') : t('Close AI Assistant')}
             >
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10 2L11.5 7.5L17 9L11.5 10.5L10 16L8.5 10.5L3 9L8.5 7.5L10 2Z" fill="currentColor"/>
@@ -804,13 +807,13 @@ export const TabBar: React.FC<TabBarProps> = ({
           }}
         >
           <div className="context-menu-item px-4 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 hover:bg-[var(--nim-bg-hover)]" onClick={handleTogglePin}>
-            {tabs.find(t => t.id === contextMenuTab)?.isPinned ? 'Unpin' : 'Pin'} Tab
+            {contextMenuTabData?.isPinned ? t('Unpin Tab') : t('Pin Tab')}
           </div>
           {contextMenuTabData && contextMenuTabData.kind !== 'mcpApp' && (
             <>
               <div className="context-menu-separator h-px bg-[var(--nim-border)] my-1" />
               <div className="context-menu-item px-4 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 hover:bg-[var(--nim-bg-hover)]" onClick={handleViewHistory}>
-                View History...
+                {t('View History...')}
               </div>
               <div className="context-menu-separator h-px bg-[var(--nim-border)] my-1" />
               <CommonFileActions
@@ -825,16 +828,16 @@ export const TabBar: React.FC<TabBarProps> = ({
           )}
           <div className="context-menu-separator h-px bg-[var(--nim-border)] my-1" />
           <div className="context-menu-item px-4 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 hover:bg-[var(--nim-bg-hover)]" onClick={() => { onTabClose(contextMenuTab); closeContextMenu(); }}>
-            Close
+            {t('Close')}
           </div>
           <div className="context-menu-item px-4 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 hover:bg-[var(--nim-bg-hover)]" onClick={handleCloseOthers}>
-            Close Others
+            {t('Close Others')}
           </div>
           <div className="context-menu-item px-4 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 hover:bg-[var(--nim-bg-hover)]" onClick={handleCloseToRight}>
-            Close to the Right
+            {t('Close to the Right')}
           </div>
           <div className="context-menu-item px-4 py-2 text-[13px] text-[var(--nim-text-muted)] cursor-pointer transition-colors duration-150 hover:bg-[var(--nim-bg-hover)]" onClick={handleCloseAll}>
-            Close All
+            {t('Close All')}
           </div>
           {onReopenLastClosed && hasClosedTabs && (
             <>
@@ -846,7 +849,7 @@ export const TabBar: React.FC<TabBarProps> = ({
                   closeContextMenu();
                 }}
               >
-                Reopen Closed Tab
+                {t('Reopen Closed Tab')}
               </div>
             </>
           )}

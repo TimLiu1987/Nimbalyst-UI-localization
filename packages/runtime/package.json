@@ -339,6 +339,18 @@
       "import": "./src/sync/nodeCredentialToken.ts",
       "default": "./src/sync/nodeCredentialToken.ts"
     },
+    "./i18n": {
+      "import": "./dist/i18n/index.js",
+      "types": "./dist/i18n/index.d.ts"
+    },
+    "./i18n/localeGlobal": {
+      "import": "./dist/i18n/localeGlobal.js",
+      "types": "./dist/i18n/localeGlobal.d.ts"
+    },
+    "./i18n/rich": {
+      "import": "./dist/i18n/rich.js",
+      "types": "./dist/i18n/rich.d.ts"
+    },
     "./sync/encryptionKey": {
       "node": {
         "types": "./dist-node/sync/encryptionKey.d.ts",
@@ -407,6 +419,7 @@
     "esbuild": "0.25.10",
     "front-matter": "^4.0.2",
     "gifuct-js": "^2.1.2",
+    "i18next": "^27.2.15",
     "jotai": "^2.16.1",
     "jotai-family": "^1.1.0",
     "js-yaml": "^4.3.2",

@@ -6,6 +6,7 @@
 
 import React, { useEffect, RefObject } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { ProviderIcon } from '@nimbalyst/runtime/ui/icons/ProviderIcons';
 import { limitRatio, formatLimitRatio, LIMIT_RATIO_EXPLANATION } from '../limitRatio';
@@ -20,6 +21,7 @@ import { useFloatingMenu, FloatingPortal } from '../../hooks/useFloatingMenu';
 import { WeeklyUsageHistory } from '../UsageHistory/WeeklyUsageHistory';
 import { usageColor, type UsageMeter, type UsageMeterGroup, type UsageProviderId } from '../../../shared/providerUsage';
 import { USAGE_PROVIDER_UI } from './usageProviders';
+import { usageLabel } from './usageLabels';
 
 interface UsagePopoverProps {
   provider: UsageProviderId;
@@ -44,13 +46,20 @@ export const UsageMeterRow: React.FC<{ meter: UsageMeter }> = ({ meter }) => {
   const windowExpired = remainingMs <= 0;
   const ratio = limitRatio(windowMs !== null && remainingMs > 0 && remainingMs <= windowMs ? elapsed : null, utilization);
   const isOverPacing = elapsed !== null && utilization > elapsed;
+  let resetText = t('Reset time unavailable');
+  if (resetsAt) {
+    const time = formatResetTime(resetsAt);
+    resetText = elapsed !== null && !windowExpired
+      ? t('Resets in {{time}} [{{percent}}% passed]', { time, percent: Math.round(elapsed) })
+      : t('Resets in {{time}}', { time });
+  }
 
   return (
     <div className="usage-meter mb-3 last:mb-0" data-meter-id={meter.id}>
       <div className="flex justify-between items-baseline gap-3 mb-1.5">
-        <div className="min-w-0 text-[12px] leading-4 font-medium text-nim break-words">{meter.label}</div>
+        <div className="min-w-0 text-[12px] leading-4 font-medium text-nim break-words">{usageLabel(meter.label)}</div>
         <div className={`shrink-0 text-[14px] leading-5 tabular-nums font-semibold ${colors.text}`}>
-          {meter.showRemaining ? `${Math.round(100 - utilization)}% left` : `${Math.round(utilization)}%`}
+          {meter.showRemaining ? t('{{percent}}% left', { percent: Math.round(100 - utilization) }) : `${Math.round(utilization)}%`}
         </div>
       </div>
       <div className="relative h-1.5 bg-nim-tertiary rounded-full overflow-hidden mb-1.5">
@@ -63,18 +72,18 @@ export const UsageMeterRow: React.FC<{ meter: UsageMeter }> = ({ meter }) => {
           <div
             className={`absolute top-0 h-full w-0.5 transition-all duration-300 ${isOverPacing ? 'bg-red-400' : 'bg-nim-text-muted'}`}
             style={{ left: `${elapsed}%` }}
-            title={`${Math.round(elapsed)}% of window elapsed`}
+            title={t('{{percent}}% of window elapsed', { percent: Math.round(elapsed) })}
           />
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] leading-4 text-nim-muted">
-        {meter.subtitle && <span>{meter.subtitle}</span>}
+        {meter.subtitle && <span>{usageLabel(meter.subtitle)}</span>}
         <span className="flex items-center gap-1">
           <MaterialSymbol icon="schedule" size={12} className="shrink-0 opacity-70" />
-          <span>{resetsAt ? `Resets in ${formatResetTime(resetsAt)}${elapsed !== null && !windowExpired ? ` [${Math.round(elapsed)}% passed]` : ''}` : 'Reset time unavailable'}</span>
+          <span>{resetText}</span>
         </span>
       </div>
-      {!windowExpired && <div className="text-[11px] text-nim-muted" title={LIMIT_RATIO_EXPLANATION}>Limit ratio: {formatLimitRatio(ratio)}</div>}
+      {!windowExpired && <div className="text-[11px] text-nim-muted" title={LIMIT_RATIO_EXPLANATION}>{t('Limit ratio: {{ratio}}', { ratio: formatLimitRatio(ratio) })}</div>}
     </div>
   );
 };
@@ -142,21 +151,21 @@ export const UsagePopover: React.FC<UsagePopoverProps> = ({ provider, anchorRef,
         <div className="flex items-center justify-between px-4 py-3 border-b border-nim">
           <div className="flex items-center gap-2">
             <ProviderIcon provider={ui.icon.provider} size={18} className={`shrink-0 ${ui.icon.className}`} />
-            <span className="text-[14px] font-semibold text-nim">{ui.displayName} Usage</span>
+            <span className="text-[14px] font-semibold text-nim">{t('{{provider}} Usage', { provider: ui.displayName })}</span>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
               className="p-1 rounded hover:bg-nim-tertiary text-nim-muted hover:text-nim transition-colors disabled:opacity-50"
-              aria-label="Refresh usage"
+              aria-label={t('Refresh usage')}
             >
               <MaterialSymbol icon="refresh" size={14} className={isRefreshing ? 'animate-spin' : ''} />
             </button>
             <button
               onClick={onClose}
               className="p-1 rounded hover:bg-nim-tertiary text-nim-muted hover:text-nim transition-colors"
-              aria-label="Close"
+              aria-label={t('Close')}
             >
               <MaterialSymbol icon="close" size={14} />
             </button>
@@ -199,7 +208,7 @@ export const UsagePopover: React.FC<UsagePopoverProps> = ({ provider, anchorRef,
           <div className="flex items-center justify-between">
             {snapshot.lastUpdated > 0 ? (
               <span className="text-[10px] text-nim-faint">
-                Updated {formatLastUpdated(snapshot.lastUpdated)}
+                {t('Updated {{time}}', { time: formatLastUpdated(snapshot.lastUpdated) })}
               </span>
             ) : <span />}
             <button
@@ -209,7 +218,7 @@ export const UsagePopover: React.FC<UsagePopoverProps> = ({ provider, anchorRef,
               }}
               className="text-[11px] text-nim-muted hover:text-nim transition-colors"
             >
-              Disable
+              {t('Disable')}
             </button>
           </div>
           {ui.statusPage && (

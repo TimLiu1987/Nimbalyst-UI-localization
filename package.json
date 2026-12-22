@@ -40,6 +40,7 @@
     "check:override-sync": "node scripts/check-override-sync.mjs",
     "build:wiki-plugin": "node scripts/build-wiki-plugin.mjs",
     "check:wiki-plugin": "node scripts/build-wiki-plugin.mjs --check",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "check:text-nuls": "node scripts/check-text-file-nuls.mjs",
     "check:bundle-graph": "node scripts/check-main-bundle-graph.mjs",
     "check:collab-client-boundaries": "node scripts/check-collab-client-boundaries.mjs",

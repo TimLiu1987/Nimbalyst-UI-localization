@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface ConfirmDialogProps {
   isOpen: boolean;
@@ -20,7 +21,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   title,
   message,
   confirmLabel = 'OK',
-  cancelLabel = 'Cancel',
+  cancelLabel = t('Cancel'),
   alternateLabel,
   destructive = false,
   onConfirm,

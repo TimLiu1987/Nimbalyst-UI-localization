@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import type { NewFileType, ExtensionFileType } from './NewFileMenu';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface FileTypeOption {
   id: NewFileType;
@@ -68,15 +69,15 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
   // Build file type options
   const fileTypeOptions = useMemo<FileTypeOption[]>(() => {
     const options: FileTypeOption[] = [
-      { id: 'markdown', label: 'Markdown', icon: 'description', extension: '.md' },
-      { id: 'mockup', label: 'Mockup', icon: 'web', extension: '.mockup.html' },
+      { id: 'markdown', label: t('Markdown'), icon: 'description', extension: '.md' },
+      { id: 'mockup', label: t('Mockup'), icon: 'web', extension: '.mockup.html' },
     ];
 
     // Add extension-contributed types
     extensionFileTypes.forEach((extType) => {
       options.push({
         id: `ext:${extType.extension}`,
-        label: extType.displayName,
+        label: t(extType.displayName),
         icon: extType.icon,
         extension: extType.extension,
         defaultContent: extType.defaultContent,
@@ -84,7 +85,7 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
     });
 
     // Add "Other" option for any file type
-    options.push({ id: 'any', label: 'Other', icon: 'note_add', extension: '' });
+    options.push({ id: 'any', label: t('Other'), icon: 'note_add', extension: '' });
 
     return options;
   }, [extensionFileTypes]);
@@ -135,13 +136,13 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
     e.preventDefault();
 
     if (!fileName.trim()) {
-      setError('Please enter a file name');
+      setError(t('Please enter a file name'));
       return;
     }
 
     // Check for invalid characters
     if (fileName.includes('/') || fileName.includes('\\')) {
-      setError('File name cannot contain / or \\');
+      setError(t('File name cannot contain / or \\'));
       return;
     }
 
@@ -150,6 +151,8 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Enter and Escape belong to the IME while it is composing.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Escape') {
       if (showFolderPicker) {
         setShowFolderPicker(false);
@@ -217,7 +220,7 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="m-0 mb-5 text-lg font-semibold text-nim">
-          New File
+          {t('New File')}
         </h2>
 
         {/* File Type Selector */}
@@ -226,7 +229,7 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
             htmlFor="new-file-type"
             className="block mb-1.5 text-[13px] font-medium text-nim-muted"
           >
-            Type
+            {t('Type')}
           </label>
           <div className="new-file-type-select-wrapper relative">
             <select
@@ -257,7 +260,7 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
         {/* Location Selector */}
         <div className="new-file-field mb-4">
           <label className="block mb-1.5 text-[13px] font-medium text-nim-muted">
-            Location
+            {t('Location')}
           </label>
           <div className="new-file-location-picker relative" ref={folderPickerRef}>
             <button
@@ -286,7 +289,7 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
                     size={16}
                     className={currentDirectory === workspacePath ? 'text-nim-on-primary' : 'text-nim-muted'}
                   />
-                  <span>{workspaceName} (root)</span>
+                  <span>{t('{{workspace}} (root)', { workspace: workspaceName })}</span>
                 </div>
                 {renderFolderTree(fileTree)}
               </div>
@@ -298,7 +301,7 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
         <form onSubmit={handleSubmit}>
           <div className="new-file-field mb-4">
             <label className="block mb-1.5 text-[13px] font-medium text-nim-muted">
-              Name
+              {t('Name')}
             </label>
             <div className="new-file-input-wrapper flex items-center overflow-hidden rounded bg-nim-secondary border border-nim focus-within:border-nim-focus">
               <input
@@ -329,13 +332,13 @@ export const NewFileDialog: React.FC<NewFileDialogProps> = ({
               onClick={onClose}
               className="py-1.5 px-4 text-[13px] rounded cursor-pointer transition-colors duration-200 bg-nim-secondary border border-nim text-nim hover:bg-nim-hover"
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="submit"
               className="py-1.5 px-4 text-[13px] rounded cursor-pointer transition-colors duration-200 bg-nim-primary border border-nim-primary text-nim-on-primary hover:bg-nim-primary-hover"
             >
-              Create
+              {t('Create')}
             </button>
           </div>
         </form>

@@ -19,6 +19,7 @@ import {
   setPageInfoPanelWidth,
   usePageInfoPanelOpen,
 } from './pageInfoPanelState';
+import { t } from '@nimbalyst/runtime/i18n';
 
 const CitationSourcesList = lazy(() => import('@nimbalyst/runtime/editor/plugins/CitationPlugin/CitationSourcesList'));
 
@@ -80,7 +81,7 @@ export function PageInfoPanel({ editor, properties }: PageInfoPanelProps) {
       onPointerDown={handleResizePointerDown}
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize Page info"
+      aria-label={t('Resize Page info')}
       data-testid="page-info-panel-resize"
     >
       <div className="mx-auto h-full w-0.5 bg-nim-border transition-colors duration-200 hover:bg-nim-accent" />
@@ -92,22 +93,22 @@ export function PageInfoPanel({ editor, properties }: PageInfoPanelProps) {
       data-testid="page-info-panel"
     >
       <div className="page-info-header flex items-center border-b border-nim px-3.5 py-2 text-[13px] font-semibold text-nim">
-        Page info
+        {t('Page info')}
         <button
           type="button"
           className="ml-auto flex border-none bg-transparent p-0.5 text-nim-faint hover:text-nim"
           onClick={() => setOpen(false)}
-          aria-label="Close Page info"
+          aria-label={t('Close Page info')}
         >
           <MaterialSymbol icon="close" size={16} />
         </button>
       </div>
       {properties && showProperties && (
-        <Section title="Properties">
+        <Section title={t('Properties')}>
           <FrontmatterProperties {...properties} />
         </Section>
       )}
-      <Section title="Sources" count={citations.length}>
+      <Section title={t('Sources')} count={citations.length}>
         {editor ? (
           <Suspense fallback={null}>
             <CitationSourcesList editor={editor} />

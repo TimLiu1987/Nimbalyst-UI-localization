@@ -164,6 +164,7 @@ import {
   useTeamBodyCommentCapabilities,
 } from '../../services/teamBodyCommentCapabilities';
 import { createHostDictationSlot } from '../../dictation/dictationTargets';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface CollaborativeTabEditorProps {
   /** The collab:// URI for this document */
@@ -245,7 +246,7 @@ const CollabHydrationOverlay: React.FC<{
           className="px-3 py-1 rounded border border-nim bg-transparent text-nim text-sm cursor-pointer hover:bg-nim-hover"
           onClick={onRetry}
         >
-          Retry
+          {t('Retry')}
         </button>
       </div>
     );
@@ -263,7 +264,7 @@ const CollabHydrationOverlay: React.FC<{
           ? status.label
           : status.kind === 'local-saving-unavailable'
             ? status.label
-            : 'Loading from server…'}
+            : t('Loading from server…')}
       </span>
     </div>
   );
@@ -922,7 +923,7 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
         setCollabReplicaState(filePath, 'unavailable');
         setHydrationFailure({
           kind: 'open-failed',
-          message: `This page could not be opened: ${error instanceof Error ? error.message : String(error)}`,
+          message: t('This page could not be opened: {{error}}', { error: error instanceof Error ? error.message : String(error) }),
         });
       }
     });
@@ -1376,14 +1377,14 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
             );
             if (!acked) {
               errorNotificationService.showError(
-                'Re-upload not confirmed',
-                'The push was sent but the server did not confirm persisting it. Check your connection and retry.',
+                t('Re-upload not confirmed'),
+                t('The push was sent but the server did not confirm persisting it. Check your connection and retry.'),
               );
               return;
             }
             errorNotificationService.showInfo(
-              'Shared document updated',
-              'Pushed the current local file into the shared document.',
+              t('Shared document updated'),
+              t('Pushed the current local file into the shared document.'),
               { duration: 4000 },
             );
             await localOrigin.refresh();
@@ -1403,8 +1404,8 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
     const adapter = getCollabContentAdapter('code');
     if (!provider || !adapter) {
       errorNotificationService.showError(
-        'Could not save a copy',
-        'The collaborative code exporter is unavailable.',
+        t('Could not save a copy'),
+        t('The collaborative code exporter is unavailable.'),
       );
       return;
     }
@@ -1425,8 +1426,8 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
 
     if (!result.success && !result.cancelled) {
       errorNotificationService.showError(
-        'Could not save a copy',
-        result.error ?? 'The file could not be exported.',
+        t('Could not save a copy'),
+        result.error ?? t('The file could not be exported.'),
       );
     }
   }, [activeConfig.fileExtension, activeConfig.title, fileName]);
@@ -1446,13 +1447,13 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
     return [
       // Trash stays last, after the local-source actions.
       ...treeItems,
-      ...(documentType === 'code' ? [{ label: 'Save a Copy', icon: 'download', disabled: !hasHydrated, onClick: () => { void handleSaveCodeCopy(); } }] : []),
+      ...(documentType === 'code' ? [{ label: t('Save a Copy'), icon: 'download', disabled: !hasHydrated, onClick: () => { void handleSaveCodeCopy(); } }] : []),
       ...(linked ? [
-        { label: 'Open Local Source', icon: 'folder_open', dividerBefore: treeItems.length > 0, disabled: !localOrigin.hasResolvedBinding || busy, onClick: () => { void localOrigin.openLocalSource(); } },
-        { label: 'Update from Local Source', icon: 'upload', disabled: busy, onClick: () => { void handleReuploadFromLocal(); } },
+        { label: t('Open Local Source'), icon: 'folder_open', dividerBefore: treeItems.length > 0, disabled: !localOrigin.hasResolvedBinding || busy, onClick: () => { void localOrigin.openLocalSource(); } },
+        { label: t('Update from Local Source'), icon: 'upload', disabled: busy, onClick: () => { void handleReuploadFromLocal(); } },
       ] : []),
-      { label: linked ? 'Relink Local Source' : 'Link Local Source', icon: 'link', dividerBefore: !linked && treeItems.length > 0, disabled: busy, onClick: () => { void localOrigin.relinkLocalSource(); } },
-      ...(linked ? [{ label: 'Clear Local Source', icon: 'link_off', disabled: busy, onClick: () => { void localOrigin.clearLocalSource(); } }] : []),
+      { label: linked ? t('Relink Local Source') : t('Link Local Source'), icon: 'link', dividerBefore: !linked && treeItems.length > 0, disabled: busy, onClick: () => { void localOrigin.relinkLocalSource(); } },
+      ...(linked ? [{ label: t('Clear Local Source'), icon: 'link_off', disabled: busy, onClick: () => { void localOrigin.clearLocalSource(); } }] : []),
       ...pageItems.filter((item) => item.destructive),
     ];
   }, [documentType, handleSaveCodeCopy, hasHydrated, localOrigin, handleReuploadFromLocal, pageMenuItems]);
@@ -1481,13 +1482,13 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
       if (plaintext === null) throw new Error('This editor cannot export UTF-8 text');
       await window.electronAPI.copyToClipboard(plaintext);
       errorNotificationService.showInfo(
-        'Current document copied',
-        'The complete current document was copied so the unsent edits can be preserved.',
+        t('Current document copied'),
+        t('The complete current document was copied so the unsent edits can be preserved.'),
         { duration: 4000 },
       );
     } catch (error) {
       errorNotificationService.showError(
-        'Could not copy current document',
+        t('Could not copy current document'),
         error instanceof Error ? error.message : String(error),
       );
     }
@@ -1500,10 +1501,10 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
       return;
     }
     const confirmed = await confirm({
-      title: 'Discard local copy?',
-      message: 'This permanently deletes the local replica and its unuploaded edits, then closes the document. This cannot be undone.',
-      confirmLabel: 'Discard and close',
-      cancelLabel: 'Keep local copy',
+      title: t('Discard local copy?'),
+      message: t('This permanently deletes the local replica and its unuploaded edits, then closes the document. This cannot be undone.'),
+      confirmLabel: t('Discard and close'),
+      cancelLabel: t('Keep local copy'),
       destructive: true,
     });
     if (!confirmed) return;
@@ -1514,7 +1515,7 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
       store.set(closeActiveTabRequestAtom, (value) => value + 1);
     } catch (error) {
       errorNotificationService.showError(
-        'Could not discard local copy',
+        t('Could not discard local copy'),
         error instanceof Error ? error.message : String(error),
       );
     }
@@ -1618,7 +1619,7 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
         )}
         {providerEpoch === 0 ? (
           <div className="flex items-center justify-center h-full text-nim-muted">
-            Connecting to document...
+            {t('Connecting to document...')}
           </div>
         ) : documentType === 'markdown' ? (
           // Keyed by providerEpoch: a re-acquisition (HMR, key rotation) must
@@ -1703,7 +1704,7 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
           />
         ) : (
           <div className="flex items-center justify-center h-full text-nim-muted">
-            No editor available for document type: {documentType}
+            {t('No editor available for document type: {{type}}', { type: documentType })}
           </div>
         )}
       </div>

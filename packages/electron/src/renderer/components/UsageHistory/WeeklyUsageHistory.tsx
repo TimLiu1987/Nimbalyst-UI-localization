@@ -8,6 +8,7 @@
  */
 
 import React, { useState } from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import {
   USAGE_WEEK_MS,
@@ -15,6 +16,7 @@ import {
   type UsageWeek,
   type UsageWeekRecord,
 } from '../../../shared/usageHistory';
+import { usageLabel } from '../UsageIndicator/usageLabels';
 
 const VISIBLE_WEEKS = 8;
 const CHART_WIDTH = 200;
@@ -58,14 +60,14 @@ const WeekChart: React.FC<{ label: string; week: UsageWeek }> = ({ label, week }
     <div className="weekly-usage-chart">
       <div className="mb-1 flex items-baseline justify-between text-[11px]">
         <span className="font-medium text-nim">{label}</span>
-        <span className="text-nim-muted">{week.inProgress ? 'This week' : `Ended ${formatDate(resetMs)}`}</span>
+        <span className="text-nim-muted">{week.inProgress ? t('This week') : t('Ended {{date}}', { date: formatDate(resetMs) })}</span>
       </div>
       <svg
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
         preserveAspectRatio="none"
         className="block h-14 w-full rounded bg-nim-tertiary"
         role="img"
-        aria-label={`${label} utilization over the week`}
+        aria-label={t('{{label}} utilization over the week', { label })}
       >
         {/* Even pace: where usage would be if spread evenly across the week */}
         <line
@@ -107,18 +109,18 @@ export const WeeklyUsageHistory: React.FC<{ history: UsageWeekRecord[] | undefin
         className="flex w-full items-center justify-between text-[12px] font-medium text-nim-muted hover:text-nim transition-colors"
         aria-expanded={expanded}
       >
-        <span>Weekly history</span>
+        <span>{t('Weekly history')}</span>
         <MaterialSymbol icon={expanded ? 'expand_less' : 'expand_more'} size={14} />
       </button>
       {expanded && (
         <div className="mt-2 flex flex-col gap-3 select-text">
-          <WeekChart label={selected.meter.label} week={selected.week} />
+          <WeekChart label={usageLabel(selected.meter.label)} week={selected.week} />
           {meters.map(meter => {
             const weeks = showAll ? meter.weeks : meter.weeks.slice(0, VISIBLE_WEEKS);
             return (
               <div key={meter.meter} className="weekly-usage-history-meter">
                 {meters.length > 1 && (
-                  <div className="mb-1 text-[11px] font-medium text-nim">{meter.label}</div>
+                  <div className="mb-1 text-[11px] font-medium text-nim">{usageLabel(meter.label)}</div>
                 )}
                 {weeks.map(week => {
                   const key = weekKey(meter.meter, week);
@@ -129,11 +131,13 @@ export const WeeklyUsageHistory: React.FC<{ history: UsageWeekRecord[] | undefin
                       onClick={() => setSelectedKey(key)}
                       className={`flex w-full items-center gap-2 rounded px-1 -mx-1 text-[11px] leading-5 text-nim-muted ${isSelected ? 'bg-nim-tertiary text-nim' : 'hover:bg-nim-tertiary'}`}
                       title={week.partial
-                        ? `Last reading ${new Date(week.lastSeenAt).toLocaleString()}, before the week ended; the final value may be higher`
-                        : `${week.inProgress ? 'Resets' : 'Week ended'} ${new Date(week.resetsAt).toLocaleString()}`}
+                        ? t('Last reading {{date}}, before the week ended; the final value may be higher', { date: new Date(week.lastSeenAt).toLocaleString() })
+                        : week.inProgress
+                          ? t('Resets {{date}}', { date: new Date(week.resetsAt).toLocaleString() })
+                          : t('Week ended {{date}}', { date: new Date(week.resetsAt).toLocaleString() })}
                     >
                       <span className="w-14 shrink-0 text-left">
-                        {week.inProgress ? 'This week' : formatDate(Date.parse(week.resetsAt))}
+                        {week.inProgress ? t('This week') : formatDate(Date.parse(week.resetsAt))}
                       </span>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-nim-tertiary">
                         <div
@@ -155,11 +159,11 @@ export const WeeklyUsageHistory: React.FC<{ history: UsageWeekRecord[] | undefin
               onClick={() => setShowAll(!showAll)}
               className="self-start text-[11px] text-nim-muted hover:text-nim transition-colors"
             >
-              {showAll ? 'Show fewer' : 'Show all weeks'}
+              {showAll ? t('Show fewer') : t('Show all weeks')}
             </button>
           )}
           <div className="text-[10px] text-nim-faint">
-            Dashed line is an even pace. Dates are when each week reset. Recorded only while Nimbalyst is running.
+            {t('Dashed line is an even pace. Dates are when each week reset. Recorded only while Nimbalyst is running.')}
           </div>
         </div>
       )}

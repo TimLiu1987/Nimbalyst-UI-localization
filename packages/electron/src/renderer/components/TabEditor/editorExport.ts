@@ -6,6 +6,7 @@ import type { LexicalEditor } from 'lexical';
 import type { PageHeaderMenuItem } from '@nimbalyst/collab-client/trackers-ui/page';
 import { $generateHtmlFromNodes } from '@lexical/html';
 import { $convertToEnhancedMarkdownString, copyToClipboard, getEditorTransformers, wrapWithPrintStyles } from '@nimbalyst/runtime';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export function copyEditorAsMarkdown(editor: LexicalEditor): void {
   try {
@@ -43,7 +44,7 @@ export async function exportEditorToPdf(editor: LexicalEditor, fileName: string)
     });
     if (!result.success) {
       console.error('[editorExport] PDF export failed:', result.error);
-      electronAPI.showErrorDialog('Export Failed', `Failed to export PDF: ${result.error}`);
+      electronAPI.showErrorDialog(t('Export Failed'), t('Failed to export PDF: {{error}}', { error: result.error }));
     }
   } catch (error) {
     console.error('[editorExport] Failed to export to PDF:', error);
@@ -54,7 +55,7 @@ export async function exportEditorToPdf(editor: LexicalEditor, fileName: string)
 export function editorExportMenuItems(editor: LexicalEditor | null, fileName: string): PageHeaderMenuItem[] {
   if (!editor) return [];
   return [
-    { id: 'copy-markdown', label: 'Copy as Markdown', icon: 'content_copy', onSelect: () => copyEditorAsMarkdown(editor) },
-    { id: 'export-pdf', label: 'Export to PDF...', icon: 'picture_as_pdf', onSelect: () => { void exportEditorToPdf(editor, fileName); } },
+    { id: 'copy-markdown', label: t('Copy as Markdown'), icon: 'content_copy', onSelect: () => copyEditorAsMarkdown(editor) },
+    { id: 'export-pdf', label: t('Export to PDF...'), icon: 'picture_as_pdf', onSelect: () => { void exportEditorToPdf(editor, fileName); } },
   ];
 }

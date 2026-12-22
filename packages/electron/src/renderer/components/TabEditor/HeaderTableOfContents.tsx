@@ -19,6 +19,7 @@ import {
 import { $getRoot } from 'lexical';
 import { $isHeadingNode } from '@lexical/rich-text';
 import { HeaderIconButton } from '@nimbalyst/collab-client/docs-ui/EditorHeaderBar';
+import { t } from '@nimbalyst/runtime/i18n';
 
 /** The slice of a Lexical editor the table of contents reads. */
 export interface TableOfContentsEditor {
@@ -101,7 +102,7 @@ export const HeaderTableOfContents: React.FC<{ editor: TableOfContentsEditor }> 
     <>
       <HeaderIconButton
         ref={floating.refs.setReference}
-        label="Table of Contents"
+        label={t('Table of Contents')}
         haspopup
         active={open}
         onClick={() => setOpen(!open)}
@@ -147,7 +148,7 @@ export const HeaderTableOfContents: React.FC<{ editor: TableOfContentsEditor }> 
                 })}
               </ul>
             ) : (
-              <div className="toc-empty py-4 px-3 text-center text-[13px] text-[var(--nim-text-muted)]">No headings in document</div>
+              <div className="toc-empty py-4 px-3 text-center text-[13px] text-[var(--nim-text-muted)]">{t('No headings in document')}</div>
             )}
           </div>
         </FloatingPortal>

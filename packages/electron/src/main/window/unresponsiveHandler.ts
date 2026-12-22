@@ -1,4 +1,5 @@
 import { dialog, type BrowserWindow } from 'electron';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface UnresponsiveHandlerOptions {
     /** `message` line for the dialog (differs per window). */
@@ -38,11 +39,11 @@ export function createUnresponsiveHandler(
         try {
             const { response } = await dialog.showMessageBox(window, {
                 type: 'warning',
-                buttons: ['Reload', 'Keep Waiting'],
+                buttons: [t('Reload'), t('Keep Waiting')],
                 defaultId: 0,
                 cancelId: 1,
                 message,
-                detail: 'Would you like to reload the window?'
+                detail: t('Would you like to reload the window?')
             });
 
             const current = getWindow();

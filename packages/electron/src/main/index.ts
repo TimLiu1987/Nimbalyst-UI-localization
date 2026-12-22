@@ -223,6 +223,7 @@ import { createSessionWakeupExecutor } from './services/sessionWakeupExecutor';
 import { createSessionWakeup } from './services/sessionWakeupCreation';
 import { configureUsageLimitAutoResume } from './services/ai/usageLimitAutoResume';
 import { getSettingsService } from './services/SettingsService';
+import { initUiLanguage } from './services/UiLanguageService';
 import { getPendingSubmissionStore, getSessionWakeupsStore, repositoryManager } from './services/RepositoryManager';
 import { recoverPendingSubmissionsOnBoot } from './services/ai/pendingSubmissions';
 import { takeLateAnswersForRunningTurn } from './services/ai/requestUserInputOrphanedAnswer';
@@ -1592,6 +1593,8 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
 
     // Enable lazy Git runner startup on Linux for shell tracking and status reads.
     configureGitRunner();
+
+    initUiLanguage();
 
     // Windows opened from here on are revealed without activating; the app is
     // foregrounded exactly once, after the last of them is on screen.

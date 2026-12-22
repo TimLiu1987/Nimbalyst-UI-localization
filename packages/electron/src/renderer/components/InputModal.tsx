@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface InputModalProps {
   isOpen: boolean;
@@ -17,7 +18,7 @@ export function InputModal({
   placeholder,
   defaultValue = '',
   suffix,
-  confirmLabel = 'Create',
+  confirmLabel = t('Create'),
   onConfirm,
   onCancel
 }: InputModalProps) {
@@ -45,6 +46,8 @@ export function InputModal({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Enter and Escape belong to the IME while it is composing.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Escape') {
       onCancel();
     }
@@ -84,7 +87,7 @@ export function InputModal({
               className="input-modal-button input-modal-cancel nim-btn-secondary px-4 py-1.5 text-sm"
               onClick={onCancel}
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="submit"

@@ -121,6 +121,7 @@ export const documentServices = new Map<string, ElectronDocumentService>();
 // File-system services live in a separate module so the multi-project rail
 // handlers can register/free them without importing this whole module.
 import { fileSystemServices } from './serviceRegistry';
+import { t } from '@nimbalyst/runtime/i18n';
 
 function resolveDocumentServiceForEvent(event: IpcMainEvent | IpcMainInvokeEvent, workspacePath?: string): ElectronDocumentService | null {
     const browserWindow = BrowserWindow.fromWebContents(event.sender);
@@ -582,7 +583,7 @@ export function createWindow(
 
         // Handle unresponsive renderer
         window.webContents.on('unresponsive', createUnresponsiveHandler({
-            message: 'The window is not responding',
+            message: t('The window is not responding'),
             logLabel: '[MAIN]',
             getWindow: () => window
         }));
@@ -609,7 +610,7 @@ export function createWindow(
                     }
                 } else {
                     menuTemplate.push({
-                        label: 'No suggestions',
+                        label: t('No suggestions'),
                         enabled: false
                     });
                 }
@@ -617,7 +618,7 @@ export function createWindow(
                 menuTemplate.push({ type: 'separator' });
 
                 menuTemplate.push({
-                    label: 'Add to Dictionary',
+                    label: t('Add to Dictionary'),
                     click: () => {
                         window.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord);
                     }
@@ -629,21 +630,21 @@ export function createWindow(
             // Standard edit operations when there's editable content
             if (params.isEditable) {
                 menuTemplate.push(
-                    { label: 'Cut', role: 'cut', enabled: params.editFlags.canCut },
-                    { label: 'Copy', role: 'copy', enabled: params.editFlags.canCopy },
-                    { label: 'Paste', role: 'paste', enabled: params.editFlags.canPaste }
+                    { label: t('Cut'), role: 'cut', enabled: params.editFlags.canCut },
+                    { label: t('Copy'), role: 'copy', enabled: params.editFlags.canCopy },
+                    { label: t('Paste'), role: 'paste', enabled: params.editFlags.canPaste }
                 );
 
                 if (params.selectionText) {
                     menuTemplate.push(
                         { type: 'separator' },
-                        { label: 'Select All', role: 'selectAll' }
+                        { label: t('Select All'), role: 'selectAll' }
                     );
                 }
             } else if (params.selectionText) {
                 // Non-editable but has selection - just show copy
                 menuTemplate.push(
-                    { label: 'Copy', role: 'copy' }
+                    { label: t('Copy'), role: 'copy' }
                 );
             }
 

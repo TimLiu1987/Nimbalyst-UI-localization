@@ -1,0 +1,9 @@
+{
+  "Language": "語言",
+  "Follow system language": "跟隨系統語言",
+  "Choose the language of the Nimbalyst interface. Text that has not been translated yet appears in English. Your documents and AI conversations are not affected.": "選擇 Nimbalyst 介面的語言。尚未翻譯的文字會以英文顯示。你的文件和 AI 對話不受影響。",
+  "Reload to apply": "重新載入以套用",
+  "Reloads every open project window. Running agent sessions continue.": "會重新載入所有開啟中的專案視窗。執行中的 Agent 工作階段會繼續。",
+  "{{count}} windows have unsaved changes and did not reload. Save them, then reload again.": "有 {{count}} 個視窗含未儲存的變更，因此沒有重新載入。請先儲存，再重新載入一次。",
+  "Could not change the language": "無法變更語言"
+}

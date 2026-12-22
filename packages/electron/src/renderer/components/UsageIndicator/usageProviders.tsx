@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { ProviderUsageSnapshot, UsageProviderId } from '../../../shared/providerUsage';
 import { CodexUsageExtras } from './CodexUsageExtras';
 import { hasUsageMetersOrError } from '../../store/atoms/providerUsageAtoms';
@@ -40,7 +41,7 @@ export const USAGE_PROVIDER_UI: Record<UsageProviderId, UsageProviderUi> = {
     displayName: 'Claude',
     gutterItemId: 'claude-usage',
     icon: { provider: 'claude-code', className: 'text-amber-500' },
-    statusPage: { label: 'Anthropic Status Page', url: 'https://status.anthropic.com' },
+    statusPage: { label: t('Anthropic Status Page'), url: 'https://status.anthropic.com' },
     isVisible: hasUsageMetersOrError,
   },
   codex: {
@@ -48,7 +49,7 @@ export const USAGE_PROVIDER_UI: Record<UsageProviderId, UsageProviderUi> = {
     displayName: 'Codex',
     gutterItemId: 'codex-usage',
     icon: { provider: 'openai-codex', className: 'text-emerald-500' },
-    statusPage: { label: 'OpenAI Status Page', url: 'https://status.openai.com' },
+    statusPage: { label: t('OpenAI Status Page'), url: 'https://status.openai.com' },
     Extras: CodexUsageExtras,
     isVisible: isCodexUsageVisible,
   },

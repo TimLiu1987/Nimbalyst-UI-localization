@@ -15,6 +15,7 @@ import { HelpTooltip } from '../../help';
 import { SessionAttentionRow } from '../AgenticCoding/SessionAttentionRow';
 import { SessionStatusIndicator } from '../AgenticCoding/SessionListItem';
 import { SessionTranscriptPeek } from '../AgenticCoding/SessionTranscriptPeek';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface AgentSessionsPopoverProps {
   onOpenAgentMode: () => void;
@@ -34,17 +35,17 @@ function clampWidth(width: number): number {
 
 const STATE_STYLES: Record<AttentionState, { label: string; colorClass: string; dotClass: string }> = {
   awaiting: {
-    label: 'Awaiting input',
+    label: t('Awaiting input'),
     colorClass: 'text-nim-warning',
     dotClass: 'bg-[var(--nim-warning)]',
   },
   running: {
-    label: 'Running',
+    label: t('Running'),
     colorClass: 'text-nim-success',
     dotClass: 'bg-[var(--nim-success)]',
   },
   unread: {
-    label: 'Unread',
+    label: t('Unread'),
     colorClass: 'text-nim-primary',
     dotClass: 'bg-[var(--nim-primary)]',
   },
@@ -99,7 +100,7 @@ function AgentSessionAttentionRow({
     }
   }, []);
 
-  const title = session.title || 'Untitled Session';
+  const title = session.title || t('Untitled Session');
 
   return (
     <SessionAttentionRow
@@ -119,8 +120,8 @@ function AgentSessionAttentionRow({
               ? 'bg-nim-tertiary text-nim'
               : 'text-nim-disabled hover:bg-nim-tertiary hover:text-nim-muted'
           }`}
-          title="Preview transcript"
-          aria-label={`Preview transcript for ${title}`}
+          title={t('Preview transcript')}
+          aria-label={t('Preview transcript for {{title}}', { title })}
           aria-pressed={isPeekOpen}
           data-testid={`agent-sessions-peek-${session.id}`}
           onMouseEnter={handlePeekEnter}
@@ -263,7 +264,11 @@ export function AgentSessionsPopover({ onOpenAgentMode }: AgentSessionsPopoverPr
             event.stopPropagation();
             menu.setIsOpen(!menu.isOpen);
           }}
-          aria-label={`${bubble.count} ${STATE_STYLES[bubble.color === 'orange' ? 'awaiting' : bubble.color === 'green' ? 'running' : 'unread'].label.toLowerCase()} session${bubble.count === 1 ? '' : 's'}`}
+          aria-label={bubble.color === 'orange'
+            ? t('{{count}} awaiting input sessions', { count: bubble.count })
+            : bubble.color === 'green'
+              ? t('{{count}} running sessions', { count: bubble.count })
+              : t('{{count}} unread sessions', { count: bubble.count })}
           aria-expanded={menu.isOpen}
           aria-haspopup="menu"
           data-state={bubble.color}
@@ -284,8 +289,8 @@ export function AgentSessionsPopover({ onOpenAgentMode }: AgentSessionsPopoverPr
             data-component="AgentSessionsPopover"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-nim px-3.5 py-2.5">
-              <span className="text-[13px] font-semibold text-nim">Sessions</span>
-              <span className="text-[11px] text-nim-muted">{total} need attention</span>
+              <span className="text-[13px] font-semibold text-nim">{t('Sessions')}</span>
+              <span className="text-[11px] text-nim-muted">{t('{{total}} need attention', { total })}</span>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto pb-1">
@@ -307,7 +312,7 @@ export function AgentSessionsPopover({ onOpenAgentMode }: AgentSessionsPopoverPr
                           onClick={() => groups.unread.forEach((session) => markSessionRead(session.id))}
                           data-testid="agent-sessions-mark-all-read"
                         >
-                          Mark all as read
+                          {t('Mark all as read')}
                         </button>
                       )}
                     </div>
@@ -331,7 +336,7 @@ export function AgentSessionsPopover({ onOpenAgentMode }: AgentSessionsPopoverPr
               className="agent-sessions-popover-resize-handle group absolute inset-y-0 right-0 flex w-2 cursor-col-resize justify-center"
               role="separator"
               aria-orientation="vertical"
-              aria-label="Resize sessions popover"
+              aria-label={t('Resize sessions popover')}
               data-testid="agent-sessions-popover-resize"
               onPointerDown={handleResizeStart}
               onClick={(event) => event.stopPropagation()}

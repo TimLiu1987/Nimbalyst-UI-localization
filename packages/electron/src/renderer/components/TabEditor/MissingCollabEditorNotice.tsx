@@ -10,6 +10,7 @@ import { useSetAtom } from 'jotai';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { extensionMarketplaceInstallRequestAtom } from '../../store/atoms/appCommands';
 import type { CollabEditorAvailability } from './collabEditorAvailability';
+import { t } from '@nimbalyst/runtime/i18n';
 
 interface MissingCollabEditorNoticeProps {
   availability: Exclude<CollabEditorAvailability, { kind: 'ready' }>;
@@ -65,16 +66,16 @@ export const MissingCollabEditorNotice: React.FC<MissingCollabEditorNoticeProps>
 
   const isMissing = availability.kind === 'extension-missing';
   const headline = !extensionId
-    ? `No editor available for document type: ${documentType}`
+    ? t('No editor available for document type: {{type}}', { type: documentType ?? '' })
     : isMissing
-      ? `${name} isn't installed`
-      : `${name} can't open shared documents`;
+      ? t("{{name}} isn't installed", { name: name ?? '' })
+      : t("{{name}} can't open shared documents", { name: name ?? '' });
 
   const detail = !extensionId
-    ? 'This document was shared from an editor this copy of Nimbalyst does not recognize.'
+    ? t('This document was shared from an editor this copy of Nimbalyst does not recognize.')
     : isMissing
-      ? 'This shared document needs that extension to open.'
-      : 'Update the extension to a version that supports collaborative editing.';
+      ? t('This shared document needs that extension to open.')
+      : t('Update the extension to a version that supports collaborative editing.');
 
   return (
     <div className="missing-collab-editor-notice flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-nim-muted">
@@ -94,9 +95,9 @@ export const MissingCollabEditorNotice: React.FC<MissingCollabEditorNoticeProps>
         >
           {listed
             ? isMissing
-              ? `Install ${name}`
-              : `Update ${name}`
-            : 'Open Extension Marketplace'}
+              ? t('Install {{name}}', { name: name ?? '' })
+              : t('Update {{name}}', { name: name ?? '' })
+            : t('Open Extension Marketplace')}
         </button>
       )}
     </div>

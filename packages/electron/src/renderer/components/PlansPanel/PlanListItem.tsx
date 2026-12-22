@@ -4,6 +4,7 @@
 
 import type { JSX } from 'react';
 import React from 'react';
+import { getLocale, t } from '@nimbalyst/runtime/i18n';
 
 export interface PlanData {
   id: string;
@@ -61,18 +62,29 @@ function getPlanTypeIcon(planType?: string): string {
   return icons[planType?.toLowerCase() || ''] || 'description';
 }
 
+// Files store the raw status, so only its display text is translated.
+const STATUS_TEXT: Record<string, string> = {
+  draft: t('draft'),
+  'ready-for-development': t('ready for-development'),
+  'in-development': t('in development'),
+  'in-review': t('in review'),
+  completed: t('completed'),
+  blocked: t('blocked'),
+  rejected: t('rejected'),
+};
+
 function formatDate(date: Date): string {
   const now = new Date();
   const diff = now.getTime() - date.getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor(diff / (1000 * 60 * 60));
 
-  if (hours < 1) return 'now';
-  if (hours < 24) return `${hours}h ago`;
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days}d ago`;
-  if (days < 30) return `${Math.floor(days / 7)}w ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (hours < 1) return t('now');
+  if (hours < 24) return t('{{count}}h ago', { count: hours });
+  if (days === 1) return t('yesterday');
+  if (days < 7) return t('{{count}}d ago', { count: days });
+  if (days < 30) return t('{{count}}w ago', { count: Math.floor(days / 7) });
+  return date.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
 }
 
 export function PlanListItem({ plan, isActive, onClick }: PlanListItemProps): JSX.Element {
@@ -123,7 +135,7 @@ export function PlanListItem({ plan, isActive, onClick }: PlanListItemProps): JS
             borderColor: statusColor
           }}
         >
-          {plan.status.replace('-', ' ')}
+          {STATUS_TEXT[plan.status.toLowerCase()] ?? plan.status.replace('-', ' ')}
         </span>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAtomValue } from 'jotai';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { t } from '@nimbalyst/runtime/i18n';
 import { themeIdAtom } from '@nimbalyst/runtime/store';
 import {
   getAllAvailableThemesAsync,
@@ -111,7 +112,7 @@ export const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({ className 
           ref={setButtonRef}
           className={`theme-toggle-button nav-button relative w-9 h-9 flex items-center justify-center bg-transparent border-none rounded-md text-nim-muted cursor-pointer transition-all duration-150 p-0 hover:bg-nim-tertiary hover:text-nim active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--nim-primary)] focus-visible:outline-offset-2 ${className}`}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Change theme"
+          aria-label={t('Change theme')}
           aria-expanded={isMenuOpen}
           aria-haspopup="menu"
           data-testid="gutter-theme-button"
@@ -128,7 +129,7 @@ export const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({ className 
           {...menu.getFloatingProps()}
           className="theme-menu overflow-y-auto bg-nim-secondary border border-nim rounded-md p-1 min-w-[200px] shadow-lg z-[1000]"
           role="menu"
-          aria-label="Theme selection"
+          aria-label={t('Theme selection')}
         >
           {availableThemes.map(theme => (
             <button

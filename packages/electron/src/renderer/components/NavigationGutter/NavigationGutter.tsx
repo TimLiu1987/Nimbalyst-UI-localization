@@ -54,6 +54,7 @@ import {
 } from './navGutterItems';
 import { prRemoteAtom } from '../../store/atoms/pullRequests';
 import { AgentSessionsPopover } from './AgentSessionsPopover';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export type NavigationMode = 'planning' | 'coding';
 export type SidebarView = 'files' | 'settings';
@@ -370,29 +371,29 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
   // is applied at render time from the saved per-section order.
   const modeItems: GutterItem[] = [
     {
-      id: 'files', section: 'modes', icon: 'account_tree', label: 'Files', hideable: true,
+      id: 'files', section: 'modes', icon: 'account_tree', label: t('Files'), hideable: true,
       render: () => renderModeButton({
         icon: 'account_tree',
-        label: `Files (${getShortcutDisplay(KeyboardShortcuts.view.filesMode)})`,
+        label: `${t('Files')} (${getShortcutDisplay(KeyboardShortcuts.view.filesMode)})`,
         contentMode: 'files', testId: 'files-mode-button',
         onReclick: () => onToggleFilesCollapsed?.(),
       }),
     },
     {
-      id: 'agent', section: 'modes', icon: 'code', label: 'Agent', hideable: true,
+      id: 'agent', section: 'modes', icon: 'code', label: t('Agent'), hideable: true,
       render: () => renderModeButton({
         icon: 'code',
-        label: `Agent (${getShortcutDisplay(KeyboardShortcuts.view.agentMode)})`,
+        label: `${t('Agent')} (${getShortcutDisplay(KeyboardShortcuts.view.agentMode)})`,
         contentMode: 'agent', testId: 'agent-mode-button',
         onReclick: () => onToggleAgentCollapsed?.(),
         overlay: <AgentSessionsPopover onOpenAgentMode={() => onContentModeChange('agent')} />,
       }),
     },
     {
-      id: 'tracker', section: 'modes', icon: 'database', label: 'Tracker', hideable: true,
+      id: 'tracker', section: 'modes', icon: 'database', label: t('Tracker'), hideable: true,
       render: () => renderModeButton({
         icon: 'database',
-        label: `Tracker (${getShortcutDisplay(KeyboardShortcuts.view.trackerMode)})`,
+        label: `${t('Tracker')} (${getShortcutDisplay(KeyboardShortcuts.view.trackerMode)})`,
         contentMode: 'tracker', testId: 'tracker-mode-button',
         onReclick: () => onToggleTrackerCollapsed?.(),
       }),
@@ -406,10 +407,10 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
       }),
     }] : []),
     ...(pagesAvailable ? [{
-      id: 'collab', section: 'modes' as GutterSection, icon: 'public', label: 'Wiki', hideable: true,
+      id: 'collab', section: 'modes' as GutterSection, icon: 'public', label: t('Wiki'), hideable: true,
       render: () => renderModeButton({
         icon: 'public',
-        label: `Wiki (${getShortcutDisplay(KeyboardShortcuts.view.collabMode)})`,
+        label: `${t('Wiki')} (${getShortcutDisplay(KeyboardShortcuts.view.collabMode)})`,
         contentMode: 'collab', testId: 'collab-mode-button',
         onReclick: () => onToggleCollabCollapsed?.(),
         decoration: <AlphaBadge size="dot" className="absolute top-0 right-0.5 pointer-events-none" />,
@@ -418,11 +419,11 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
     // Org mode is gated on the project actually belonging to an organization,
     // the same rule Shared Docs uses. Without one there is no inbox to show.
     ...(ORG_MODE_GUTTER_BUTTON_ENABLED && projectOrg ? [{
-      id: 'org', section: 'modes' as GutterSection, icon: 'forum', label: 'Organization', hideable: true,
+      id: 'org', section: 'modes' as GutterSection, icon: 'forum', label: t('Organization'), hideable: true,
       render: () => renderModeButton({
         icon: 'forum',
-        label: `Organization (${getShortcutDisplay(KeyboardShortcuts.view.orgMode)})${
-          projectOrgUnread > 0 ? `, ${projectOrgUnread} unread` : ''
+        label: `${t('Organization')} (${getShortcutDisplay(KeyboardShortcuts.view.orgMode)})${
+          projectOrgUnread > 0 ? t(', {{count}} unread', { count: projectOrgUnread }) : ''
         }`,
         contentMode: 'org', testId: 'org-mode-button',
         onReclick: () => onToggleOrgCollapsed?.(),
@@ -463,13 +464,13 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
         render: () => renderExtensionPanelButton(panel),
       })),
     ...(isTerminalAvailable ? [{
-      id: 'terminal', section: 'panels' as GutterSection, icon: 'terminal', label: 'Terminal', hideable: true,
+      id: 'terminal', section: 'panels' as GutterSection, icon: 'terminal', label: t('Terminal'), hideable: true,
       render: () => (
         <HelpTooltip testId="terminal-panel-button" placement="right">
           <button
             className={navBtnClass(!!terminalPanelVisible)}
             onClick={() => onToggleTerminalPanel?.()}
-            aria-label="Terminal (Ctrl+`)"
+            aria-label={t('Terminal (Ctrl+`)')}
             data-testid="terminal-panel-button"
           >
             <MaterialSymbol icon="terminal" size={20} fill={!!terminalPanelVisible} />
@@ -485,27 +486,27 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
 
   const indicatorItems: GutterItem[] = [
     {
-      id: 'voice-mode', section: 'indicators', icon: 'mic', label: 'Voice Mode', hideable: true,
+      id: 'voice-mode', section: 'indicators', icon: 'mic', label: t('Voice Mode'), hideable: true,
       render: () => <VoiceModeButton workspacePath={workspacePath} />,
     },
     {
-      id: 'claude-usage', section: 'indicators', icon: 'speed', label: 'Claude Usage', hideable: true, scope: 'app',
+      id: 'claude-usage', section: 'indicators', icon: 'speed', label: t('Claude Usage'), hideable: true, scope: 'app',
       render: () => <UsageIndicator provider="claude" />,
     },
     {
-      id: 'codex-usage', section: 'indicators', icon: 'speed', label: 'Codex Usage', hideable: true, scope: 'app',
+      id: 'codex-usage', section: 'indicators', icon: 'speed', label: t('Codex Usage'), hideable: true, scope: 'app',
       render: () => <UsageIndicator provider="codex" />,
     },
     {
-      id: 'gemini-usage', section: 'indicators', icon: 'gemini', label: 'Gemini Usage', hideable: true, scope: 'app',
+      id: 'gemini-usage', section: 'indicators', icon: 'gemini', label: t('Gemini Usage'), hideable: true, scope: 'app',
       render: () => <UsageIndicator provider="gemini" />,
     },
     {
-      id: 'extension-dev', section: 'indicators', icon: 'extension', label: 'Extension Dev', hideable: true, scope: 'app',
+      id: 'extension-dev', section: 'indicators', icon: 'extension', label: t('Extension Dev'), hideable: true, scope: 'app',
       render: () => <ExtensionDevIndicator onOpenSettings={onOpenSettings} />,
     },
     {
-      id: 'trust-indicator', section: 'indicators', icon: 'verified_user', label: 'Permissions', hideable: true,
+      id: 'trust-indicator', section: 'indicators', icon: 'verified_user', label: t('Permissions'), hideable: true,
       render: () => (
         <TrustIndicator
           workspacePath={workspacePath}
@@ -515,17 +516,17 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
       ),
     },
     {
-      id: 'theme-toggle', section: 'indicators', icon: 'dark_mode', label: 'Theme Toggle', hideable: true, scope: 'app',
+      id: 'theme-toggle', section: 'indicators', icon: 'dark_mode', label: t('Theme Toggle'), hideable: true, scope: 'app',
       render: () => <ThemeToggleButton />,
     },
     {
-      id: 'feedback', section: 'indicators', icon: 'feedback', label: 'Feedback', hideable: true, scope: 'app',
+      id: 'feedback', section: 'indicators', icon: 'feedback', label: t('Feedback'), hideable: true, scope: 'app',
       render: () => (
         <HelpTooltip testId="gutter-feedback-button" placement="right">
           <button
             className={`nimbalyst-feedback-button ${NAV_BTN_BASE} bg-transparent text-nim-muted hover:bg-nim-tertiary hover:text-nim`}
             onClick={() => onOpenFeedback?.()}
-            aria-label="Send Feedback"
+            aria-label={t('Send Feedback')}
             data-testid="gutter-feedback-button"
           >
             <MaterialSymbol icon="feedback" size={20} />
@@ -639,10 +640,10 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
           onClick={() => setUserMenuOpen(!userMenuOpen)}
           aria-label={
             needsSignIn
-              ? 'User menu (signed out -- sync requires sign in)'
+              ? t('User menu (signed out -- sync requires sign in)')
               : syncSummary?.needsAttention
-                ? `User menu (sync: ${syncSummary.detail})`
-                : 'User menu'
+                ? t('User menu (sync: {{status}})', { status: syncSummary.detail })
+                : t('User menu')
           }
           aria-expanded={userMenuOpen}
           data-signed-in={isSignedIn === null ? undefined : isSignedIn}

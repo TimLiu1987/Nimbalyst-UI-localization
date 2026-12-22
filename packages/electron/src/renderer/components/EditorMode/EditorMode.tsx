@@ -52,6 +52,7 @@ import { refreshFileTree } from '../../store/listeners/fileTreeListeners';
 import { bindActiveFileToTabs } from '../../store/atoms/fileTree';
 import { requestConfirmation } from '../../dialogs/requestConfirmation';
 import { openFileAsWikiPage } from '../../utils/agentEditedPage';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export interface EditorModeRef {
   closeActiveTab: () => void;
@@ -404,11 +405,11 @@ const EditorMode = forwardRef<EditorModeRef, EditorModeProps>(function EditorMod
 
     if (isCollabUri(tab.filePath) && hasCollabUnsyncedChanges(collabStatus)) {
       const confirmed = await requestConfirmation({
-        title: 'Close document?',
+        title: t('Close document?'),
         message: collabStatus === 'replaying'
-          ? 'This collaborative document is still replaying local changes to the server. Close it anyway?'
-          : 'This collaborative document still has local changes that have not been confirmed by the server. Close it anyway?',
-        confirmLabel: 'Close Anyway',
+          ? t('This collaborative document is still replaying local changes to the server. Close it anyway?')
+          : t('This collaborative document still has local changes that have not been confirmed by the server. Close it anyway?'),
+        confirmLabel: t('Close Anyway'),
         destructive: true,
       });
       if (!confirmed) {
@@ -1389,7 +1390,7 @@ const EditorMode = forwardRef<EditorModeRef, EditorModeProps>(function EditorMod
               className="editor-mode-sidebar-resize-handle w-1 cursor-col-resize shrink-0 relative z-10 bg-nim-secondary"
               data-testid="editor-mode-sidebar-resize-handle"
               role="separator"
-              aria-label="Resize file sidebar"
+              aria-label={t('Resize file sidebar')}
               aria-orientation="vertical"
             >
               <div
@@ -1463,7 +1464,7 @@ const EditorMode = forwardRef<EditorModeRef, EditorModeProps>(function EditorMod
             style={{ display: 'flex', flex: 1 }}
           >
             <WorkspaceWelcome
-              workspaceName={workspaceName || 'Open a file to get started'}
+              workspaceName={workspaceName || t('Open a file to get started')}
               workspacePath={workspacePath}
               hasWorkspace={true}
               onNewFile={handleWelcomeNewFile}

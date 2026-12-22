@@ -12,6 +12,7 @@ import {
 } from '@nimbalyst/runtime/plugins/TrackerPlugin/documentHeader/DocumentHeaderRegistry';
 import { frontmatterStatusBadge } from '@nimbalyst/runtime/plugins/FrontmatterPlugin/frontmatterPresence';
 import { setPageInfoPanelOpen } from './pageInfoPanelState';
+import { t } from '@nimbalyst/runtime/i18n';
 
 export const PAGE_STATUS_CHIP_PROVIDER_ID = 'page-status-chip';
 
@@ -28,10 +29,10 @@ export function PageStatusChip({ filePath, getContent, contentVersion }: Documen
           ? 'border-red-500/40 bg-red-500/10 text-red-500'
           : 'border-nim-warning bg-nim-warning-subtle text-nim-warning'}`}
         onClick={() => setPageInfoPanelOpen(true)}
-        title="Open Page info"
+        title={t('Open Page info')}
         data-testid="page-status-chip"
       >
-        {invalid ? 'Invalid frontmatter' : badge.status}
+        {invalid ? t('Invalid frontmatter') : badge.status}
       </button>
     </div>
   );
