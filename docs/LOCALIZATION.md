@@ -54,6 +54,8 @@ tRich('{{session}} edited {{file}}', { session: <b>{title}</b> }, { file }); // 
 
 The locale is fixed for the life of a window, so `t()` works at module level and components do not subscribe to it. The main process resolves `app.language` at startup (`UiLanguageService.ts`). Preload reads it synchronously and exposes it as a page global, which the i18n module reads when it first evaluates. Changing the language saves the setting, and **Reload to apply** switches the main process and reloads the project windows. A window with unsaved changes refuses the reload, and the page asks for them to be saved.
 
+The browser console has no language setting and always shows English. Its build (`packages/collab-bundle/vite.config.ts`) replaces the i18n module with `englishOnly.ts`, which keeps i18next and the translations out of the page's startup download. To support another language there, load its messages on demand instead of importing them all.
+
 ## Coverage
 
 Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, Quick Open, the history, share and feedback dialogs, and everyday editing in the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties). Not yet: the application menu, most Settings pages, the Markdown editor's advanced blocks (action buttons, decisions, run sheets, charts, 2x2 charts, embeds, transclusions, code excerpts, citations, page marks), comments and tracker links, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.

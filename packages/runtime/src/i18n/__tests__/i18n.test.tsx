@@ -2,8 +2,10 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getLocale, resolveLocale, setLocale, t } from '../index';
+import * as englishOnly from '../englishOnly';
+import { getLocale, resolveLocale, setLocale, t, type TranslateValues } from '../index';
 import { LOCALE_GLOBAL } from '../localeGlobal';
+import plurals from '../locales/en/plurals.json';
 import { tRich } from '../rich';
 
 afterEach(() => setLocale('en'));
@@ -42,6 +44,36 @@ describe('t', () => {
     vi.unstubAllGlobals();
     expect(fresh.getLocale()).toBe('zh-TW');
     expect(getLocale()).toBe('en');
+  });
+});
+
+describe('englishOnly', () => {
+  it('gives the same English as the full module', () => {
+    const sources = [
+      ...Object.keys(plurals).flatMap((key) => [key, key.replace(/_[a-z]+$/, '')]),
+      'Text',
+      'Delete {{name}}?',
+      '{{ name }} and {{name}} of {{count}}',
+      'Not listed: {{count}} files',
+    ];
+    const names = [...new Set(sources.flatMap((source) =>
+      [...source.matchAll(/\{\{(.+?)\}\}/g)].map((match) => match[1].trim())))].filter((name) => name !== 'count');
+    const fills = ['a.md', '', 0, '{{count}}', "$&$'<b>&", '$t(Text)'].map((value) =>
+      Object.fromEntries(names.map((name) => [name, value])));
+    // `one` and `other` are plural forms, which a context must not be taken for.
+    const contexts: TranslateValues[] = [{}, { context: '' }, { context: 'color' }, { context: 'one' }, { context: 'other' }];
+    const counts: TranslateValues[] = [{}, ...[0, 1, 2, -1, 1.5, 1000, '1'].map((count) => ({ count }))];
+
+    const differences = sources.flatMap((source) => [{}, ...fills].flatMap((fill) =>
+      contexts.flatMap((context) => counts.flatMap((count) => {
+        const values = { ...fill, ...context, ...count };
+        const expected = t(source, values);
+        const actual = englishOnly.t(source, values);
+        return actual === expected ? [] : [{ source, values, expected, actual }];
+      }))));
+    expect(differences.slice(0, 5)).toEqual([]);
+    expect(englishOnly.t('Retry')).toBe(t('Retry'));
+    expect(englishOnly.getLocale()).toBe(getLocale());
   });
 });
 

@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 const repoRoot = resolve(import.meta.dirname, '../..').replaceAll('\\', '/');
 const runtimeSource = fileURLToPath(new URL('../runtime/src', import.meta.url));
 const collabClientSource = fileURLToPath(new URL('../collab-client/src', import.meta.url));
+const runtimeI18n = resolve(runtimeSource, 'i18n').replaceAll('\\', '/');
 const emptyBrowserModule = '\0nimbalyst-empty-browser-module';
 const excludedDesktopPlugin = '\0nimbalyst-excluded-desktop-plugin';
 
@@ -23,6 +24,12 @@ const excludedDesktopPlugin = '\0nimbalyst-excluded-desktop-plugin';
  * same widths as desktop — dropping it left web users without the block handle
  * that desktop has. The plugin itself is pure DOM/Lexical, and Editor.tsx
  * already gates it behind the shared `isSmallWidthViewport` check.
+ *
+ * The browser console has no language setting and always shows English, so
+ * runtime's i18n module resolves to its English-only twin. The full module
+ * carries i18next and every translation into the eager editor graph. The match
+ * is on the resolved file because importers reach it by relative path, by
+ * `@nimbalyst/runtime/i18n`, and from `./rich` as `./index`.
  *
  * The iOS-only IIFE output and crossorigin/module-script rewriting are
  * intentionally absent. They compensate for WKWebView's file:// null origin;
@@ -55,6 +62,18 @@ function browserHostWorkarounds(): Plugin[] {
       load(id) {
         return id === excludedDesktopPlugin
           ? 'export default function ExcludedDesktopPlugin() { return null; }'
+          : null;
+      },
+    },
+    {
+      name: 'use-english-only-i18n',
+      enforce: 'pre',
+      async resolveId(source, importer, options) {
+        const fromI18n = importer?.replaceAll('\\', '/').startsWith(`${runtimeI18n}/`) ?? false;
+        if (!fromI18n && !source.includes('i18n')) return null;
+        const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+        return resolved?.id.replaceAll('\\', '/') === `${runtimeI18n}/index.ts`
+          ? `${runtimeI18n}/englishOnly.ts`
           : null;
       },
     },
