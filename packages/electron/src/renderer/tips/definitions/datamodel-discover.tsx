@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -26,11 +27,11 @@ export const datamodelDiscoverTip: TipDefinition = {
   },
   content: {
     icon: SchemaIcon,
-    title: 'See your schema as a diagram',
-    body: 'A **.prisma** schema opens as a live entity diagram. The agent edits it like any source file and the diagram follows.',
+    title: t('See your schema as a diagram'),
+    body: t('A **.prisma** schema opens as a live entity diagram. The agent edits it like any source file and the diagram follows.'),
     action: {
-      label: 'Ask for a data model',
-      insertPrompt: 'Create a data model for ',
+      label: t('Ask for a data model'),
+      insertPrompt: t('Create a data model for '),
     },
   },
 };

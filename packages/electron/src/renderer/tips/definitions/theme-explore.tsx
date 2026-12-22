@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { store } from '@nimbalyst/runtime/store';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
@@ -22,10 +23,10 @@ export const themeExploreTip: TipDefinition = {
   },
   content: {
     icon: PaletteIcon,
-    title: 'Try a different theme',
-    body: 'You have been back a few times without changing the look of the app. **Themes** are already built in, and the settings panel shows the full set at once.',
+    title: t('Try a different theme'),
+    body: t('You have been back a few times without changing the look of the app. **Themes** are already built in, and the settings panel shows the full set at once.'),
     action: {
-      label: 'Open Themes',
+      label: t('Open Themes'),
       onClick: () => {
         store.set(openSettingsCommandAtom, {
           category: 'themes',

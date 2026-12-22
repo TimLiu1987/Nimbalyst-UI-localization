@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { store } from '@nimbalyst/runtime/store';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
@@ -23,10 +24,10 @@ export const trackerModeTip: TipDefinition = {
   },
   content: {
     icon: TrackerIcon,
-    title: 'Track work alongside your sessions',
-    body: '**Tracker** keeps this project\'s bugs, tasks and decisions in one place. Agents can file and update items as they work, and each item links to the sessions that touched it.',
+    title: t('Track work alongside your sessions'),
+    body: t('**Tracker** keeps this project\'s bugs, tasks and decisions in one place. Agents can file and update items as they work, and each item links to the sessions that touched it.'),
     action: {
-      label: 'Open Tracker',
+      label: t('Open Tracker'),
       onClick: () => {
         store.set(setWindowModeAtom, 'tracker');
       },

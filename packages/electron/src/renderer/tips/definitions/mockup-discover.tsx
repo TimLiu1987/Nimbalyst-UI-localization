@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -27,11 +28,11 @@ export const mockupDiscoverTip: TipDefinition = {
   },
   content: {
     icon: MockupIcon,
-    title: 'See a screen before it is built',
-    body: 'Ask for a **mockup** and the agent draws the screen as a live page in a **.mockup.html** file. Annotate it and ask for changes before any real code is written.',
+    title: t('See a screen before it is built'),
+    body: t('Ask for a **mockup** and the agent draws the screen as a live page in a **.mockup.html** file. Annotate it and ask for changes before any real code is written.'),
     action: {
-      label: 'Ask for a mockup',
-      insertPrompt: 'Create a mockup for ',
+      label: t('Ask for a mockup'),
+      insertPrompt: t('Create a mockup for '),
       variant: 'primary',
     },
   },

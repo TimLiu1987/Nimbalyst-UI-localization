@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -27,10 +28,10 @@ export const sessionCleanupTip: TipDefinition = {
   },
   content: {
     icon: CleanupIcon,
-    title: 'Let your agent tidy the Sessions board',
-    body: 'Your Sessions board is filling up. Your agent can **clean it up**: fixing each session\'s phase, marking finished work **complete**, and flagging old sessions to archive.',
+    title: t('Let your agent tidy the Sessions board'),
+    body: t('Your Sessions board is filling up. Your agent can **clean it up**: fixing each session\'s phase, marking finished work **complete**, and flagging old sessions to archive.'),
     action: {
-      label: 'Clean up my sessions',
+      label: t('Clean up my sessions'),
       // Extension commands only resolve under their plugin namespace. Version
       // 2 corrects the bare `/session-cleanup`, which did nothing for users.
       insertPrompt: '/planning:session-cleanup ',

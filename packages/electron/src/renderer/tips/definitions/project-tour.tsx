@@ -6,6 +6,7 @@
  * project that has files in it.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -29,12 +30,12 @@ export const projectTourTip: TipDefinition = {
   },
   content: {
     icon: TourIcon,
-    title: 'Start with a tour of this project',
-    body: 'A good first prompt: have the agent read this project and explain **what it is**, **how it is organized** and **where to start**.',
+    title: t('Start with a tour of this project'),
+    body: t('A good first prompt: have the agent read this project and explain **what it is**, **how it is organized** and **where to start**.'),
     action: {
-      label: 'Ask for a tour',
+      label: t('Ask for a tour'),
       insertPrompt:
-        'Give me a tour of this project: what it is, how it is organized, and where I should start. Do not change any files.',
+        t('Give me a tour of this project: what it is, how it is organized, and where I should start. Do not change any files.'),
       variant: 'primary',
     },
   },

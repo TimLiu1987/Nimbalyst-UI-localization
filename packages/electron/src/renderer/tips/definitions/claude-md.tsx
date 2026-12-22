@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -27,7 +28,7 @@ export const claudeMdTip: TipDefinition = {
   },
   content: {
     icon: RulesIcon,
-    title: 'Set standing instructions in CLAUDE.md',
-    body: 'Put a **CLAUDE.md** at the project root with your conventions, preferred tools and tone. Every Claude session in this project loads it, so you only write it once.',
+    title: t('Set standing instructions in CLAUDE.md'),
+    body: t('Put a **CLAUDE.md** at the project root with your conventions, preferred tools and tone. Every Claude session in this project loads it, so you only write it once.'),
   },
 };

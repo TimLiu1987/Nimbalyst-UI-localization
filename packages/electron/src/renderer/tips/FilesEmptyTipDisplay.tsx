@@ -1,6 +1,7 @@
 import { track } from '../analytics/track';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { FeatureUsageRecord } from '../../shared/featureUsage';
 import { worktreesFeatureAvailableAtom } from '../store/atoms/appSettings';
 import { walkthroughStateAtom } from '../walkthroughs/atoms';
@@ -182,15 +183,15 @@ export function FilesEmptyTipDisplay({
       {eligibleTips.length > 1 && (
         <button
           type="button"
-          className="files-empty-tip-next text-[13px] text-nim-faint bg-transparent border-none cursor-pointer font-[inherit] transition-colors duration-150 hover:text-nim-muted hover:underline"
+          className="files-empty-tip-next whitespace-nowrap text-[13px] text-nim-faint bg-transparent border-none cursor-pointer font-[inherit] transition-colors duration-150 hover:text-nim-muted hover:underline"
           onClick={handleNext}
         >
-          Next tip
+          {t('Next tip')}
         </button>
       )}
       <button
         type="button"
-        className="files-empty-tip-all text-[13px] text-nim-faint bg-transparent border-none cursor-pointer font-[inherit] transition-colors duration-150 hover:text-nim-muted hover:underline"
+        className="files-empty-tip-all whitespace-nowrap text-[13px] text-nim-faint bg-transparent border-none cursor-pointer font-[inherit] transition-colors duration-150 hover:text-nim-muted hover:underline"
         onClick={() => {
           track('tip_all_tips_opened', {
             from_tip_id: activeTip.id,
@@ -199,7 +200,7 @@ export function FilesEmptyTipDisplay({
           setShowAllTipsDialog(true);
         }}
       >
-        All tips
+        {t('All tips')}
       </button>
     </>
   );

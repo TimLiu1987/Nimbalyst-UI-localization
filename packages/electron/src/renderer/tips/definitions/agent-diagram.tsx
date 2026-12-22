@@ -13,6 +13,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -34,11 +35,11 @@ export const agentDiagramTip: TipDefinition = {
   },
   content: {
     icon: DiagramIcon,
-    title: 'Let the agent draw the diagram',
-    body: 'The agent has never drawn a diagram for you. Ask it to sketch an architecture or a flow and it will build the Excalidraw diagram directly through its tools.',
+    title: t('Let the agent draw the diagram'),
+    body: t('The agent has never drawn a diagram for you. Ask it to sketch an architecture or a flow and it will build the Excalidraw diagram directly through its tools.'),
     action: {
-      label: 'Ask the agent to diagram',
-      insertPrompt: 'Create an Excalidraw diagram of ',
+      label: t('Ask the agent to diagram'),
+      insertPrompt: t('Create an Excalidraw diagram of '),
     },
   },
 };

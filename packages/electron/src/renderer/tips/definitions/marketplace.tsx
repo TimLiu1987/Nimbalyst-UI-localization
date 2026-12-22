@@ -6,6 +6,7 @@
  * step rather than one click on a tip card.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { store } from '@nimbalyst/runtime/store';
@@ -28,10 +29,10 @@ export const marketplaceTip: TipDefinition = {
   },
   content: {
     icon: StoreIcon,
-    title: 'Add more editors from the marketplace',
-    body: 'The marketplace has editors the agent can drive that are not installed yet: **mind maps**, **slide decks**, **Jupyter notebooks** and more.',
+    title: t('Add more editors from the marketplace'),
+    body: t('The marketplace has editors the agent can drive that are not installed yet: **mind maps**, **slide decks**, **Jupyter notebooks** and more.'),
     action: {
-      label: 'Browse the marketplace',
+      label: t('Browse the marketplace'),
       onClick: () => {
         store.set(openSettingsCommandAtom, { category: 'marketplace', timestamp: Date.now() });
       },

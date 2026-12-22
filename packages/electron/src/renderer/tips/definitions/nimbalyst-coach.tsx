@@ -14,6 +14,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -37,10 +38,10 @@ export const nimbalystCoachTip: TipDefinition = {
   },
   content: {
     icon: CoachIcon,
-    title: 'Find out what you are missing',
-    body: 'Your agent can read this project and your recent sessions and tell you what would make them go better -- **extensions** that match your files, features you have not touched, and **instructions** worth adding so every future session starts smarter.',
+    title: t('Find out what you are missing'),
+    body: t('Your agent can read this project and your recent sessions and tell you what would make them go better -- **extensions** that match your files, features you have not touched, and **instructions** worth adding so every future session starts smarter.'),
     action: {
-      label: 'Show me',
+      label: t('Show me'),
       // Drops the command into the composer (claude-code sessions only).
       // Extension commands are namespaced by their plugin, so the name the
       // user actually types is `/planning:nimbalyst-coach` -- the bare form

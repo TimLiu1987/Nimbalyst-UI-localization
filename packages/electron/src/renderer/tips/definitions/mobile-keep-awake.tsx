@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { store } from '@nimbalyst/runtime/store';
 import { syncConfigAtom, setSyncConfigAtom } from '../../store/atoms/appSettings';
 import { openSettingsCommandAtom } from '../../store/atoms/settingsNavigation';
@@ -47,10 +48,10 @@ export const mobileKeepAwakeTip: TipDefinition = {
   },
   content: {
     icon: PowerIcon,
-    title: 'Keep your computer awake for mobile prompts',
-    body: 'Your computer going to sleep will disconnect mobile sync. Enable keep-awake while plugged in to prevent this.',
+    title: t('Keep your computer awake for mobile prompts'),
+    body: t('Your computer going to sleep will disconnect mobile sync. Enable keep-awake while plugged in to prevent this.'),
     action: {
-      label: 'Enable Keep-Awake',
+      label: t('Enable Keep-Awake'),
       onClick: () => {
         window.electronAPI.invoke('sync:set-prevent-sleep', 'pluggedIn');
         // Update local atom so the condition immediately reflects the change
@@ -60,7 +61,7 @@ export const mobileKeepAwakeTip: TipDefinition = {
       variant: 'primary',
     },
     secondaryAction: {
-      label: 'Mobile App Settings',
+      label: t('Mobile App Settings'),
       onClick: () => {
         store.set(openSettingsCommandAtom, { category: 'mobile-app', scope: 'application', timestamp: Date.now() });
       },

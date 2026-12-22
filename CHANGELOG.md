@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The application menu (except Developer), the menu of the menu bar or system tray icon, the window frame, Files mode (file sidebar, tabs and editor header), Quick Open, the history, share, sign-in and feedback dialogs, and the Markdown editor are translated so far, including its advanced blocks (buttons, decisions, run sheets, charts, embeds, citations and more) and comments. The rest stays in English. The menus switch as soon as you apply a language. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
+- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The application menu (except Developer), the menu of the menu bar or system tray icon, the tip cards, the window frame, Files mode (file sidebar, tabs and editor header), Quick Open, the history, share, sign-in and feedback dialogs, and the Markdown editor are translated so far, including its advanced blocks (buttons, decisions, run sheets, charts, embeds, citations and more) and comments. The rest stays in English. The menus switch as soon as you apply a language. A prompt that a tip card puts in the message box is in the language you chose. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pressing Enter or Esc while choosing a word in a Chinese, Japanese or Korean input method no longer opens a file from Quick Open or closes the dialog. In the Markdown editor, it no longer submits or closes the fields for links, tab names, callout titles, find and replace, document properties, new item titles on buttons, finding reasons, chart titles and comments
 - Typing / near the bottom of the window no longer squeezes the slash menu into a thin strip
 - The drop-down in **Insert Columns Layout** is readable in the dark theme
+- Tip card buttons move to a second line in a narrow panel instead of being squeezed
 - The search box on the Trackers tab of Quick Open now says it searches trackers instead of files
 
 ### Removed

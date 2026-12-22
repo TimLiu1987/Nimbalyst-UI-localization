@@ -5,6 +5,7 @@
  * list no longer shows what is in flight.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { store } from '@nimbalyst/runtime/store';
@@ -29,10 +30,10 @@ export const sessionsBoardTip: TipDefinition = {
   },
   content: {
     icon: BoardIcon,
-    title: 'See every session on one board',
-    body: `**${shortcut}** lays your sessions out as cards grouped by phase: planning, implementing, validating, complete.`,
+    title: t('See every session on one board'),
+    body: t('**{{shortcut}}** lays your sessions out as cards grouped by phase: planning, implementing, validating, complete.', { shortcut }),
     action: {
-      label: 'Open the board',
+      label: t('Open the board'),
       onClick: () => {
         store.set(setWindowModeAtom, 'agent');
         store.set(setViewModeAtom, 'kanban');

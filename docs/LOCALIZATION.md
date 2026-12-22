@@ -25,6 +25,7 @@ Then run `pnpm check:i18n --missing`. The code editor (Monaco) ships its own tra
 | `markdown.json` | Markdown editor: toolbars, slash menu, links, tables, blocks, find and replace, properties |
 | `native.json` | Application and tray menus, native context menu, file dialogs, main-process file errors |
 | `settings.json` | The Language page |
+| `tips.json` | Tip cards and the All Tips dialog |
 
 `pnpm check:i18n` fails on entries whose English text no longer exists, on wrong placeholders, and on keys defined twice. Missing translations never fail.
 
@@ -49,6 +50,7 @@ tRich('{{session}} edited {{file}}', { session: <b>{title}</b> }, { file }); // 
 - In the main process, call `t()` when a menu or dialog is built, never at module level: modules load before `initUiLanguage()` and stay loaded when the language changes. Text that stays on screen, such as a menu, is rebuilt from `onUiLanguageApplied` (`uiLanguageEvents.ts`).
 - Format dates with `toLocaleDateString(getLocale(), ...)`.
 - What the Markdown editor writes stays in English: default block content such as `Tab 1`, and exported or copied HTML. Modules that load headless (`*NodeCore.ts`, `*Transformer.ts`, `headlessBodyNodes.ts`, `headlessBodyTransformers.ts` and what they import) must not import i18n; pass the text in from the editor, as `CalloutExtension` and `setPageMarkLabels` do.
+- A prompt a tip puts in the user's composer is translated, so the agent answers in the user's language. One the user types on from ends with `：` in Chinese. Slash commands stay as they are.
 - A searchable menu with translated labels also matches the English ones, through its keywords.
 - A text input that acts on Enter or Escape must ignore keys while `event.nativeEvent.isComposing`, or confirming a candidate in a Chinese, Japanese or Korean input method submits the field.
 
@@ -60,4 +62,4 @@ The browser console has no language setting and always shows English. Its build 
 
 ## Coverage
 
-Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, tips and walkthroughs, and extensions.
+Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, the tip cards, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, walkthroughs and hover help, and extensions.

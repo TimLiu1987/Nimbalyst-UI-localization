@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import type { TipDefinition } from '../types';
 
@@ -15,7 +16,7 @@ export const filesAgentContextTip: TipDefinition = {
   },
   content: {
     icon: AgentContextIcon,
-    title: 'The agent understands your open file',
-    body: 'Open a file, then ask the agent to **explain, revise, or extend it**. The active file is included as context automatically.',
+    title: t('The agent understands your open file'),
+    body: t('Open a file, then ask the agent to **explain, revise, or extend it**. The active file is included as context automatically.'),
   },
 };

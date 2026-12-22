@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardShortcuts';
@@ -27,7 +28,7 @@ export const contentSearchTip: TipDefinition = {
   },
   content: {
     icon: SearchIcon,
-    title: 'Search inside every file',
-    body: `**${shortcut}** runs a regex search across the project. Results group by file, and opening one lands on its first match.`,
+    title: t('Search inside every file'),
+    body: t('**{{shortcut}}** runs a regex search across the project. Results group by file, and opening one lands on its first match.', { shortcut }),
   },
 };

@@ -9,6 +9,7 @@
  * a review.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { store } from '@nimbalyst/runtime/store';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
@@ -33,11 +34,11 @@ export const commitProposalTip: TipDefinition = {
   },
   content: {
     icon: CommitIcon,
-    title: 'Let the agent propose the commit',
-    body: 'Ask the agent to commit and it puts a **proposal** in the transcript: the files and a message. You review both before it commits.',
+    title: t('Let the agent propose the commit'),
+    body: t('Ask the agent to commit and it puts a **proposal** in the transcript: the files and a message. You review both before it commits.'),
     action: {
-      label: 'Propose a commit',
-      insertPrompt: 'Look at my uncommitted changes and propose a commit.',
+      label: t('Propose a commit'),
+      insertPrompt: t('Look at my uncommitted changes and propose a commit.'),
       variant: 'primary',
     },
   },

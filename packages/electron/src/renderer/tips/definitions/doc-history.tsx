@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardShortcuts';
@@ -28,7 +29,7 @@ export const docHistoryTip: TipDefinition = {
   },
   content: {
     icon: HistoryIcon,
-    title: 'Every save is a version you can restore',
-    body: `Each save snapshots the file. **${shortcut}** opens its history, with a diff against any earlier version and a way to restore it.`,
+    title: t('Every save is a version you can restore'),
+    body: t('Each save snapshots the file. **{{shortcut}}** opens its history, with a diff against any earlier version and a way to restore it.', { shortcut }),
   },
 };

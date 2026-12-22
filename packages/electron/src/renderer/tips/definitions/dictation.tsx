@@ -7,6 +7,7 @@
  * hold-to-talk, so the copy does not say "hold".
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardShortcuts';
@@ -32,7 +33,7 @@ export const dictationTip: TipDefinition = {
   },
   content: {
     icon: MicIcon,
-    title: 'Talk instead of typing',
-    body: `Press **${shortcut}** in the composer to start dictating, or use the microphone button. Your words land in the composer for you to edit before sending.`,
+    title: t('Talk instead of typing'),
+    body: t('Press **{{shortcut}}** in the composer to start dictating, or use the microphone button. Your words land in the composer for you to edit before sending.', { shortcut }),
   },
 };

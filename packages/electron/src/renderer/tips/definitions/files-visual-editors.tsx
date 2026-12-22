@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import type { TipDefinition } from '../types';
 
@@ -15,11 +16,11 @@ export const filesVisualEditorsTip: TipDefinition = {
   },
   content: {
     icon: VisualEditorsIcon,
-    title: 'Preview mockups and diagrams instantly',
-    body: 'Files like **.mockup.html**, **.excalidraw** and **.csv** open in visual editors. Ask the agent to create one and it renders live as it writes.',
+    title: t('Preview mockups and diagrams instantly'),
+    body: t('Files like **.mockup.html**, **.excalidraw** and **.csv** open in visual editors. Ask the agent to create one and it renders live as it writes.'),
     action: {
-      label: 'Try it',
-      insertPrompt: 'Create a visual mockup for ',
+      label: t('Try it'),
+      insertPrompt: t('Create a visual mockup for '),
       variant: 'primary',
     },
   },

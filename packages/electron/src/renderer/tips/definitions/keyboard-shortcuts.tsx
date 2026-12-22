@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { dialogRef } from '../../contexts/DialogContext';
@@ -23,10 +24,10 @@ export const keyboardShortcutsTip: TipDefinition = {
   },
   content: {
     icon: KeyboardIcon,
-    title: 'Learn the shortcuts that matter',
-    body: `**${shortcut}** opens the full list of shortcuts whenever you need one.`,
+    title: t('Learn the shortcuts that matter'),
+    body: t('**{{shortcut}}** opens the full list of shortcuts whenever you need one.', { shortcut }),
     action: {
-      label: 'Open Shortcuts',
+      label: t('Open Shortcuts'),
       onClick: () => {
         dialogRef.current?.open(DIALOG_IDS.KEYBOARD_SHORTCUTS, {});
       },

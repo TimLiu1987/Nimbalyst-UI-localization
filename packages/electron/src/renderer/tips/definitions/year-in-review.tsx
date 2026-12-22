@@ -10,6 +10,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -38,10 +39,10 @@ export const yearInReviewTip: TipDefinition = {
   },
   content: {
     icon: YearIcon,
-    title: 'See your year with your agents',
-    body: 'Your **Year in Review** turns the last 12 months of sessions into a report: your activity, which agents and models you used, tool calls, and achievements. It is generated on this computer.',
+    title: t('See your year with your agents'),
+    body: t('Your **Year in Review** turns the last 12 months of sessions into a report: your activity, which agents and models you used, tool calls, and achievements. It is generated on this computer.'),
     action: {
-      label: 'Open Year in Review',
+      label: t('Open Year in Review'),
       onClick: () => {
         void window.electronAPI.invoke('year-in-review:open-window');
       },

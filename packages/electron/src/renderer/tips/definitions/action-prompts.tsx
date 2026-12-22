@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -27,7 +28,7 @@ export const actionPromptsTip: TipDefinition = {
   },
   content: {
     icon: PlaylistIcon,
-    title: 'Save reusable prompts as actions',
-    body: 'Create **nimbalyst-local/ai-actions.md** to define one-click prompts. They show up in the composer\'s **Actions** dropdown, for recurring work like "review this diff" or "write release notes".',
+    title: t('Save reusable prompts as actions'),
+    body: t('Create **nimbalyst-local/ai-actions.md** to define one-click prompts. They show up in the composer\'s **Actions** dropdown, for recurring work like "review this diff" or "write release notes".'),
   },
 };

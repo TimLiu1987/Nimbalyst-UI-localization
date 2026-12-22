@@ -6,6 +6,7 @@
  * belongs to the bundled Wiki extension, whose plugin is named `wiki`.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -26,10 +27,10 @@ export const wikiSetupTip: TipDefinition = {
   },
   content: {
     icon: WikiIcon,
-    title: 'Give this project a wiki',
-    body: 'Ask the agent to set up a **project wiki**: pages that record how this project works and what you have decided. Later sessions can read it instead of rediscovering the project.',
+    title: t('Give this project a wiki'),
+    body: t('Ask the agent to set up a **project wiki**: pages that record how this project works and what you have decided. Later sessions can read it instead of rediscovering the project.'),
     action: {
-      label: 'Set up a wiki',
+      label: t('Set up a wiki'),
       insertPrompt: '/wiki:setup ',
       variant: 'primary',
     },

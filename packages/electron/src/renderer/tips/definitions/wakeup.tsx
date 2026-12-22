@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -26,7 +27,7 @@ export const wakeupTip: TipDefinition = {
   },
   content: {
     icon: ScheduleIcon,
-    title: 'Let the agent page itself later',
-    body: 'Ask the agent to **schedule a wakeup** ("check the build in 10 minutes") and it resumes itself then, so you do not have to watch a long-running task. A session holds one wakeup at a time.',
+    title: t('Let the agent page itself later'),
+    body: t('Ask the agent to **schedule a wakeup** ("check the build in 10 minutes") and it resumes itself then, so you do not have to watch a long-running task. A session holds one wakeup at a time.'),
   },
 };

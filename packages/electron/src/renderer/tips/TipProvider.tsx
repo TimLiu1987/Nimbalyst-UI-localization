@@ -21,6 +21,7 @@ import { track } from '../analytics/track';
 
 import React, { useEffect, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { ContentMode, TipDefinition, TipTriggerContext } from './types';
 import { activeTipIdAtom } from './atoms';
 import { walkthroughStateAtom, isWalkthroughActiveAtom } from '../walkthroughs/atoms';
@@ -299,8 +300,8 @@ export function TipProvider({ children, currentMode, workspacePath }: TipProvide
     const tip = tips.find((t) => t.id === tipId);
     if (!tip) {
       errorNotificationService.showInfo(
-        'Unknown Tip',
-        `Tip "${tipId}" not found.`,
+        t('Unknown Tip'),
+        t('Tip "{{id}}" not found.', { id: tipId }),
         { duration: 3000 }
       );
       return;
@@ -332,8 +333,8 @@ export function TipProvider({ children, currentMode, workspacePath }: TipProvide
       store.set(walkthroughStateAtom, newState);
       setActiveTipId(null);
       errorNotificationService.showInfo(
-        'Tips Reset',
-        'All tips will show again.',
+        t('Tips Reset'),
+        t('All tips will show again.'),
         { duration: 3000 }
       );
     })();

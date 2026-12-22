@@ -11,6 +11,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -31,11 +32,11 @@ export const canvasDiscoverTip: TipDefinition = {
   },
   content: {
     icon: CanvasIcon,
-    title: 'Lay your real files out on one board',
-    body: 'A **.canvas** board holds cards that mount the actual editor for the file they point at: the mockup renders, the spreadsheet shows real numbers, the document is editable in place.\n\nDescribe the board you want and the agent arranges it, wired with edges.',
+    title: t('Lay your real files out on one board'),
+    body: t('A **.canvas** board holds cards that mount the actual editor for the file they point at: the mockup renders, the spreadsheet shows real numbers, the document is editable in place.\n\nDescribe the board you want and the agent arranges it, wired with edges.'),
     action: {
-      label: 'Ask the agent for a board',
-      insertPrompt: 'Create a canvas board laying out ',
+      label: t('Ask the agent for a board'),
+      insertPrompt: t('Create a canvas board laying out '),
     },
   },
 };

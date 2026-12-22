@@ -12,6 +12,7 @@
 
 import React, { useEffect, useRef, useCallback, useId, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { TipDefinition } from './types';
 
 /**
@@ -147,8 +148,8 @@ export function TipCard({
     ? (tip.content.icon ? '3.5rem' : '0.875rem')
     : (tip.content.icon ? '4.75rem' : '1.25rem');
   const actionsClasses = isFloating
-    ? 'flex items-center gap-3 px-3.5 pb-3.5'
-    : 'flex items-center gap-3 px-5 pb-5';
+    ? 'flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 pb-3.5'
+    : 'flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-5';
   const primaryButtonClasses = isFloating
     ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--nim-primary)] text-white border-none rounded-md text-[12.5px] font-medium cursor-pointer transition-all duration-150 hover:brightness-110 font-[inherit]'
     : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[color-mix(in_srgb,var(--nim-primary)_12%,transparent)] text-[var(--nim-primary)] border border-[color-mix(in_srgb,var(--nim-primary)_20%,transparent)] rounded-md text-[13px] font-medium cursor-pointer transition-all duration-150 hover:bg-[color-mix(in_srgb,var(--nim-primary)_18%,transparent)] font-[inherit]';
@@ -174,7 +175,7 @@ export function TipCard({
         <div className="flex-1 min-w-0">
           {!isFloating && (
             <div className="tip-card-overline mb-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--nim-text-faint)]">
-              Tip
+              {t('Tip')}
             </div>
           )}
           <div id={titleId} className={titleClasses}>
@@ -185,7 +186,7 @@ export function TipCard({
           <button
             className="nim-btn-icon w-6 h-6 flex items-center justify-center shrink-0 -mt-0.5 -mr-1 text-[var(--nim-text-faint)] hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text-muted)] rounded transition-all duration-150"
             onClick={onDismiss}
-            aria-label="Dismiss tip"
+            aria-label={t('Dismiss tip')}
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -226,7 +227,7 @@ export function TipCard({
             </button>
           )}
           {!isFloating && inlineFooterExtras && (
-            <div className="ml-auto flex items-center gap-1.5">{inlineFooterExtras}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">{inlineFooterExtras}</div>
           )}
         </div>
       )}

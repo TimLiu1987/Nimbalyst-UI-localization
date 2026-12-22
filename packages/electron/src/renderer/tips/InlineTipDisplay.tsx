@@ -24,6 +24,7 @@ import { track } from '../analytics/track';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAtom, useSetAtom, useStore } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import { TipCard } from './TipCard';
 import { tips } from './definitions';
 import { markTipCompleted, recordTipShown } from './TipService';
@@ -175,12 +176,12 @@ export function InlineTipDisplay({ onInsertPrompt, slashCommands = false, surfac
       {orderedTips.length > 1 && (
         <button
           type="button"
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-[12.5px] text-[var(--nim-text-muted)] bg-transparent border border-[var(--nim-border)] rounded-md cursor-pointer transition-all duration-150 hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
+          className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 text-[12.5px] text-[var(--nim-text-muted)] bg-transparent border border-[var(--nim-border)] rounded-md cursor-pointer transition-all duration-150 hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
           onClick={handleNext}
-          aria-label="Next tip"
-          title="Next tip"
+          aria-label={t('Next tip')}
+          title={t('Next tip')}
         >
-          Next
+          {t('Next', { context: 'tip' })}
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M9 6l6 6-6 6" />
           </svg>
@@ -188,12 +189,12 @@ export function InlineTipDisplay({ onInsertPrompt, slashCommands = false, surfac
       )}
       <button
         type="button"
-        className="inline-flex items-center gap-1 px-2.5 py-1 text-[12.5px] text-[var(--nim-text-muted)] bg-transparent border border-[var(--nim-border)] rounded-md cursor-pointer transition-all duration-150 hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
+        className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 text-[12.5px] text-[var(--nim-text-muted)] bg-transparent border border-[var(--nim-border)] rounded-md cursor-pointer transition-all duration-150 hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
         onClick={handleOpenAllTips}
-        aria-label="Show all tips"
-        title="Show all tips"
+        aria-label={t('Show all tips')}
+        title={t('Show all tips')}
       >
-        All tips
+        {t('All tips')}
       </button>
     </>
   );

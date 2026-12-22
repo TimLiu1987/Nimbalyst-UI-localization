@@ -2,6 +2,7 @@
  * Tip: MCP Servers
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { store } from '@nimbalyst/runtime/store';
@@ -23,10 +24,10 @@ export const mcpServersTip: TipDefinition = {
   },
   content: {
     icon: ServerIcon,
-    title: 'Connect your own tools',
-    body: 'Agents here can call any **MCP server**: an issue tracker, a database, your docs, an internal API. Add one in settings and new sessions can use it.',
+    title: t('Connect your own tools'),
+    body: t('Agents here can call any **MCP server**: an issue tracker, a database, your docs, an internal API. Add one in settings and new sessions can use it.'),
     action: {
-      label: 'Open MCP Servers',
+      label: t('Open MCP Servers'),
       onClick: () => {
         store.set(openSettingsCommandAtom, { category: 'mcp-servers', timestamp: Date.now() });
       },

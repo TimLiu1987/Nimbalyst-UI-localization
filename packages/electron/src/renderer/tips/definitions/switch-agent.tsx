@@ -4,6 +4,7 @@
  * Names only the two agents that ship without an alpha badge.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { store } from '@nimbalyst/runtime/store';
@@ -25,10 +26,10 @@ export const switchAgentTip: TipDefinition = {
   },
   content: {
     icon: ModelIcon,
-    title: 'Pick the agent and model per session',
-    body: 'The picker in the composer sets the **agent**, **model** and **effort** for a session. **Claude** and **Codex** both run here, and each signs in separately.',
+    title: t('Pick the agent and model per session'),
+    body: t('The picker in the composer sets the **agent**, **model** and **effort** for a session. **Claude** and **Codex** both run here, and each signs in separately.'),
     action: {
-      label: 'Set up Codex',
+      label: t('Set up Codex'),
       onClick: () => {
         store.set(openSettingsCommandAtom, { category: 'openai-codex', timestamp: Date.now() });
       },

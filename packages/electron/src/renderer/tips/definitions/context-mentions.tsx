@@ -5,6 +5,7 @@
  * stops being a description of the problem and becomes the problem itself.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -25,7 +26,7 @@ export const contextMentionsTip: TipDefinition = {
   },
   content: {
     icon: MentionIcon,
-    title: 'Show the agent, do not describe it',
-    body: 'Type **@** in the composer to point the agent at a file. Paste or drop in a **screenshot** and it reads that too.',
+    title: t('Show the agent, do not describe it'),
+    body: t('Type **@** in the composer to point the agent at a file. Paste or drop in a **screenshot** and it reads that too.'),
   },
 };

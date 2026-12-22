@@ -5,6 +5,7 @@
  * the list stops working.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardShortcuts';
@@ -26,7 +27,7 @@ export const sessionSearchTip: TipDefinition = {
   },
   content: {
     icon: SearchIcon,
-    title: 'Find an earlier session',
-    body: `**${shortcut}** opens session search. Type a few words, open the session and pick up where it left off.`,
+    title: t('Find an earlier session'),
+    body: t('**{{shortcut}}** opens session search. Type a few words, open the session and pick up where it left off.', { shortcut }),
   },
 };

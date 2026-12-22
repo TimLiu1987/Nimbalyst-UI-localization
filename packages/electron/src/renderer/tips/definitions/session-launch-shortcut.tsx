@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardShortcuts';
@@ -28,7 +29,7 @@ export const sessionLaunchShortcutTip: TipDefinition = {
   },
   content: {
     icon: SessionLaunchIcon,
-    title: 'Start sessions without losing your place',
-    body: `Press **${shortcut}** to open the session launcher. Submit a prompt and the session starts in the background while you stay where you are, so several can run at once.`,
+    title: t('Start sessions without losing your place'),
+    body: t('Press **{{shortcut}}** to open the session launcher. Submit a prompt and the session starts in the background while you stay where you are, so several can run at once.', { shortcut }),
   },
 };

@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -26,7 +27,7 @@ export const spreadsheetDiscoverTip: TipDefinition = {
   },
   content: {
     icon: TableIcon,
-    title: 'CSV files open as spreadsheets',
-    body: 'A **.csv** file opens as a spreadsheet with sorting and formulas, and the agent can read and edit the cells directly.',
+    title: t('CSV files open as spreadsheets'),
+    body: t('A **.csv** file opens as a spreadsheet with sorting and formulas, and the agent can read and edit the cells directly.'),
   },
 };

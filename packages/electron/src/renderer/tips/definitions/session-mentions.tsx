@@ -6,6 +6,7 @@
  * "review that other session" or "continue from that one" a one-line prompt.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -26,7 +27,7 @@ export const sessionMentionsTip: TipDefinition = {
   },
   content: {
     icon: MentionIcon,
-    title: 'Point one session at another',
-    body: 'Type **@@** in the composer to mention another session, or drag one in from the session list. The agent can read that session, so you can ask it to **review**, **continue** or **compare** the work there.',
+    title: t('Point one session at another'),
+    body: t('Type **@@** in the composer to mention another session, or drag one in from the session list. The agent can read that session, so you can ask it to **review**, **continue** or **compare** the work there.'),
   },
 };

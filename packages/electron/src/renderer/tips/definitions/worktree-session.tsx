@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { store } from '@nimbalyst/runtime/store';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
@@ -26,10 +27,10 @@ export const worktreeSessionTip: TipDefinition = {
   },
   content: {
     icon: BranchIcon,
-    title: 'Isolate risky work in a worktree',
-    body: 'You are deep into agent sessions on a git repo, but have not created a **worktree session** yet. Worktrees give experiments their own branch and working directory without disturbing the main checkout.',
+    title: t('Isolate risky work in a worktree'),
+    body: t('You are deep into agent sessions on a git repo, but have not created a **worktree session** yet. Worktrees give experiments their own branch and working directory without disturbing the main checkout.'),
     action: {
-      label: 'New Worktree Session',
+      label: t('New Worktree Session'),
       onClick: () => {
         store.set(setWindowModeAtom, 'agent');
         store.set(tipCreateWorktreeSessionRequestAtom, (prev) => prev + 1);

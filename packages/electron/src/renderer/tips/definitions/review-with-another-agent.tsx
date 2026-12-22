@@ -7,6 +7,7 @@
  * entry they do not have.
  */
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { store } from '@nimbalyst/runtime/store';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
@@ -43,7 +44,7 @@ export const reviewWithAnotherAgentTip: TipDefinition = {
   },
   content: {
     icon: ReviewIcon,
-    title: 'Get a second opinion from another agent',
-    body: 'In a session with work in it, open **Actions** in the composer and pick **Review with…**. A different agent reads that session and reviews it in a new session beside it, while you keep working.',
+    title: t('Get a second opinion from another agent'),
+    body: t('In a session with work in it, open **Actions** in the composer and pick **Review with…**. A different agent reads that session and reviews it in a new session beside it, while you keep working.'),
   },
 };

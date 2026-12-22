@@ -8,6 +8,7 @@
 
 import React from 'react';
 import { useSetAtom } from 'jotai';
+import { t } from '@nimbalyst/runtime/i18n';
 import { activeTipIdAtom } from './atoms';
 import { recordTipShown } from './TipService';
 import { tips } from './definitions';
@@ -54,11 +55,11 @@ export function AllTipsDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="all-tips-header flex items-center justify-between px-6 py-5 border-b border-[var(--nim-border)]">
-          <h2 className="m-0 text-lg font-semibold text-[var(--nim-text)]">All Tips</h2>
+          <h2 className="m-0 text-lg font-semibold text-[var(--nim-text)]">{t('All Tips')}</h2>
           <button
             className="all-tips-close nim-btn-icon w-8 h-8 text-[28px] leading-none rounded transition-all duration-200"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             &times;
           </button>
@@ -87,7 +88,7 @@ export function AllTipsDialog({
                 className="shrink-0 px-3 py-1.5 bg-[var(--nim-bg)] border border-[var(--nim-border)] text-[var(--nim-text)] rounded-md text-[12.5px] font-medium cursor-pointer hover:bg-[var(--nim-bg-hover)] transition-colors"
                 onClick={() => handleShow(tip)}
               >
-                Show
+                {t('Show')}
               </button>
             </div>
           ))}

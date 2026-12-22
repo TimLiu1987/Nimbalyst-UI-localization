@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOCALE_GLOBAL } from '@nimbalyst/runtime/i18n/localeGlobal';
 import { store } from '../../store';
 import { DIALOG_IDS } from '../../dialogs/registry';
 import { dialogRef } from '../../contexts/DialogContext';
@@ -208,6 +209,48 @@ describe('contextual tip definitions', () => {
 
     expect(sessionCleanupTip.trigger.condition(fewSessions)).toBe(false);
     expect(sessionCleanupTip.trigger.condition(manySessions)).toBe(true);
+  });
+
+  it('is fully translated in Traditional Chinese and changes nothing but the text', async () => {
+    const host = globalThis as Record<string, unknown>;
+    // Modules load without a window here, as they did for the imports above.
+    const { window: stubWindow } = host;
+    delete host.window;
+    vi.resetModules();
+    host[LOCALE_GLOBAL] = 'zh-TW';
+    let translated: typeof tips;
+    try {
+      ({ tips: translated } = await import('../definitions'));
+    } finally {
+      delete host[LOCALE_GLOBAL];
+      host.window = stubWindow;
+      vi.resetModules();
+    }
+
+    const rules = (list: typeof tips) => list.map(({ id, name, version, trigger }) =>
+      ({ id, name, version, screen: trigger.screen, delay: trigger.delay, priority: trigger.priority }));
+    expect(rules(translated)).toEqual(rules(tips));
+
+    const chinese = /[\u4e00-\u9fff]/;
+    translated.forEach((tip, index) => {
+      const { content } = tip;
+      const english = tips[index].content;
+      for (const text of [content.title, content.body, content.action?.label, content.secondaryAction?.label]) {
+        if (text !== undefined) expect(text, tip.id).toMatch(chinese);
+      }
+      // TipCard leaves a marker it cannot pair on screen.
+      expect(content.body.replace(/\*\*[^*]+\*\*/g, ''), tip.id).not.toContain('**');
+      expect(content.body, tip.id).not.toContain('{{');
+      const key = english.body.match(/\*\*([^*]*(?:Cmd|Ctrl|[⌘⌃⌥⇧])[^*]*)\*\*/)?.[1];
+      if (key) expect(content.body, tip.id).toContain(`**${key}**`);
+
+      const prompt = content.action?.insertPrompt;
+      const englishPrompt = english.action?.insertPrompt;
+      if (!englishPrompt || englishPrompt.startsWith('/')) expect(prompt, tip.id).toBe(englishPrompt);
+      else expect(prompt, tip.id).toMatch(chinese);
+      // The user types on from an unfinished sentence.
+      if (englishPrompt?.endsWith(' ') && !englishPrompt.startsWith('/')) expect(prompt, tip.id).toMatch(/：$/);
+    });
   });
 
   it('inserts every slash command under its plugin namespace', () => {

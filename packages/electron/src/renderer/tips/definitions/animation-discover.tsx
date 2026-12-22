@@ -11,6 +11,7 @@
  */
 
 import React from 'react';
+import { t } from '@nimbalyst/runtime/i18n';
 import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 import type { TipDefinition } from '../types';
@@ -31,11 +32,11 @@ export const animationDiscoverTip: TipDefinition = {
   },
   content: {
     icon: AnimationIcon,
-    title: 'Animate the part that only makes sense moving',
-    body: 'Create an **.anim.json** file to build an explainer that plays: a request crossing a cache, a queue draining, a retry after a timeout.\n\nYou write steps, not keyframes, so the agent can author and edit the whole thing as plain JSON.',
+    title: t('Animate the part that only makes sense moving'),
+    body: t('Create an **.anim.json** file to build an explainer that plays: a request crossing a cache, a queue draining, a retry after a timeout.\n\nYou write steps, not keyframes, so the agent can author and edit the whole thing as plain JSON.'),
     action: {
-      label: 'Ask the agent to animate',
-      insertPrompt: 'Create an animated explainer diagram of ',
+      label: t('Ask the agent to animate'),
+      insertPrompt: t('Create an animated explainer diagram of '),
     },
   },
 };
