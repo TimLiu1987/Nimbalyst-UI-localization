@@ -7,6 +7,7 @@
  */
 
 import { t } from '@nimbalyst/runtime/i18n';
+import { KeyboardShortcuts } from '../../../shared/KeyboardShortcuts';
 import type { WalkthroughDefinition } from '../types';
 
 /**
@@ -30,7 +31,7 @@ export const agentModeIntro: WalkthroughDefinition = {
       title: t('Agent Mode'),
       body: t('A focused coding agent management interface. Manage many running AI agent sessions, track their execution, control their commits and organize them with a Kanban board. Pick your agent, give instructions, and the AI agent will write code, run commands, and make changes across your project.'),
       placement: 'right',
-      shortcut: 'Cmd+2',
+      shortcut: KeyboardShortcuts.view.agentMode,
     },
   ],
 };
@@ -56,7 +57,7 @@ export const filesModeIntro: WalkthroughDefinition = {
       title: t('Files Mode'),
       body: t('Browse and edit your project files. Open markdown documents, code files, and more. The AI assistant sidebar is available here too.'),
       placement: 'right',
-      shortcut: 'Cmd+1',
+      shortcut: KeyboardShortcuts.view.filesMode,
     },
   ],
 };

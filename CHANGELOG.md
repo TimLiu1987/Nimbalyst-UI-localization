@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tip card buttons move to a second line in a narrow panel instead of being squeezed
 - The canvas selection bar moves buttons to a second line in a narrow pane instead of running past its edges
 - The search box on the Trackers tab of Quick Open now says it searches trackers instead of files
+- The guides that introduce Agent Mode and Files Mode show the shortcuts that open them (Cmd+K and Cmd+E on macOS, Ctrl+K and Ctrl+E elsewhere) instead of ones that do not
 
 ### Removed
 <!-- Removed features go here -->

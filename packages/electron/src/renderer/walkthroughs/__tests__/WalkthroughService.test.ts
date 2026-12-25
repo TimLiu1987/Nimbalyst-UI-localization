@@ -2,6 +2,7 @@
 
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { LOCALE_GLOBAL } from '@nimbalyst/runtime/i18n/localeGlobal';
+import { KeyboardShortcuts } from '../../../shared/KeyboardShortcuts';
 import { HelpContent } from '../../help/HelpContent';
 import { walkthroughs } from '../definitions';
 import { calculateCalloutPosition, shouldShowWalkthrough } from '../WalkthroughService';
@@ -141,6 +142,23 @@ describe('shouldShowWalkthrough', () => {
 
   it('re-shows a walkthrough when the version changes', () => {
     expect(shouldShowWalkthrough(state, walkthrough)).toBe(true);
+  });
+});
+
+describe('walkthrough shortcuts', () => {
+  const steps = walkthroughs.flatMap(({ id, steps }) => steps.map((step) => ({ id, step })));
+
+  it('shows only shortcuts the app has', () => {
+    const chords = new Set<string>(Object.values(KeyboardShortcuts).flatMap((group) => Object.values(group)));
+    const unknown = steps.filter(({ step }) => step.shortcut && !chords.has(step.shortcut));
+    expect(unknown.map(({ id, step }) => `${id}: ${step.shortcut}`)).toEqual([]);
+  });
+
+  it.each(['agent-mode-intro', 'files-mode-intro'])('%s shows the shortcut of the button it points at', (id) => {
+    const { step } = steps.find((entry) => entry.id === id)!;
+    const { shortcut } = HelpContent[step.target.testId!];
+    expect(shortcut).toBeDefined();
+    expect(step.shortcut).toBe(shortcut);
   });
 });
 
