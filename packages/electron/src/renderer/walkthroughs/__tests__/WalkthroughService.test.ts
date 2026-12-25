@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { LOCALE_GLOBAL } from '@nimbalyst/runtime/i18n/localeGlobal';
+import { HelpContent } from '../../help/HelpContent';
+import { walkthroughs } from '../definitions';
 import { calculateCalloutPosition, shouldShowWalkthrough } from '../WalkthroughService';
 import type { WalkthroughDefinition, WalkthroughState } from '../types';
 
@@ -138,5 +141,61 @@ describe('shouldShowWalkthrough', () => {
 
   it('re-shows a walkthrough when the version changes', () => {
     expect(shouldShowWalkthrough(state, walkthrough)).toBe(true);
+  });
+});
+
+describe('Traditional Chinese', () => {
+  /** Titles that are product names, so the Chinese is the same text. */
+  const STAYS_ENGLISH = new Set(['GitHub', 'Claude Agent', 'Wiki']);
+
+  /** The strings are translated as the modules load, so this loads them again. */
+  async function loadChinese() {
+    const host = globalThis as Record<string, unknown>;
+    vi.resetModules();
+    host[LOCALE_GLOBAL] = 'zh-TW';
+    try {
+      const help = await import('../../help/HelpContent');
+      const definitions = await import('../definitions');
+      return { help: help.HelpContent, walkthroughs: definitions.walkthroughs };
+    } finally {
+      delete host[LOCALE_GLOBAL];
+      vi.resetModules();
+    }
+  }
+
+  function expectChinese(text: string, english: string, where: string) {
+    if (!STAYS_ENGLISH.has(english)) expect(text, where).toMatch(/[\u4e00-\u9fff]/);
+    // The tooltip and the callout leave a marker they cannot pair on screen.
+    expect(text.replace(/\*\*[^*]+\*\*/g, ''), where).not.toContain('**');
+    expect(text, where).not.toContain('{{');
+    // They show a single line break as a space, except between list items.
+    for (const paragraph of text.split(/\n\n+/)) {
+      const lines = paragraph.split('\n');
+      if (lines.length > 1) expect(lines.every((line) => /^[-*]\s/.test(line)), where).toBe(true);
+    }
+  }
+
+  it('translates the hover help and walkthroughs and changes nothing but the text', async () => {
+    const english = { help: HelpContent, walkthroughs };
+    const chinese = await loadChinese();
+
+    expect(Object.keys(chinese.help)).toEqual(Object.keys(english.help));
+    for (const [id, entry] of Object.entries(chinese.help)) {
+      expect(entry.shortcut, id).toBe(english.help[id].shortcut);
+      expectChinese(entry.title, english.help[id].title, id);
+      expectChinese(entry.body, english.help[id].body, id);
+    }
+
+    const rules = (list: WalkthroughDefinition[]) => list.map(({ id, name, version, trigger, steps }) => ({
+      id, name, version,
+      trigger: { screen: trigger.screen, delay: trigger.delay, priority: trigger.priority },
+      steps: steps.map((step) => ({ id: step.id, target: step.target.testId, shortcut: step.shortcut })),
+    }));
+    expect(rules(chinese.walkthroughs)).toEqual(rules(english.walkthroughs));
+    chinese.walkthroughs.forEach((walkthrough, index) => walkthrough.steps.forEach((step, stepIndex) => {
+      const source = english.walkthroughs[index].steps[stepIndex];
+      expectChinese(step.title, source.title, walkthrough.id);
+      expectChinese(step.body, source.body, walkthrough.id);
+    }));
   });
 });

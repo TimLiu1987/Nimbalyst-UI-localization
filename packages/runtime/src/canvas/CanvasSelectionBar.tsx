@@ -35,6 +35,7 @@ import {
   useListNavigation,
   useRole,
 } from '@floating-ui/react';
+import { t } from '../i18n';
 import { windowControlsClearance } from '../ui/floating/windowControlsClearance';
 
 import {
@@ -74,20 +75,20 @@ const COLORABLE_KINDS = new Set(['sticky', 'text', 'group']);
 const COLOR_GRID_COLUMNS = 4;
 
 const ALIGN_COMMANDS: ReadonlyArray<{ id: CanvasCommandId; label: string }> = [
-  { id: 'align-left', label: 'Left' },
-  { id: 'align-center-x', label: 'Center' },
-  { id: 'align-right', label: 'Right' },
-  { id: 'align-top', label: 'Top' },
-  { id: 'align-center-y', label: 'Middle' },
-  { id: 'align-bottom', label: 'Bottom' },
+  { id: 'align-left', label: t('Left') },
+  { id: 'align-center-x', label: t('Center') },
+  { id: 'align-right', label: t('Right') },
+  { id: 'align-top', label: t('Top') },
+  { id: 'align-center-y', label: t('Middle') },
+  { id: 'align-bottom', label: t('Bottom') },
 ];
 
 const DISTRIBUTE_COMMANDS: ReadonlyArray<{
   id: CanvasCommandId;
   label: string;
 }> = [
-  { id: 'distribute-x', label: 'Horizontally' },
-  { id: 'distribute-y', label: 'Vertically' },
+  { id: 'distribute-x', label: t('Horizontally') },
+  { id: 'distribute-y', label: t('Vertically') },
 ];
 
 export function CanvasSelectionBar({
@@ -125,7 +126,7 @@ export function CanvasSelectionBar({
     <Panel position="top-center" className="canvas-selection-bar">
       {selection.length > 1 && (
         <span className="canvas-selection-bar__count">
-          {selection.length} selected
+          {t('{{count}} selected', { count: selection.length })}
         </span>
       )}
 
@@ -146,14 +147,16 @@ export function CanvasSelectionBar({
       {(alignable || distributable || enabled('tidy')) && <Separator />}
       {alignable && (
         <MenuButton
-          label="Align"
+          id="align"
+          label={t('Align')}
           items={ALIGN_COMMANDS.filter((entry) => enabled(entry.id))}
           run={run}
         />
       )}
       {distributable && (
         <MenuButton
-          label="Distribute"
+          id="distribute"
+          label={t('Distribute')}
           items={DISTRIBUTE_COMMANDS.filter((entry) => enabled(entry.id))}
           run={run}
         />
@@ -177,7 +180,7 @@ export function CanvasSelectionBar({
           data-canvas-help="canvas-selection-comment"
           data-testid="canvas-selection-comment"
         >
-          Comment
+          {t('Comment')}
         </button>
       )}
       {single !== null && singleKind === 'reference' && onHistory !== undefined && (
@@ -188,7 +191,7 @@ export function CanvasSelectionBar({
           data-canvas-help="canvas-selection-history"
           data-testid="canvas-selection-history"
         >
-          History
+          {t('History')}
         </button>
       )}
 
@@ -270,10 +273,12 @@ function commandTitle(label: string, shortcut?: string): string {
 
 /** A dropdown of registry commands, e.g. the six align edges. */
 function MenuButton({
+  id,
   label,
   items,
   run,
 }: {
+  id: 'align' | 'distribute';
   label: string;
   items: ReadonlyArray<{ id: CanvasCommandId; label: string }>;
   run: CanvasCommandRunner;
@@ -310,8 +315,8 @@ function MenuButton({
         }`}
         aria-expanded={open}
         aria-haspopup="menu"
-        data-canvas-help={`canvas-selection-${label.toLowerCase()}`}
-        data-testid={`canvas-selection-${label.toLowerCase()}`}
+        data-canvas-help={`canvas-selection-${id}`}
+        data-testid={`canvas-selection-${id}`}
         {...getReferenceProps({ onClick: () => setOpen((was) => !was) })}
       >
         {label}
@@ -422,7 +427,7 @@ function ColorControl({
   }> = [
     ...Object.entries(CANVAS_PRESET_COLORS).map(([preset, hex]) => ({
       key: preset,
-      label: `Color ${preset}`,
+      label: t('Color {{preset}}', { preset }),
       background: hex,
       selected: current === preset,
       onSelect: () => onColor(preset),
@@ -431,7 +436,7 @@ function ColorControl({
       ? [
           {
             key: 'custom',
-            label: `Custom color ${custom}`,
+            label: t('Custom color {{color}}', { color: custom }),
             background: custom,
             selected: true,
             onSelect: () => undefined,
@@ -440,7 +445,7 @@ function ColorControl({
       : []),
     {
       key: 'none',
-      label: 'No color',
+      label: t('No color'),
       background: null,
       selected: current === null,
       onSelect: () => onColor(null),
@@ -465,7 +470,7 @@ function ColorControl({
             swatch !== null ? { background: swatch } : undefined
           }
         />
-        Color
+        {t('Color')}
       </button>
       {open && (
         <FloatingPortal>

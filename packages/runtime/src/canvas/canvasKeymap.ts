@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import {
   CANVAS_COMMANDS,
   getCommand,
@@ -22,7 +23,7 @@ export interface CanvasShortcut {
 export const CANVAS_SHORTCUT_TABLE: readonly CanvasShortcut[] =
   CANVAS_COMMANDS.filter((command) => command.shortcut && command.id !== "unlock").map((command) => ({
     commandId: command.id,
-    label: command.id === "lock" ? "Lock / unlock" : command.label,
+    label: command.id === "lock" ? t("Lock / unlock") : command.label,
     keys: command.shortcut === "+" ? ["+"] : command.shortcut!.split("+"),
   }));
 

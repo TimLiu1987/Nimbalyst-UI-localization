@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { CanvasAnyNode } from "./CanvasDocument";
 
 export type CanvasTool =
@@ -87,84 +88,100 @@ const command = (
 export const CANVAS_COMMANDS: readonly CanvasCommand[] = [
   command(
     "select-all",
-    "Select all",
+    t("Select all"),
     (ctx) => ctx.nodes.some((node) => node.type !== "group"),
     "Mod+A"
   ),
   command(
     "duplicate",
-    "Duplicate",
+    t("Duplicate"),
     (ctx) => !ctx.readOnly && ctx.selection.length > 0,
     "Mod+D"
   ),
-  command("delete", "Delete", mutable(), "Backspace"),
+  command("delete", t("Delete"), mutable(), "Backspace"),
   command(
     "group",
-    "Group",
+    t("Group"),
     (ctx) => !ctx.readOnly && ctx.selection.length >= 2,
     "Mod+G"
   ),
   command(
     "ungroup",
-    "Ungroup",
+    t("Ungroup"),
     (ctx) =>
       !ctx.readOnly &&
       ctx.selection.some((node) => !!node["x-nimbalyst"]?.group),
     "Mod+Shift+G"
   ),
-  command("lock", "Lock", mutable(), "Mod+Shift+L"),
+  command("lock", t("Lock"), mutable(), "Mod+Shift+L"),
   command(
     "unlock",
-    "Unlock",
+    t("Unlock"),
     (ctx) =>
       !ctx.readOnly &&
       ctx.selection.some((node) => node["x-nimbalyst"]?.locked === true),
     "Mod+Shift+L"
   ),
-  ...(["left", "center-x", "right", "top", "center-y", "bottom"] as const).map(
-    (edge) =>
-      command(`align-${edge}`, `Align ${edge.replace("-", " ")}`, mutable(2))
+  command("align-left", t("Align left"), mutable(2)),
+  command("align-center-x", t("Align center x"), mutable(2)),
+  command("align-right", t("Align right"), mutable(2)),
+  command("align-top", t("Align top"), mutable(2)),
+  command("align-center-y", t("Align center y"), mutable(2)),
+  command("align-bottom", t("Align bottom"), mutable(2)),
+  command("distribute-x", t("Distribute horizontally"), mutable(3)),
+  command("distribute-y", t("Distribute vertically"), mutable(3)),
+  command("tidy", t("Tidy"), mutable(2)),
+  command("bring-front", t("Bring to front"), mutable(), "]"),
+  command("send-back", t("Send to back"), mutable(), "["),
+  command("nudge-left", t("Nudge left"), mutable(), "ArrowLeft"),
+  command(
+    "nudge-left-10",
+    t("Nudge left by 10"),
+    mutable(),
+    "Shift+ArrowLeft"
   ),
-  command("distribute-x", "Distribute horizontally", mutable(3)),
-  command("distribute-y", "Distribute vertically", mutable(3)),
-  command("tidy", "Tidy", mutable(2)),
-  command("bring-front", "Bring to front", mutable(), "]"),
-  command("send-back", "Send to back", mutable(), "["),
-  ...(["left", "right", "up", "down"] as const).flatMap((direction) => [
-    command(
-      `nudge-${direction}`,
-      `Nudge ${direction}`,
-      mutable(),
-      `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`
-    ),
-    command(
-      `nudge-${direction}-10`,
-      `Nudge ${direction} by 10`,
-      mutable(),
-      `Shift+Arrow${direction[0].toUpperCase()}${direction.slice(1)}`
-    ),
-  ]),
-  command("fit-all", "Fit all", (ctx) => ctx.nodes.length > 0, "Shift+1"),
+  command("nudge-right", t("Nudge right"), mutable(), "ArrowRight"),
+  command(
+    "nudge-right-10",
+    t("Nudge right by 10"),
+    mutable(),
+    "Shift+ArrowRight"
+  ),
+  command("nudge-up", t("Nudge up"), mutable(), "ArrowUp"),
+  command(
+    "nudge-up-10",
+    t("Nudge up by 10"),
+    mutable(),
+    "Shift+ArrowUp"
+  ),
+  command("nudge-down", t("Nudge down"), mutable(), "ArrowDown"),
+  command(
+    "nudge-down-10",
+    t("Nudge down by 10"),
+    mutable(),
+    "Shift+ArrowDown"
+  ),
+  command("fit-all", t("Fit all"), (ctx) => ctx.nodes.length > 0, "Shift+1"),
   command(
     "fit-selection",
-    "Fit selection",
+    t("Fit selection"),
     (ctx) => ctx.selection.length > 0,
     "Shift+2"
   ),
-  command("zoom-in", "Zoom in", always, "+"),
-  command("zoom-out", "Zoom out", always, "-"),
-  command("zoom-100", "Zoom to 100%", always, "Mod+0"),
-  command("saved-view", "Restore saved view", always, "Shift+0"),
-  command("tool-select", "Select tool", always, "V"),
-  command("tool-hand", "Hand tool", always, "H"),
-  command("tool-sticky", "Sticky tool", always, "N"),
-  command("tool-text", "Text tool", always, "T"),
-  command("tool-frame", "Frame tool", always, "F"),
-  command("tool-edge", "Edge tool"),
-  command("tool-pin", "Comment tool", always, "M"),
-  command("toggle-minimap", "Toggle minimap"),
-  command("toggle-grid-snap", "Toggle grid snap"),
-  command("escape", "Cancel or step back", always, "Escape"),
+  command("zoom-in", t("Zoom in"), always, "+"),
+  command("zoom-out", t("Zoom out"), always, "-"),
+  command("zoom-100", t("Zoom to 100%"), always, "Mod+0"),
+  command("saved-view", t("Restore saved view"), always, "Shift+0"),
+  command("tool-select", t("Select tool"), always, "V"),
+  command("tool-hand", t("Hand tool"), always, "H"),
+  command("tool-sticky", t("Sticky tool"), always, "N"),
+  command("tool-text", t("Text tool"), always, "T"),
+  command("tool-frame", t("Frame tool"), always, "F"),
+  command("tool-edge", t("Edge tool")),
+  command("tool-pin", t("Comment tool"), always, "M"),
+  command("toggle-minimap", t("Toggle minimap")),
+  command("toggle-grid-snap", t("Toggle grid snap")),
+  command("escape", t("Cancel or step back"), always, "Escape"),
 ];
 export function getCommand(id: CanvasCommandId): CanvasCommand {
   const command = CANVAS_COMMANDS.find((command) => command.id === id);

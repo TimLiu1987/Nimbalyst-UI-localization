@@ -9,9 +9,16 @@
  * the bar is placed by React Flow's `Panel`, the menus by floating-ui.
  */
 
+/* `Panel` centers the bar from `left: 50%`, which would limit it to half of
+   the pane. It takes the width it needs instead, up to the pane inside the
+   panel's 15px margins, and then wraps whole items. */
 .canvas-selection-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 30px);
   gap: 2px;
   padding: 4px 6px;
   background: var(--nim-bg-secondary);
@@ -23,6 +30,7 @@
 .canvas-selection-bar__count {
   padding: 2px 8px;
   font-size: 11px;
+  white-space: nowrap;
   color: var(--nim-text-muted);
   background: var(--nim-bg-tertiary);
   border-radius: 10px;

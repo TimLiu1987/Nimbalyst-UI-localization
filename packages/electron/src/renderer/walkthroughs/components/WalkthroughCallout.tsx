@@ -7,6 +7,7 @@
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '@nimbalyst/runtime/i18n';
 import type { WalkthroughStep, WalkthroughDefinition } from '../types';
 import {
   resolveTarget,
@@ -268,7 +269,7 @@ export function WalkthroughCallout({
           <button
             className="walkthrough-callout-dismiss nim-btn-icon ml-auto shrink-0 text-[var(--nim-text-faint)] hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text-muted)]"
             onClick={onDismiss}
-            aria-label="Dismiss"
+            aria-label={t('Dismiss')}
           >
             <svg
               className="w-[18px] h-[18px]"
@@ -309,19 +310,19 @@ export function WalkthroughCallout({
               className="walkthrough-callout-btn walkthrough-callout-btn--back px-3 py-1.5 rounded-[5px] text-[13px] font-medium border-none cursor-pointer transition-all duration-150 bg-transparent text-[var(--nim-text-muted)] hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
               onClick={onBack}
             >
-              Back
+              {t('Back')}
             </button>
           )}
           <button
             className={`walkthrough-callout-btn walkthrough-callout-btn--next px-3 py-1.5 rounded-[5px] text-[13px] font-medium border-none cursor-pointer transition-all duration-150 text-white hover:brightness-110 ${isLastStep ? 'walkthrough-callout-btn--done bg-[#10b981]' : 'bg-[var(--nim-primary)]'}`}
             onClick={handleNextOrComplete}
           >
-            {isLastStep ? 'Done' : 'Next'}
+            {isLastStep ? t('Done') : t('Next')}
           </button>
         </div>
         {totalSteps > 1 && (
           <div className="walkthrough-callout-progress text-xs text-[var(--nim-text-faint)] font-medium">
-            {stepIndex + 1} of {totalSteps}
+            {t('{{current}} of {{total}}', { context: 'step', current: stepIndex + 1, total: totalSteps })}
           </div>
         )}
       </div>

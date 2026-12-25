@@ -14,7 +14,9 @@ import {
   subscribeToCommandRegistry,
   type RegisteredKeybinding,
 } from '../../extensions/commands/ExtensionCommandRegistry';
-import { getExtensionLoader } from '@nimbalyst/runtime';
+import { getExtensionLoader } from '@nimbalyst/runtime/extensions/ExtensionLoader';
+import { t } from '@nimbalyst/runtime/i18n';
+import { tRich } from '@nimbalyst/runtime/i18n/rich';
 import { CANVAS_SHORTCUT_TABLE } from '@nimbalyst/runtime/canvas/canvasKeymap';
 import { chatSendKeyAtom, developerModeAtom } from '../../store/atoms/appSettings';
 import { dictationEnabledAtom } from '../../store/atoms/dictation';
@@ -32,13 +34,15 @@ interface ShortcutRow {
 }
 
 interface ShortcutGroup {
+  /** Stable across languages; an extension's group uses the extension id. */
+  id: string;
   title: string;
   shortcuts: ShortcutRow[];
 }
 
 /** A row for an application shortcut, labelled and bound from the registry. */
 function row(id: ShortcutId): ShortcutRow {
-  return { id, label: SHORTCUT_INFO[id].label, shortcut: getShortcutChord(id) };
+  return { id, label: SHORTCUT_INFO[id].label(), shortcut: getShortcutChord(id) };
 }
 
 type TabId = 'general' | 'editor' | 'extensions';
@@ -57,7 +61,8 @@ const canvasKeyTokens: Record<string, string> = {
 
 // Shared across renders: never mutate this group or its shortcuts in place.
 const canvasShortcuts: ShortcutGroup = {
-  title: 'Project Canvas',
+  id: 'canvas',
+  title: t('Project Canvas'),
   shortcuts: CANVAS_SHORTCUT_TABLE.map(({ label, keys }) => ({
     label,
     shortcut: keys.map(key => canvasKeyTokens[key] ?? key).join('+'),
@@ -108,6 +113,7 @@ function buildExtensionShortcutGroups(keybindings: RegisteredKeybinding[]): Shor
     const title = ext?.manifest.name ?? extensionId;
 
     groups.push({
+      id: extensionId,
       title,
       shortcuts: kbs.map(kb => ({
         label: kb.commandTitle,
@@ -159,7 +165,8 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
   // Application shortcuts come from shared/KeyboardShortcuts.ts; canvas shortcuts come from the runtime keymap.
   const generalShortcuts: ShortcutGroup[] = [
     {
-      title: 'File',
+      id: 'file',
+      title: t('File'),
       shortcuts: [
         row('file.newFile'),
         row('file.newSession'),
@@ -175,7 +182,8 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
       ],
     },
     {
-      title: 'Edit',
+      id: 'edit',
+      title: t('Edit'),
       shortcuts: [
         row('edit.undo'),
         row('edit.redo'),
@@ -193,13 +201,13 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
         row('edit.approve'),
         row('edit.reject'),
         // Follows Settings > Advanced > Send AI Messages With (chatSendKey.ts).
-        { label: 'Send AI Message', shortcut: chatSendKey === 'mod-enter' ? 'Cmd+Enter' : 'Enter' },
-        { label: 'New Line in AI Message', shortcut: chatSendKey === 'mod-enter' ? 'Enter' : 'Shift+Enter' },
-        { label: 'Queue AI Message (while running)', shortcut: 'Cmd+Shift+Enter' }, // AIInput.tsx
-        { label: 'Toggle Plan Mode (Claude Code)', shortcut: 'Shift+Tab' }, // AIInput.tsx - toggle between Plan/Agent mode
-        { label: 'Fill in suggested next prompt (empty input)', shortcut: 'Tab' }, // AIInput.tsx - promptSuggestionKeys.ts
-        { label: 'Choose AI Model (AI input focused)', shortcut: 'Cmd+Shift+M' }, // AIInput.tsx
-        { label: 'Next / Previous AI menu (model, effort, actions)', shortcut: 'Tab / Shift+Tab' }, // AIInputControls.tsx
+        { label: t('Send AI Message'), shortcut: chatSendKey === 'mod-enter' ? 'Cmd+Enter' : 'Enter' },
+        { label: t('New Line in AI Message'), shortcut: chatSendKey === 'mod-enter' ? 'Enter' : 'Shift+Enter' },
+        { label: t('Queue AI Message (while running)'), shortcut: 'Cmd+Shift+Enter' }, // AIInput.tsx
+        { label: t('Toggle Plan Mode (Claude Code)'), shortcut: 'Shift+Tab' }, // AIInput.tsx - toggle between Plan/Agent mode
+        { label: t('Fill in suggested next prompt (empty input)'), shortcut: 'Tab' }, // AIInput.tsx - promptSuggestionKeys.ts
+        { label: t('Choose AI Model (AI input focused)'), shortcut: 'Cmd+Shift+M' }, // AIInput.tsx
+        { label: t('Next / Previous AI menu (model, effort, actions)'), shortcut: 'Tab / Shift+Tab' }, // AIInputControls.tsx
         // Hidden when Dictation is off in Settings: no hints for a disabled feature.
         ...(dictationEnabled
           ? [row('dictation.holdToTalk')] // dictation/dictationShortcut.ts
@@ -207,7 +215,8 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
       ],
     },
     {
-      title: 'View',
+      id: 'view',
+      title: t('View'),
       shortcuts: [
         row('view.filesMode'),
         row('view.agentMode'),
@@ -216,7 +225,7 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
         row('view.toggleBottomPanel'),
         row('view.toggleTerminalPanel'),
         row('view.toggleCliTerminalDrawer'),
-        { label: 'Clear Terminal (while the terminal has focus, macOS)', shortcut: 'Cmd+K' }, // Terminal/terminalKeys.ts; Agent Mode everywhere else
+        { label: t('Clear Terminal (while the terminal has focus, macOS)'), shortcut: 'Cmd+K' }, // Terminal/terminalKeys.ts; Agent Mode everywhere else
         row('view.trackerMode'),
         row('view.collabMode'),
         row('view.orgMode'),
@@ -236,9 +245,10 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
       ],
     },
     {
-      title: 'Window',
+      id: 'window',
+      title: t('Window'),
       shortcuts: [
-        { label: 'Project menu (focused rail icon)', shortcut: 'Shift+F10' },
+        { label: t('Project menu (focused rail icon)'), shortcut: 'Shift+F10' },
         row('window.workspaceManager'),
         row('window.projectQuickOpen'),
         row('window.switchProject'),
@@ -259,7 +269,8 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
       // Live only while the Organization window is focused — the application
       // menu swaps them in and out with it, so Cmd+K and Cmd+F keep their
       // project-window meanings everywhere else.
-      title: 'Organization Window — Messages',
+      id: 'orgWindow',
+      title: t('Organization Window — Messages'),
       shortcuts: [
         row('orgWindow.newMessage'),
         row('orgWindow.goToInbox'),
@@ -271,23 +282,25 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
     },
     {
       // Pages navigates like a wiki: a click shows the page in the current tab.
-      title: 'Wiki',
+      id: 'wiki',
+      title: t('Wiki'),
       shortcuts: [
-        { label: 'Back in the current tab', shortcut: KeyboardShortcuts.view.navigateBack }, // App.tsx -> pagesTabNavigation.ts - Cmd+[
-        { label: 'Forward in the current tab', shortcut: KeyboardShortcuts.view.navigateForward }, // App.tsx -> pagesTabNavigation.ts - Cmd+]
-        { label: 'Open a page in a new tab', shortcut: IS_MAC ? '⌘+Click' : 'Ctrl+Click' }, // usePagesTabNavigation.tsx
+        { label: t('Back in the current tab'), shortcut: KeyboardShortcuts.view.navigateBack }, // App.tsx -> pagesTabNavigation.ts - Cmd+[
+        { label: t('Forward in the current tab'), shortcut: KeyboardShortcuts.view.navigateForward }, // App.tsx -> pagesTabNavigation.ts - Cmd+]
+        { label: t('Open a page in a new tab'), shortcut: t('{{modifier}}+Click', { modifier: IS_MAC ? '⌘' : 'Ctrl' }) }, // usePagesTabNavigation.tsx
       ],
     },
     {
-      title: 'Tracker Grid',
+      id: 'trackerGrid',
+      title: t('Tracker Grid'),
       shortcuts: [
-        { label: 'Move between cells', shortcut: 'Arrow keys / Tab' },
-        { label: 'Edit focused cell', shortcut: 'F2 or start typing' },
-        { label: 'Open focused item details', shortcut: 'Enter' },
-        { label: 'Commit edit / next row', shortcut: 'Enter (while editing)' },
-        { label: 'Cancel edit / close details', shortcut: 'Escape' },
-        { label: 'Undo last grid edit', shortcut: IS_MAC ? '⌘+Z' : 'Ctrl+Z' },
-        { label: 'Redo grid edit', shortcut: IS_MAC ? '⌘+Shift+Z' : 'Ctrl+Shift+Z' },
+        { label: t('Move between cells'), shortcut: t('Arrow keys / Tab') },
+        { label: t('Edit focused cell'), shortcut: t('F2 or start typing') },
+        { label: t('Open focused item details'), shortcut: 'Enter' },
+        { label: t('Commit edit / next row'), shortcut: t('Enter (while editing)') },
+        { label: t('Cancel edit / close details'), shortcut: 'Escape' },
+        { label: t('Undo last grid edit'), shortcut: IS_MAC ? '⌘+Z' : 'Ctrl+Z' },
+        { label: t('Redo grid edit'), shortcut: IS_MAC ? '⌘+Shift+Z' : 'Ctrl+Shift+Z' },
       ],
     },
     canvasShortcuts,
@@ -296,60 +309,65 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
   // Editor shortcuts are defined in: packages/runtime/src/editor/plugins/ShortcutsPlugin/shortcuts.ts
   const editorShortcuts: ShortcutGroup[] = [
     {
-      title: 'Text Formatting',
+      id: 'textFormatting',
+      title: t('Text Formatting'),
       shortcuts: [
-        { label: 'Bold', shortcut: IS_MAC ? '⌘+B' : 'Ctrl+B' }, // shortcuts.ts:48 - BOLD
-        { label: 'Italic', shortcut: IS_MAC ? '⌘+I' : 'Ctrl+I' }, // shortcuts.ts:49 - ITALIC
-        { label: 'Underline', shortcut: IS_MAC ? '⌘+U' : 'Ctrl+U' }, // shortcuts.ts:50 - UNDERLINE
-        { label: 'Strikethrough', shortcut: IS_MAC ? '⌘+Shift+X' : 'Ctrl+Shift+X' }, // shortcuts.ts:31 - STRIKETHROUGH
-        { label: 'Insert Link', shortcut: IS_MAC ? '⌘+K' : 'Ctrl+K' }, // shortcuts.ts:51 - INSERT_LINK
-        { label: 'Clear Formatting', shortcut: IS_MAC ? '⌘+\\' : 'Ctrl+\\' }, // shortcuts.ts:45 - CLEAR_FORMATTING
+        { label: t('Bold'), shortcut: IS_MAC ? '⌘+B' : 'Ctrl+B' }, // shortcuts.ts:48 - BOLD
+        { label: t('Italic'), shortcut: IS_MAC ? '⌘+I' : 'Ctrl+I' }, // shortcuts.ts:49 - ITALIC
+        { label: t('Underline'), shortcut: IS_MAC ? '⌘+U' : 'Ctrl+U' }, // shortcuts.ts:50 - UNDERLINE
+        { label: t('Strikethrough'), shortcut: IS_MAC ? '⌘+Shift+X' : 'Ctrl+Shift+X' }, // shortcuts.ts:31 - STRIKETHROUGH
+        { label: t('Insert Link'), shortcut: IS_MAC ? '⌘+K' : 'Ctrl+K' }, // shortcuts.ts:51 - INSERT_LINK
+        { label: t('Clear Formatting'), shortcut: IS_MAC ? '⌘+\\' : 'Ctrl+\\' }, // shortcuts.ts:45 - CLEAR_FORMATTING
       ],
     },
     {
-      title: 'Paragraph Formatting',
+      id: 'paragraphFormatting',
+      title: t('Paragraph Formatting'),
       shortcuts: [
-        { label: 'Normal Text', shortcut: IS_MAC ? '⌘+Opt+0' : 'Ctrl+Alt+0' }, // shortcuts.ts:16 - NORMAL
-        { label: 'Heading 1', shortcut: IS_MAC ? '⌘+Opt+1' : 'Ctrl+Alt+1' }, // shortcuts.ts:17 - HEADING1
-        { label: 'Heading 2', shortcut: IS_MAC ? '⌘+Opt+2' : 'Ctrl+Alt+2' }, // shortcuts.ts:18 - HEADING2
-        { label: 'Heading 3', shortcut: IS_MAC ? '⌘+Opt+3' : 'Ctrl+Alt+3' }, // shortcuts.ts:19 - HEADING3
-        { label: 'Numbered List', shortcut: IS_MAC ? '⌘+Shift+7' : 'Ctrl+Shift+7' }, // shortcuts.ts:20 - NUMBERED_LIST
-        { label: 'Bullet List', shortcut: IS_MAC ? '⌘+Shift+8' : 'Ctrl+Shift+8' }, // shortcuts.ts:21 - BULLET_LIST
-        { label: 'Check List', shortcut: IS_MAC ? '⌘+Shift+9' : 'Ctrl+Shift+9' }, // shortcuts.ts:22 - CHECK_LIST
-        { label: 'Code Block', shortcut: IS_MAC ? '⌘+Opt+C' : 'Ctrl+Alt+C' }, // shortcuts.ts:23 - CODE_BLOCK
-        { label: 'Quote', shortcut: IS_MAC ? '⌃+Shift+Q' : 'Ctrl+Shift+Q' }, // shortcuts.ts:24 - QUOTE
+        { label: t('Normal Text'), shortcut: IS_MAC ? '⌘+Opt+0' : 'Ctrl+Alt+0' }, // shortcuts.ts:16 - NORMAL
+        { label: t('Heading 1'), shortcut: IS_MAC ? '⌘+Opt+1' : 'Ctrl+Alt+1' }, // shortcuts.ts:17 - HEADING1
+        { label: t('Heading 2'), shortcut: IS_MAC ? '⌘+Opt+2' : 'Ctrl+Alt+2' }, // shortcuts.ts:18 - HEADING2
+        { label: t('Heading 3'), shortcut: IS_MAC ? '⌘+Opt+3' : 'Ctrl+Alt+3' }, // shortcuts.ts:19 - HEADING3
+        { label: t('Numbered List'), shortcut: IS_MAC ? '⌘+Shift+7' : 'Ctrl+Shift+7' }, // shortcuts.ts:20 - NUMBERED_LIST
+        { label: t('Bullet List'), shortcut: IS_MAC ? '⌘+Shift+8' : 'Ctrl+Shift+8' }, // shortcuts.ts:21 - BULLET_LIST
+        { label: t('Check List'), shortcut: IS_MAC ? '⌘+Shift+9' : 'Ctrl+Shift+9' }, // shortcuts.ts:22 - CHECK_LIST
+        { label: t('Code Block'), shortcut: IS_MAC ? '⌘+Opt+C' : 'Ctrl+Alt+C' }, // shortcuts.ts:23 - CODE_BLOCK
+        { label: t('Quote'), shortcut: IS_MAC ? '⌃+Shift+Q' : 'Ctrl+Shift+Q' }, // shortcuts.ts:24 - QUOTE
       ],
     },
     {
-      title: 'Text Alignment',
+      id: 'textAlignment',
+      title: t('Text Alignment'),
       shortcuts: [
-        { label: 'Left Align', shortcut: IS_MAC ? '⌘+Shift+L' : 'Ctrl+Shift+L' }, // shortcuts.ts:37 - LEFT_ALIGN
-        { label: 'Center Align', shortcut: IS_MAC ? '⌘+Shift+E' : 'Ctrl+Shift+E' }, // shortcuts.ts:35 - CENTER_ALIGN
-        { label: 'Right Align', shortcut: IS_MAC ? '⌘+Shift+R' : 'Ctrl+Shift+R' }, // shortcuts.ts:38 - RIGHT_ALIGN
-        { label: 'Justify', shortcut: IS_MAC ? '⌘+Shift+J' : 'Ctrl+Shift+J' }, // shortcuts.ts:36 - JUSTIFY_ALIGN
-        { label: 'Indent', shortcut: IS_MAC ? '⌘+]' : 'Ctrl+]' }, // shortcuts.ts:43 - INDENT
-        { label: 'Outdent', shortcut: IS_MAC ? '⌘+[' : 'Ctrl+[' }, // shortcuts.ts:44 - OUTDENT
+        { label: t('Left Align'), shortcut: IS_MAC ? '⌘+Shift+L' : 'Ctrl+Shift+L' }, // shortcuts.ts:37 - LEFT_ALIGN
+        { label: t('Center Align'), shortcut: IS_MAC ? '⌘+Shift+E' : 'Ctrl+Shift+E' }, // shortcuts.ts:35 - CENTER_ALIGN
+        { label: t('Right Align'), shortcut: IS_MAC ? '⌘+Shift+R' : 'Ctrl+Shift+R' }, // shortcuts.ts:38 - RIGHT_ALIGN
+        { label: t('Justify'), shortcut: IS_MAC ? '⌘+Shift+J' : 'Ctrl+Shift+J' }, // shortcuts.ts:36 - JUSTIFY_ALIGN
+        { label: t('Indent'), shortcut: IS_MAC ? '⌘+]' : 'Ctrl+]' }, // shortcuts.ts:43 - INDENT
+        { label: t('Outdent'), shortcut: IS_MAC ? '⌘+[' : 'Ctrl+[' }, // shortcuts.ts:44 - OUTDENT
       ],
     },
     {
-      title: 'Text Case & Size',
+      id: 'textCaseAndSize',
+      title: t('Text Case & Size'),
       shortcuts: [
-        { label: 'Lowercase', shortcut: IS_MAC ? '⌃+Shift+1' : 'Ctrl+Shift+1' }, // shortcuts.ts:32 - LOWERCASE
-        { label: 'Uppercase', shortcut: IS_MAC ? '⌃+Shift+2' : 'Ctrl+Shift+2' }, // shortcuts.ts:33 - UPPERCASE
-        { label: 'Capitalize', shortcut: IS_MAC ? '⌃+Shift+3' : 'Ctrl+Shift+3' }, // shortcuts.ts:34 - CAPITALIZE
-        { label: 'Increase Font Size', shortcut: IS_MAC ? '⌘+Shift+.' : 'Ctrl+Shift+.' }, // shortcuts.ts:28 - INCREASE_FONT_SIZE
-        { label: 'Decrease Font Size', shortcut: IS_MAC ? '⌘+Shift+,' : 'Ctrl+Shift+,' }, // shortcuts.ts:29 - DECREASE_FONT_SIZE
-        { label: 'Subscript', shortcut: IS_MAC ? '⌘+,' : 'Ctrl+,' }, // shortcuts.ts:41 - SUBSCRIPT
-        { label: 'Superscript', shortcut: IS_MAC ? '⌘+.' : 'Ctrl+.' }, // shortcuts.ts:42 - SUPERSCRIPT
+        { label: t('Lowercase'), shortcut: IS_MAC ? '⌃+Shift+1' : 'Ctrl+Shift+1' }, // shortcuts.ts:32 - LOWERCASE
+        { label: t('Uppercase'), shortcut: IS_MAC ? '⌃+Shift+2' : 'Ctrl+Shift+2' }, // shortcuts.ts:33 - UPPERCASE
+        { label: t('Capitalize'), shortcut: IS_MAC ? '⌃+Shift+3' : 'Ctrl+Shift+3' }, // shortcuts.ts:34 - CAPITALIZE
+        { label: t('Increase Font Size'), shortcut: IS_MAC ? '⌘+Shift+.' : 'Ctrl+Shift+.' }, // shortcuts.ts:28 - INCREASE_FONT_SIZE
+        { label: t('Decrease Font Size'), shortcut: IS_MAC ? '⌘+Shift+,' : 'Ctrl+Shift+,' }, // shortcuts.ts:29 - DECREASE_FONT_SIZE
+        { label: t('Subscript'), shortcut: IS_MAC ? '⌘+,' : 'Ctrl+,' }, // shortcuts.ts:41 - SUBSCRIPT
+        { label: t('Superscript'), shortcut: IS_MAC ? '⌘+.' : 'Ctrl+.' }, // shortcuts.ts:42 - SUPERSCRIPT
       ],
     },
   ];
 
   if (developerMode) {
-    const viewGroup = generalShortcuts.find((group) => group.title === 'View');
+    const viewGroup = generalShortcuts.find((group) => group.id === 'view');
     viewGroup?.shortcuts.splice(8, 0, row('view.prReviewMode'));
     generalShortcuts.push({
-      title: 'Developer',
+      id: 'developer',
+      title: t('Developer'),
       shortcuts: [
         row('view.toggleDevTools'),
         row('view.reload'),
@@ -376,12 +394,12 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
       >
         <div className="keyboard-shortcuts-dialog-header flex items-center justify-between px-6 py-5 border-b border-[var(--nim-border)]">
           <h2 className="m-0 text-xl font-semibold text-[var(--nim-text)]">
-            Keyboard Shortcuts
+            {t('Keyboard Shortcuts')}
           </h2>
           <button
             className="keyboard-shortcuts-dialog-close flex items-center justify-center w-8 h-8 p-0 bg-transparent border-none text-[32px] leading-none text-[var(--nim-text-muted)] cursor-pointer rounded transition-all duration-200 hover:bg-[var(--nim-bg-hover)] hover:text-[var(--nim-text)]"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             ×
           </button>
@@ -399,7 +417,7 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
                   : 'text-[var(--nim-text-muted)] hover:text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]'
               }`}
             >
-              {tab === 'general' ? 'General' : tab === 'editor' ? 'Editor Formatting' : 'Extensions'}
+              {tab === 'general' ? t('General') : tab === 'editor' ? t('Editor Formatting') : t('Extensions')}
             </button>
           ))}
         </div>
@@ -407,11 +425,11 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
         <div className="keyboard-shortcuts-dialog-content overflow-y-auto flex-1 p-6 grid grid-cols-[repeat(auto-fit,minmax(350px,1fr))] gap-8 max-[900px]:grid-cols-1 max-[600px]:p-5 max-[600px]:gap-6">
           {shortcutGroups.length === 0 && activeTab === 'extensions' ? (
             <div className="text-[var(--nim-text-muted)] text-sm">
-              No extension keybindings registered. Extensions can contribute keybindings via their manifest.json.
+              {t('No extension keybindings registered. Extensions can contribute keybindings via their manifest.json.')}
             </div>
           ) : (
             shortcutGroups.map((group) => (
-              <div key={group.title} className="keyboard-shortcuts-group flex flex-col gap-3">
+              <div key={group.id} className="keyboard-shortcuts-group flex flex-col gap-3">
                 <h3 className="keyboard-shortcuts-group-title m-0 text-sm font-semibold text-[var(--nim-text-muted)] uppercase tracking-[0.5px]">
                   {group.title}
                 </h3>
@@ -435,8 +453,8 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
                             type="button"
                             role="switch"
                             aria-checked={!isOff}
-                            aria-label={`${item.label} shortcut ${isOff ? 'off' : 'on'}`}
-                            title={isOff ? 'Turn this shortcut on' : 'Turn this shortcut off'}
+                            aria-label={isOff ? t('{{label}} shortcut off', { label: item.label }) : t('{{label}} shortcut on', { label: item.label })}
+                            title={isOff ? t('Turn this shortcut on') : t('Turn this shortcut off')}
                             onClick={() => void setShortcutEnabled({ id: item.id!, enabled: isOff })}
                             className={`keyboard-shortcut-toggle relative shrink-0 w-8 h-[18px] rounded-full border-none p-0 cursor-pointer transition-colors ${isOff ? 'bg-[var(--nim-bg-tertiary)]' : 'bg-[var(--nim-primary)]'}`}
                           >
@@ -458,8 +476,9 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
 
         <div className="keyboard-shortcuts-dialog-footer flex items-center justify-between gap-4 px-6 py-3 border-t border-[var(--nim-border)] text-[var(--nim-text-muted)] text-xs">
           <span>
-            Press <kbd className="bg-[var(--nim-bg-secondary)] border border-[var(--nim-border)] rounded px-1.5 py-0.5 mx-1">Esc</kbd> to close.
-            {' '}A shortcut turned off here leaves its key to the focused editor. This dialog stays in the Help menu.
+            {tRich('Press {{key}} to close. A shortcut turned off here leaves its key to the focused editor. This dialog stays in the Help menu.', {
+              key: <kbd className="bg-[var(--nim-bg-secondary)] border border-[var(--nim-border)] rounded px-1.5 py-0.5 mx-1">Esc</kbd>,
+            })}
           </span>
           <button
             type="button"
@@ -467,7 +486,7 @@ export function KeyboardShortcutsDialog({ isOpen, onClose }: KeyboardShortcutsDi
             disabled={disabledShortcuts.length === 0}
             onClick={() => void restoreShortcutDefaults()}
           >
-            Restore defaults
+            {t('Restore defaults')}
           </button>
         </div>
       </div>

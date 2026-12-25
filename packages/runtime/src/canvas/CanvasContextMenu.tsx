@@ -45,6 +45,7 @@ import {
   useRole,
   type VirtualElement,
 } from '@floating-ui/react';
+import { t } from '../i18n';
 import { windowControlsClearance } from '../ui/floating/windowControlsClearance';
 
 import {
@@ -87,18 +88,18 @@ export interface CanvasContextMenuProps {
 }
 
 const ALIGN_ITEMS: ReadonlyArray<{ id: CanvasCommandId; label: string }> = [
-  { id: 'align-left', label: 'Left' },
-  { id: 'align-center-x', label: 'Center' },
-  { id: 'align-right', label: 'Right' },
-  { id: 'align-top', label: 'Top' },
-  { id: 'align-center-y', label: 'Middle' },
-  { id: 'align-bottom', label: 'Bottom' },
+  { id: 'align-left', label: t('Left') },
+  { id: 'align-center-x', label: t('Center') },
+  { id: 'align-right', label: t('Right') },
+  { id: 'align-top', label: t('Top') },
+  { id: 'align-center-y', label: t('Middle') },
+  { id: 'align-bottom', label: t('Bottom') },
 ];
 
 const DISTRIBUTE_ITEMS: ReadonlyArray<{ id: CanvasCommandId; label: string }> =
   [
-    { id: 'distribute-x', label: 'Horizontally' },
-    { id: 'distribute-y', label: 'Vertically' },
+    { id: 'distribute-x', label: t('Horizontally') },
+    { id: 'distribute-y', label: t('Vertically') },
   ];
 
 /** One rendered line, described before it is placed in the index space. */
@@ -280,17 +281,17 @@ export function CanvasContextMenu({
   const sections: Array<Array<MenuEntry | null>> =
     kind === 'selection'
       ? [
-          [callback('open-screenshot', 'Open original screenshot', sourcePath && onOpenScreenshot ? () => onOpenScreenshot(sourcePath) : undefined)],
+          [callback('open-screenshot', t('Open original screenshot'), sourcePath && onOpenScreenshot ? () => onOpenScreenshot(sourcePath) : undefined)],
           [
-            callback('copy', 'Copy', onCopy, 'Cmd+C'),
-            callback('cut', 'Cut', ctx.readOnly ? undefined : onCut, 'Cmd+X'),
+            callback('copy', t('Copy'), onCopy, 'Cmd+C'),
+            callback('cut', t('Cut'), ctx.readOnly ? undefined : onCut, 'Cmd+X'),
             command('duplicate'),
           ],
           [
             command('group'),
             command('ungroup'),
-            submenu('align', 'Align', ALIGN_ITEMS),
-            submenu('distribute', 'Distribute', DISTRIBUTE_ITEMS),
+            submenu('align', t('Align'), ALIGN_ITEMS),
+            submenu('distribute', t('Distribute'), DISTRIBUTE_ITEMS),
             command('tidy'),
           ],
           [
@@ -305,16 +306,16 @@ export function CanvasContextMenu({
           [
             callback(
               'paste',
-              'Paste',
+              t('Paste'),
               ctx.readOnly ? undefined : onPaste,
               'Cmd+V'
             ),
             ctx.readOnly
               ? null
-              : callback('add-sticky', 'Add sticky', () => onAddSticky(at)),
+              : callback('add-sticky', t('Add sticky'), () => onAddSticky(at)),
             ctx.readOnly
               ? null
-              : callback('add-comment', 'Add comment', () => onAddComment(at)),
+              : callback('add-comment', t('Add comment'), () => onAddComment(at)),
           ],
           [command('select-all'), command('fit-all')],
         ];

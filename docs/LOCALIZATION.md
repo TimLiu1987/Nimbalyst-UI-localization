@@ -26,6 +26,8 @@ Then run `pnpm check:i18n --missing`. The code editor (Monaco) ships its own tra
 | `native.json` | Application and tray menus, native context menu, file dialogs, main-process file errors |
 | `settings.json` | The Language page |
 | `tips.json` | Tip cards and the All Tips dialog |
+| `help.json` | Hover help, walkthroughs and canvas help |
+| `shortcuts.json` | Keyboard Shortcuts dialog and canvas commands |
 
 `pnpm check:i18n` fails on entries whose English text no longer exists, on wrong placeholders, and on keys defined twice. Missing translations never fail.
 
@@ -62,4 +64,4 @@ The browser console has no language setting and always shows English. Its build 
 
 ## Coverage
 
-Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, the tip cards, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, walkthroughs and hover help, and extensions.
+Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, the tip cards, hover help and walkthroughs, the Keyboard Shortcuts dialog, the canvas selection bar and right-click menu, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, the canvas tool rail names (screen readers only), its zoom menu and screen navigation, the hover help of extension panels, and extensions.
