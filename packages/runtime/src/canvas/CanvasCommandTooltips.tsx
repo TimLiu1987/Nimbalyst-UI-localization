@@ -9,6 +9,7 @@ import {
 } from '@floating-ui/react';
 import { windowControlsClearance } from '../ui/floating/windowControlsClearance';
 import { CANVAS_HELP_CONTENT } from './canvasHelpContent';
+import { canvasShortcutDisplay } from './canvasShortcutDisplay';
 import './CanvasCommandTooltips.css';
 
 /** One delegated tooltip for the panels, outside the transformed board. */
@@ -98,10 +99,6 @@ export function CanvasCommandTooltips({
     ? CANVAS_HELP_CONTENT[target.dataset.canvasHelp ?? '']
     : undefined;
   if (!help) return null;
-  const shortcut = help.shortcut?.replace(
-    /Cmd/g,
-    /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
-  );
   return (
     <FloatingPortal>
       <div
@@ -112,7 +109,7 @@ export function CanvasCommandTooltips({
         style={floatingStyles}
       >
         <strong>{help.title}</strong>
-        {shortcut && <kbd>{shortcut}</kbd>}
+        {help.shortcut && <kbd>{canvasShortcutDisplay(help.shortcut)}</kbd>}
         <div>{help.body}</div>
       </div>
     </FloatingPortal>

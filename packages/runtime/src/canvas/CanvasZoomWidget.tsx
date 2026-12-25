@@ -33,6 +33,7 @@ import {
 import { windowControlsClearance } from '../ui/floating/windowControlsClearance';
 import { Panel, useStore } from '@xyflow/react';
 
+import { canvasShortcutDisplay } from './canvasShortcutDisplay';
 import { MaterialSymbol } from '../ui/icons/MaterialSymbol';
 import type { CanvasPanelToggle } from './canvasPanelState';
 
@@ -84,7 +85,7 @@ function MenuItem({
       </span>
       <span className="canvas-zoom-widget__item-label">{label}</span>
       {shortcut !== undefined && (
-        <span className="canvas-zoom-widget__item-shortcut">{shortcut}</span>
+        <span className="canvas-zoom-widget__item-shortcut">{canvasShortcutDisplay(shortcut)}</span>
       )}
     </button>
   );

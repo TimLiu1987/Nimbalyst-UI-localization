@@ -58,6 +58,7 @@ import {
   CANVAS_MENU_NAVIGATION,
   useCanvasMenuNavigation,
 } from './CanvasSelectionBar';
+import { canvasShortcutDisplay } from './canvasShortcutDisplay';
 import './CanvasSelectionBar.css';
 
 /** A point in client (viewport) coordinates -- what a pointer event reports. */
@@ -417,7 +418,7 @@ function MenuItem({
     >
       <span>{label}</span>
       {shortcut !== undefined && (
-        <span className="canvas-context-menu__shortcut">{shortcut}</span>
+        <span className="canvas-context-menu__shortcut">{canvasShortcutDisplay(shortcut)}</span>
       )}
     </button>
   );

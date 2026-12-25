@@ -98,7 +98,8 @@ describe('CanvasContextMenu', () => {
 
   it('offers the selection shape over cards', () => {
     renderMenu('selection', [node('a'), node('b')]);
-    screen.getByRole('menuitem', { name: /Duplicate/ });
+    // `Mod` is the registry's notation, not a key on any keyboard.
+    expect(screen.getByRole('menuitem', { name: /Duplicate/ }).textContent).toMatch(/^Duplicate(⌘|Ctrl\+)D$/);
     screen.getByRole('menuitem', { name: /^Group/ });
     screen.getByRole('menuitem', { name: /Align/ });
     screen.getByRole('menuitem', { name: /Bring to front/ });

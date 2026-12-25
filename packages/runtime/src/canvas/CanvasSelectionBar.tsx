@@ -47,6 +47,7 @@ import {
 import { canvasCardKind } from './canvasFlowMapping';
 import { CANVAS_PRESET_COLORS, canvasColorValue } from './CanvasCardNode';
 import type { CanvasAnyNode } from './CanvasDocument';
+import { canvasShortcutDisplay } from './canvasShortcutDisplay';
 import './CanvasSelectionBar.css';
 
 export interface CanvasSelectionBarProps {
@@ -267,10 +268,6 @@ function CommandButton({
   );
 }
 
-function commandTitle(label: string, shortcut?: string): string {
-  return shortcut === undefined ? label : `${label} (${shortcut})`;
-}
-
 /** A dropdown of registry commands, e.g. the six align edges. */
 function MenuButton({
   id,
@@ -359,7 +356,7 @@ function MenuButton({
                     <span>{item.label}</span>
                     {command.shortcut !== undefined && (
                       <span className="canvas-selection-bar__menu-shortcut">
-                        {command.shortcut}
+                        {canvasShortcutDisplay(command.shortcut)}
                       </span>
                     )}
                   </button>

@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The canvas selection bar moves buttons to a second line in a narrow pane instead of running past its edges
 - The search box on the Trackers tab of Quick Open now says it searches trackers instead of files
 - The guides that introduce Agent Mode and Files Mode show the shortcuts that open them (Cmd+K and Cmd+E on macOS, Ctrl+K and Ctrl+E elsewhere) instead of ones that do not
+- Canvas menus and tooltips show shortcuts with your computer's keys, such as ⌘D on macOS and Ctrl+D elsewhere, instead of Mod+D
 
 ### Removed
 <!-- Removed features go here -->
