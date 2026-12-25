@@ -15,6 +15,8 @@ import type {
 /** Structural stand-in for Electron's `MenuItem`. */
 export interface MenuItemLike {
   label?: string;
+  /** Set by `addEnglishLabels`; Electron keeps the extra property on the MenuItem. */
+  englishLabel?: string;
   type?: string;
   enabled?: boolean;
   visible?: boolean;
@@ -154,6 +156,7 @@ export function serializeMenuItems(
       enabled: item.enabled !== false,
     };
 
+    if (item.englishLabel) entry.englishLabel = item.englishLabel;
     const acceleratorLabel = formatAcceleratorLabel(item.accelerator, platform);
     if (acceleratorLabel) entry.acceleratorLabel = acceleratorLabel;
     if (type === 'checkbox' || type === 'radio') entry.checked = item.checked === true;

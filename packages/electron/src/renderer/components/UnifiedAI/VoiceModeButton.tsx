@@ -16,6 +16,7 @@ import { AudioCapture } from '../../utils/audioCapture';
 import { AudioPlayback } from '../../utils/audioPlayback';
 import { voiceModeEnabledAtom } from '../../store/atoms/appSettings';
 import { activeSessionIdAtom } from '../../store/atoms/sessions';
+import { hostSessionShownAtom } from '../../store/atoms/hostSessions';
 import { type VoiceTokenUsage, voiceTokenUsageAtom, voiceListenStateAtom, voiceErrorAtom, voiceReconnectingAtom, registerVoiceAudioCallback, registerVoiceInterruptCallback, registerVoiceSubmitPromptCallback, registerVoiceAgentTaskCompleteCallback, registerVoiceStoppedCallback, registerVoiceResponseDoneCallback, registerVoiceAudioActiveQuery } from '../../store/atoms/voiceModeState';
 import { setVoiceActiveSession, clearVoiceActiveSession, persistAndClearVoiceSession, onLinkedSessionChanged, wakeVoiceListening, notifyVoiceAudioPlaybackDrained, sendVoiceMessage } from '../../store/listeners/voiceModeListeners';
 import { openSettingsCommandAtom } from '../../store';
@@ -248,6 +249,8 @@ interface VoiceModeButtonProps {
 export function VoiceModeButton({ workspacePath }: VoiceModeButtonProps) {
   const voiceModeEnabled = useAtomValue(voiceModeEnabledAtom);
   const activeSessionId = useAtomValue(activeSessionIdAtom);
+  // Voice does not run on a session on a remote host; while one is shown there is no session to start it on.
+  const hostSessionShown = useAtomValue(hostSessionShownAtom);
   const listenState = useAtomValue(voiceListenStateAtom);
 
   const [isVoiceActive, setIsVoiceActive] = useState(activeVoiceSessionId !== null);
@@ -443,6 +446,7 @@ export function VoiceModeButton({ workspacePath }: VoiceModeButtonProps) {
     if (error) return t('Error: {{message}}', { message: getErrorMessage(error) });
     if (isVoiceActive && isSleeping) return t('Voice Mode (sleeping) - Click to wake');
     if (isVoiceActive) return t('Stop Voice Mode');
+    if (!activeSessionId && hostSessionShown) return t('Voice Mode is not available for a session on a remote host');
     if (!activeSessionId) return t('Voice Mode (no active session)');
     return t('Start Voice Mode');
   };

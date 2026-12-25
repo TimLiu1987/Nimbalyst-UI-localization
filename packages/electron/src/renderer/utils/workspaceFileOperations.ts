@@ -4,6 +4,7 @@
  * Extracts handleWorkspaceFileSelect logic from App.tsx
  */
 
+import { t } from '@nimbalyst/runtime/i18n';
 import { errorNotificationService } from '../services/ErrorNotificationService';
 import { isSameVirtualBrowserTab } from './agentBrowserTab';
 
@@ -19,6 +20,25 @@ interface FileSelectOptions {
   isCurrent?: () => boolean;
   /** Default true. Set false to add a tab in the background without switching to it. */
   switchToTab?: boolean;
+}
+
+/**
+ * Agent-mode opens add a tab without going through FileOpener. Ask main first,
+ * so a binary or oversized file gets the same warning as in Files mode instead
+ * of a text tab. If the check itself fails, the open goes ahead as before.
+ */
+export async function confirmFileOpensInEditor(filePath: string): Promise<boolean> {
+  if (filePath.startsWith('virtual://') || !window.electronAPI?.checkFileOpensInEditor) return true;
+  try {
+    const result = await window.electronAPI.checkFileOpensInEditor(filePath);
+    if (result && !result.success) {
+      errorNotificationService.showWarning(t('Cannot Open File'), result.error, { duration: 5000 });
+      return false;
+    }
+  } catch (error) {
+    console.error('[WORKSPACE_FILE_SELECT] Open check failed for:', filePath, error);
+  }
+  return true;
 }
 
 export async function handleWorkspaceFileSelect(options: FileSelectOptions): Promise<boolean> {
@@ -89,7 +109,7 @@ export async function handleWorkspaceFileSelect(options: FileSelectOptions): Pro
     const tabId = tabs.addTab(filePath, '', switchToTab);
     if (!tabId) {
       console.error('[TABS] Failed to add virtual tab:', filePath);
-      errorNotificationService.showError('Cannot open file', filePath);
+      errorNotificationService.showError(t('Cannot open file'), filePath);
     }
     return Boolean(tabId);
   }
@@ -100,13 +120,13 @@ export async function handleWorkspaceFileSelect(options: FileSelectOptions): Pro
     if (!result) {
       console.error('[WORKSPACE_FILE_SELECT] switchWorkspaceFile returned null for:', filePath);
       console.error('[WORKSPACE_FILE_SELECT] This could mean the file does not exist or failed to load');
-      errorNotificationService.showError('Cannot open file', filePath);
+      errorNotificationService.showError(t('Cannot open file'), filePath);
       return false;
     }
 
     // Handle error response from main process
     if ('error' in result) {
-      errorNotificationService.showWarning('Cannot Open File', (result as { error: string }).error, { duration: 5000 });
+      errorNotificationService.showWarning(t('Cannot Open File'), (result as { error: string }).error, { duration: 5000 });
       return false;
     }
 
@@ -120,7 +140,7 @@ export async function handleWorkspaceFileSelect(options: FileSelectOptions): Pro
     if (!tabId) {
       console.error('[TABS] Failed to add tab for file:', fileResult.filePath);
       console.error('[TABS] This should not happen - tabs should be unlimited');
-      errorNotificationService.showError('Cannot open file', fileResult.filePath);
+      errorNotificationService.showError(t('Cannot open file'), fileResult.filePath);
       return false;
     } else {
       console.log('[TABS] Added tab with ID:', tabId);
@@ -169,7 +189,7 @@ export async function handleWorkspaceFileSelect(options: FileSelectOptions): Pro
     return true;
   } catch (error) {
     console.error('Failed to switch workspace file:', error);
-    if (isCurrent()) errorNotificationService.showError('Cannot open file', error instanceof Error ? error.message : filePath);
+    if (isCurrent()) errorNotificationService.showError(t('Cannot open file'), error instanceof Error ? error.message : filePath);
     return false;
   }
 }

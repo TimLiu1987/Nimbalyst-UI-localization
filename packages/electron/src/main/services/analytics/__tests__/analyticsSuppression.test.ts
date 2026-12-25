@@ -91,6 +91,13 @@ describe('main analytics router', () => {
     service.maybeEmitDailyActive();
     service.setTraits({ developer_mode: true });
     await service.optIn();
+    const failures = await import('../failureTelemetry');
+    failures.trackMainProcessError(new Error('boom'));
+    failures.trackProviderStartFailed('claude-code', 'initialize', new Error('boom'));
+    failures.trackWindowProcessGone('main', { reason: 'crashed', exitCode: 1 });
+    failures.trackWindowUnresponsive('main');
+    failures.trackExtensionStartFailed({ extensionId: 'x', runtime: 'renderer', phase: 'start', error: new Error('boom') });
+    failures.trackMcpServerStartFailed('claude-code', { name: 'user-server', error: 'boom' });
     expect(state.sinksCreated).toBe(0);
     expect([...state.ph, ...state.uc]).toEqual([]);
     expect(service.allowedToSendAnalytics()).toBe(false);

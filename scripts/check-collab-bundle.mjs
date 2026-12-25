@@ -64,7 +64,11 @@ export const COLLAB_BUNDLE_EAGER_GZIP_BUDGET_BYTES = {
   // modules) next to js-yaml. The call is synchronous inside serialization,
   // so it cannot be a dynamic import without making the save path async.
   // Raised from 380,000 with ~2% headroom.
-  editor: 427_000,
+  // 2026-12-25: 427,001 after a rebuild of the editor keeps unsaved content
+  // (NimbalystEditor) and code fences of four or more backticks round-trip
+  // (MarkdownTransformers). No new eager module: the same 600 as before.
+  // Raised from 427,000 with ~2% headroom.
+  editor: 436_000,
   // Measured at 70,625 gzip bytes on 2026-09-08, when the list took over
   // folder browsing from the tree for the browser console (folder rows, the
   // browse scope, the row "more" action). The row context menu itself is

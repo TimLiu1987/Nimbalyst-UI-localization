@@ -5,6 +5,7 @@
  * Add new tip imports and include them in the array below.
  */
 
+import { GITHUB_STAR_TIP_AVAILABLE } from '../../../shared/distribution';
 import type { TipDefinition } from '../types';
 import { actionPromptsTip } from './action-prompts';
 import { agentDiagramTip } from './agent-diagram';
@@ -19,6 +20,7 @@ import { dictationTip } from './dictation';
 import { docHistoryTip } from './doc-history';
 import { filesAgentContextTip } from './files-agent-context';
 import { filesVisualEditorsTip } from './files-visual-editors';
+import { githubStarTip } from './github-star';
 import { keyboardShortcutsTip } from './keyboard-shortcuts';
 import { marketplaceTip } from './marketplace';
 import { mcpServersTip } from './mcp-servers';
@@ -100,4 +102,7 @@ export const tips: TipDefinition[] = [
   quickOpenTip,
   contentSearchTip,
   themeExploreTip,
+
+  // Requests
+  ...(GITHUB_STAR_TIP_AVAILABLE ? [githubStarTip] : []),
 ];

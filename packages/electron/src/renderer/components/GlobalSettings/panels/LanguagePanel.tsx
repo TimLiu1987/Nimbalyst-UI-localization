@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { getLocale, LOCALES, SYSTEM_LANGUAGE, t } from '@nimbalyst/runtime/i18n';
 import type { ApplyUiLanguageResult, UiLanguageStatus } from '../../../../main/services/UiLanguageService';
+import { settingAnchor } from '../../Settings/settingsControls';
 import { settingAtom } from '../../../store/atoms/settingAtomFamily';
 import { errorNotificationService } from '../../../services/ErrorNotificationService';
 
@@ -60,7 +61,7 @@ export function LanguagePanel() {
         </p>
       </div>
 
-      <div className="language-options flex flex-col gap-2" role="radiogroup" aria-label={t('Language')}>
+      <div {...settingAnchor('language.interface')} className="language-options flex flex-col gap-2" role="radiogroup" aria-label={t('Language')}>
         {options.map(({ value, label }) => (
           <label key={value} className="setting-radio-label flex items-center gap-2 cursor-pointer text-sm text-[var(--nim-text)]">
             <input

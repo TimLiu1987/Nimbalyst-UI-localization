@@ -30,6 +30,8 @@ export interface SerializedMenuItem {
   /** Index path into the application menu, e.g. "2.4.1". */
   id: string;
   label: string;
+  /** The label in English, when `label` is a translation of it. Identifies the item in any language. */
+  englishLabel?: string;
   type: SerializedMenuItemType;
   enabled: boolean;
   checked?: boolean;

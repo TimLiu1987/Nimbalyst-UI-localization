@@ -138,5 +138,10 @@
   "Fleet Status Style": "工作階段狀態樣式",
   "Menu Bar Item": "選單列項目",
   "Island": "動態島",
-  "Hide Menu Bar Icon": "隱藏選單列圖示"
+  "Hide Menu Bar Icon": "隱藏選單列圖示",
+  "Command Palette...": "指令選擇區…",
+  "\"{{name}}\" already exists at the destination": "目的地已有「{{name}}」",
+  "Cannot open {{file}}. It could not be read. Check that it is not locked and that you have permission to read it.": "無法開啟 {{file}}，因為無法讀取這個檔案。請確認檔案沒有被鎖定，而且你有讀取權限。",
+  "Cannot open {{file}}. It is a binary file, which Nimbalyst cannot show as text.": "無法開啟 {{file}}。這是二進位檔案，Nimbalyst 無法以文字顯示。",
+  "Cannot open {{file}}. It is larger than {{size}} MB, too large to show as text.": "無法開啟 {{file}}。檔案超過 {{size}} MB，太大而無法以文字顯示。"
 }

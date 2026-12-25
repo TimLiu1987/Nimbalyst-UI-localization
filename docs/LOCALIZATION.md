@@ -20,7 +20,7 @@ Then run `pnpm check:i18n --missing`. The code editor (Monaco) ships its own tra
 | `shell.json` | Navigation gutter and its menus (usage, permissions, account), project trust notice, title bar, project rail, welcome screen |
 | `files.json` | File tree, new file dialogs, plans list, short relative times |
 | `editor.json` | Tabs, editor header, AI change review, conflicts, shared document status |
-| `quick-open.json` | Quick Open and its filters |
+| `quick-open.json` | Quick Open, its filters and the command palette |
 | `dialogs.json` | History, share and feedback dialogs |
 | `markdown.json` | Markdown editor: toolbars, slash menu, links, tables, blocks, find and replace, properties |
 | `native.json` | Application and tray menus, native context menu, file dialogs, main-process file errors |
@@ -53,6 +53,8 @@ tRich('{{session}} edited {{file}}', { session: <b>{title}</b> }, { file }); // 
 - Format dates with `toLocaleDateString(getLocale(), ...)`.
 - What the Markdown editor writes stays in English: default block content such as `Tab 1`, and exported or copied HTML. Modules that load headless (`*NodeCore.ts`, `*Transformer.ts`, `headlessBodyNodes.ts`, `headlessBodyTransformers.ts` and what they import) must not import i18n; pass the text in from the editor, as `CalloutExtension` and `setPageMarkLabels` do.
 - A prompt a tip puts in the user's composer is translated, so the agent answers in the user's language. One the user types on from ends with `：` in Chinese. Slash commands stay as they are.
+- In `main/menu/`, import `t` from `./i18n`. It also remembers the English label, which the command palette identifies menu items by (exclusions, search words, recently used commands). `applicationMenuLanguage.test.ts` compares the palette's commands in both languages.
+- The command palette shows the names of settings and settings pages exactly as their page does, so they stay in English until the page is translated (`settingsControls.ts`, `settingsRoutes.ts`). Put such a name into a sentence through a placeholder.
 - A searchable menu with translated labels also matches the English ones, through its keywords.
 - A text input that acts on Enter or Escape must ignore keys while `event.nativeEvent.isComposing`, or confirming a candidate in a Chinese, Japanese or Korean input method submits the field.
 
@@ -64,4 +66,4 @@ The browser console has no language setting and always shows English. Its build 
 
 ## Coverage
 
-Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, the tip cards, hover help and walkthroughs, the Keyboard Shortcuts dialog, the canvas selection bar and right-click menu, Quick Open, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, the canvas tool rail names (screen readers only), its zoom menu and screen navigation, the hover help of extension panels, and extensions.
+Translated so far: the window frame, file sidebar, tabs and editor chrome of Files mode, the native menus and dialogs they open, the application menu (except Developer) and the tray menu, the tip cards, hover help and walkthroughs, the Keyboard Shortcuts dialog, the canvas selection bar and right-click menu, Quick Open with the command palette, the warnings for files that cannot open as text, the history, share and feedback dialogs, and the Markdown editor (toolbars, slash menu, links, tables, layout and text blocks, images, Mermaid, date mentions, find and replace, properties, action buttons, decisions, run sheets, charts, embeds, transclusions, code excerpts, citations, page marks, comments and tracker links). Not yet: the page inside the About window, the menu bar panel and island, most Settings pages (and their names in the command palette), remote hosts, theme names and commands from extensions in the command palette, the math extension's slash entries, YAML errors in chart and run sheet blocks, the tracker views placed in a page, page history of shared documents, the AI chat and transcript, the canvas tool rail names (screen readers only), its zoom menu and screen navigation, the hover help of extension panels, and extensions.

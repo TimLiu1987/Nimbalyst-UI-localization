@@ -177,5 +177,7 @@
   "{{count}} hrs ago": "{{count}} 小時前",
   "{{count}} weeks ago": "{{count}} 週前",
   "{{count}} months ago": "{{count}} 個月前",
-  "{{count}} years ago": "{{count}} 年前"
+  "{{count}} years ago": "{{count}} 年前",
+  "Cannot Open File": "無法開啟檔案",
+  "Cannot open file": "無法開啟檔案"
 }

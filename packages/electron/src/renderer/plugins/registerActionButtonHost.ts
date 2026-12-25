@@ -153,9 +153,9 @@ export async function resolveSessionFromButton(request: StartSessionRequest): Pr
     return fail(message(error));
   }
   if (!match) return fail(t('Model "{{model}}" is not available here. Enable its provider, or change the button\'s model.', { model: selection }));
-  // The review dialog commits to the version it shows, even if discovery
-  // completes again before the user confirms.
-  const model = match.resolvedModelId ?? selection;
+  // Pin Latest to its full provider:model ID. Claude returns a bare SDK name instead.
+  const { resolvedModelId } = match;
+  const model = resolvedModelId && /^[^:]+:.+/.test(resolvedModelId) ? resolvedModelId : selection;
   // A button without an effort runs at its model's default (pin, else last used).
   const requested = request.effort ?? resolveDefaultEffortForModel(model, store.get(effortDefaultsAtom)) ?? DEFAULT_EFFORT_LEVEL;
   const effort = clampEffortLevel(requested, model);

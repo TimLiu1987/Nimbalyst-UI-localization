@@ -22,6 +22,7 @@ import { revealReadyWindow } from './revealReadyWindow';
 import { registerStartupWindow } from './StartupActivation';
 import { signalFirstWindowLoaded } from '../services/startupMaintenanceGate';
 import { AnalyticsService } from '../services/analytics/AnalyticsService';
+import { trackWindowProcessGone, trackWindowUnresponsive } from '../services/analytics/failureTelemetry';
 import { FeatureTrackingService } from '../services/analytics/FeatureTrackingService';
 import { ExtensionLogService } from '../services/ExtensionLogService';
 import { getMcpConfigService } from '../mcpConfigServiceRef';
@@ -561,6 +562,7 @@ export function createWindow(
         // reloaded window loses the renderer's state forever.
         window.webContents.on('render-process-gone', (event, details) => {
             rendererCrashCount++;
+            trackWindowProcessGone('main', details);
             const memory = process.memoryUsage();
             console.error(
                 '[MAIN] Renderer process gone:',
@@ -585,7 +587,8 @@ export function createWindow(
         window.webContents.on('unresponsive', createUnresponsiveHandler({
             message: t('The window is not responding'),
             logLabel: '[MAIN]',
-            getWindow: () => window
+            getWindow: () => window,
+            onUnresponsive: () => trackWindowUnresponsive('main'),
         }));
 
         // Handle responsive again

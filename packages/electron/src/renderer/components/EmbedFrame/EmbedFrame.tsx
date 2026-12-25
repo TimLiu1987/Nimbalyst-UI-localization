@@ -237,6 +237,10 @@ export const EmbedFrame: React.FC<EmbedFrameProps> = (props) => {
   // reinstates itself.
   const [nodeSelected, setSelected, clearSelection] = useLexicalNodeSelection(nodeKey);
   const isSelected = detached || nodeSelected;
+  // A video's controls work on the first click: no shield, and it eats no
+  // wheel or drag gestures the host editor needs.
+  const isVideo = /\.(mp4|webm|mov|m4v|ogv)$/i.test(src.split(/[?#]/, 1)[0]);
+  const isLive = isSelected || isVideo;
 
   const handleShieldClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -537,30 +541,36 @@ export const EmbedFrame: React.FC<EmbedFrameProps> = (props) => {
 
   const handleSelectedEmbedPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (!isSelected) return;
+      if (!isLive) return;
       // Once the embed is selected, interactions inside its body should
       // stay within the embedded editor. If this bubbles to Lexical, the
       // host editor converts the NodeSelection back to a RangeSelection,
       // reinstates the shield, and Monaco immediately loses focus.
       event.stopPropagation();
     },
-    [isSelected],
+    [isLive],
   );
 
   const handleSelectedEmbedMouseDown = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
-      if (!isSelected) return;
+      if (!isLive) return;
       event.stopPropagation();
     },
-    [isSelected],
+    [isLive],
   );
 
   const handleSelectedEmbedClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
-      if (!isSelected) return;
+      if (!isLive) return;
       event.stopPropagation();
+      // With no shield, the click that reaches the player also selects the
+      // node, so it can still be deleted or toggled back to a link.
+      if (!isSelected) {
+        clearSelection();
+        setSelected(true);
+      }
     },
-    [isSelected],
+    [clearSelection, isLive, isSelected, setSelected],
   );
 
   const frameStyle = useMemo<React.CSSProperties>(
@@ -698,7 +708,8 @@ export const EmbedFrame: React.FC<EmbedFrameProps> = (props) => {
         onPointerDown={handleSelectedEmbedPointerDown}
         onMouseDown={handleSelectedEmbedMouseDown}
         onClick={handleSelectedEmbedClick}
-        onDoubleClick={handleBodyDoubleClick}
+        // Double-click is the player's own fullscreen gesture.
+        onDoubleClick={isVideo ? undefined : handleBodyDoubleClick}
       >
         {/* Editor wrapper establishes its own stacking context (via
          * `isolation: isolate`) so the embedded editor's internal z-
@@ -717,7 +728,7 @@ export const EmbedFrame: React.FC<EmbedFrameProps> = (props) => {
          */}
         <div
           className="embed-frame__editor-host"
-          {...(isSelected ? {} : { inert: true })}
+          {...(isLive ? {} : { inert: true })}
         >
           <EmbedErrorBoundary onError={setRenderError} absolutePath={absolutePath}>
             {host && (
@@ -729,7 +740,7 @@ export const EmbedFrame: React.FC<EmbedFrameProps> = (props) => {
             )}
           </EmbedErrorBoundary>
         </div>
-        {!isSelected && (
+        {!isLive && (
           <div
             className="embed-frame__shield"
             data-testid="embed-frame-shield"

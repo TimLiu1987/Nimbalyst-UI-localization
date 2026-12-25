@@ -245,5 +245,6 @@
   "Saving...": "儲存中…",
   "Save": "儲存",
   "Voice Mode Error": "語音模式錯誤",
-  "Open Voice Mode Settings": "開啟語音模式設定"
+  "Open Voice Mode Settings": "開啟語音模式設定",
+  "Voice Mode is not available for a session on a remote host": "遠端主機上的工作階段無法使用語音模式"
 }

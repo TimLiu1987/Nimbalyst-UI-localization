@@ -22,7 +22,7 @@
  * - Windows are opened/closed/focused
  */
 import { Menu, BrowserWindow, app, dialog, nativeTheme } from 'electron';
-import { t } from '@nimbalyst/runtime/i18n';
+import { addEnglishLabels, t } from './i18n';
 import { systemShell, openExternalInBackground } from '../utils/systemShell';
 import { basename, join } from 'path';
 import * as path from 'path';
@@ -796,6 +796,16 @@ export async function createApplicationMenu() {
         {
             label: t('View'),
             submenu: [
+                {
+                    label: t('Command Palette...'),
+                    shortcut: 'window.commandPalette',
+                    registerAccelerator: false, // Handled by renderer keyboard handler
+                    click: () => {
+                        const focused = getFocusedWindow();
+                        if (focused) focused.webContents.send('open-navigation-dialog', 'command-palette');
+                    }
+                },
+                { type: 'separator' },
                 // View Modes
                 {
                     label: t('Files Mode'),
@@ -1141,13 +1151,12 @@ export async function createApplicationMenu() {
                 {
                     // Opens the start page, or brings it forward if it is open.
                     label: t('Projects'),
-                    shortcut: 'window.workspaceManager',
                     click: async () => {
                         // Track menu action
                         AnalyticsService.getInstance().sendEvent('menu_action_used', {
                             menu: 'window',
                             action: 'project_manager',
-                            hasKeyboardEquivalent: true,
+                            hasKeyboardEquivalent: false,
                         });
                         createEmptyWindow();
                     }
@@ -2078,7 +2087,7 @@ export async function createApplicationMenu() {
     // Items name registry ids; turned-off ids get no accelerator (#1677).
     const disabledShortcuts = getSettingsService().get('keyboard.disabledShortcuts');
     builtDynamicNewAccelerator = currentDynamicNewAccelerator();
-    Menu.setApplicationMenu(Menu.buildFromTemplate(resolveMenuShortcuts(template, disabledShortcuts)));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(addEnglishLabels(resolveMenuShortcuts(template, disabledShortcuts))));
     // Windows/Linux hide the native strip behind the custom title bar, so the
     // renderer mirrors this menu — tell it the model changed.
     notifyWindowMenuChanged();

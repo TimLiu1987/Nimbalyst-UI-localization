@@ -10,11 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The application menu (except Developer), the menu of the menu bar or system tray icon, the tip cards, hover help and walkthroughs, the Keyboard Shortcuts window, the canvas selection bar and right-click menu, the window frame, Files mode (file sidebar, tabs and editor header), Quick Open, the history, share, sign-in and feedback dialogs, and the Markdown editor are translated so far, including its advanced blocks (buttons, decisions, run sheets, charts, embeds, citations and more) and comments. The rest stays in English. The menus switch as soon as you apply a language. A prompt that a tip card puts in the message box is in the language you chose. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
+- Nimbalyst can be shown in Traditional Chinese (繁體中文). Choose the language in Settings > Application > Language / 語言. The application menu (except Developer), the menu of the menu bar or system tray icon, the tip cards, hover help and walkthroughs, the Keyboard Shortcuts window, the canvas selection bar and right-click menu, the window frame, Files mode (file sidebar, tabs and editor header), Quick Open with the command palette, the history, share, sign-in and feedback dialogs, and the Markdown editor are translated so far, including its advanced blocks (buttons, decisions, run sheets, charts, embeds, citations and more) and comments. The rest stays in English. The menus switch as soon as you apply a language. A prompt that a tip card puts in the message box is in the language you chose. The slash menu finds blocks by their Chinese or English name, and the text saved in your files does not depend on the language. Pressing Enter to confirm a word in a Chinese, Japanese or Korean input method no longer submits a file rename
+- Delegate tasks from one chosen orchestration project to selected target projects, follow up with the sessions it creates, and receive their final reports. Configure this in Settings > Project Permissions > Project Orchestration. Not available for OpenCode sessions.
+- Command palette (Cmd/Ctrl+Shift+P): menu commands, extension commands and individual settings in one compact list, shown in full when it opens and narrowed as you type. Many on/off settings and simple choices can be changed without leaving it, and the rest open at the control in Settings.
 
 ### Changed
 <!-- Changes to existing functionality go here -->
 - This distribution no longer connects to the original project for updates, usage analytics or feedback. **Check for Updates** opens this project's releases page, bug reports and feature requests go to this project's GitHub issues, and no usage data is sent. The extension marketplace is contacted at startup only when a marketplace extension is installed
+- This version includes the changes to the official Nimbalyst up to 2026-12-24
+- Remote hosts (alpha): a host's session list keeps its rows, status badges and titles current by itself while its group is shown. A new session the host has not made yet is listed in its group, with Send again once connected.
+- Remote hosts (alpha): a prompt to a host session now runs with the host's default effort and model unless you choose one in the composer. It previously sent effort "high" every time. The composer shows "Default" and the planning tag for Claude Code sessions.
+- Remote hosts (alpha): an older Nimbalyst no longer opens or rewrites a host's saved state written by a newer version. That host shows as unavailable there and can be removed.
+- Remote hosts (alpha): a host can have several folders. Add or remove a folder on the host's card in Settings > Remote hosts; each folder has its own group in the session list.
+- Switch Project moved from Cmd/Ctrl+Shift+P to Cmd/Ctrl+P. The Projects start page, which used Cmd/Ctrl+P, is in the Window menu and no longer has a shortcut.
 
 ### Fixed
 <!-- Bug fixes go here -->
@@ -27,6 +35,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The search box on the Trackers tab of Quick Open now says it searches trackers instead of files
 - The guides that introduce Agent Mode and Files Mode show the shortcuts that open them (Cmd+K and Cmd+E on macOS, Ctrl+K and Ctrl+E elsewhere) instead of ones that do not
 - Canvas menus and tooltips show shortcuts with your computer's keys, such as ⌘D on macOS and Ctrl+D elsewhere, instead of Mod+D
+- On Windows, looking up PATH for agents, terminals and git no longer runs two registry commands on the main thread each time. The value is read once at startup and refreshed in the background.
+- A binary file without its own viewer shows a warning instead of opening as text, where a save could overwrite it. This also applies to text with NUL characters near its start and to text files over 256 MB.
+- The check before a save no longer reports a file as changed on disk because it has a UTF-8 byte-order mark or is in UTF-16 or Latin-1. The save writes the file as UTF-8.
+- A Claude background agent that is resumed after it stopped counts as running again, so the session waits for it and a follow-up message reaches the same Claude process. An agent that is resumed just after the main turn ends can still be marked stopped.
+- While the transcript follows the newest message, the text no longer shifts for one frame when an earlier message grows or shrinks.
+- Scrolling back to a Mermaid diagram keeps the text around it in place while the diagram is drawn again, as long as the pane width and theme have not changed.
+- A page button set to a Claude model starts its session with Claude.
+- Installing two Claude Code plugins at once no longer leaves one of them missing from the installed list
+- A copy of a shared plan or decision file keeps its own text instead of being replaced by the "Moved to the team tracker" pointer
+- Sharing a plan or decision file no longer deletes its tracker row from this device the next time the file is scanned. The row came back from the team without its link to the file.
+- Dragging a file onto a folder that already holds a file with the same name no longer replaces that file
+- Code blocks fenced with four or more backticks open and save correctly, instead of breaking apart or writing "undefined" into the file
+- A Claude settings file that cannot be read is no longer replaced when Nimbalyst saves a permission or env var, so its hooks and rules are kept
+- Turning an MCP server off for Claude Code no longer replaces a Claude settings file that cannot be read, so its contents are kept
+- Switching projects spends less time blocking the app when a project has a large amount of saved state: looking up attached folders no longer copies all of it.
+- Remote hosts (alpha): an answered question or plan card on a host session could show "Closed" for a moment before its result. It now goes from "Answer sent" to the result, except for an answer given from another device against a host installed before this change.
+- `/restart` resumes the session that requested it even if you switch sessions or leave Nimbalyst before it quits.
+- A link to a local video file, alone on its line, now plays inline in markdown documents instead of showing "This video cannot be played here".
+- YouTube embeds in packaged desktop builds now send the Referer the player requires, which addresses "Error 153".
+- Remote hosts (alpha): a Codex session just created on a remote host showed your prompt but not the agent's reply. The reply now appears.
+- An open markdown document keeps your edits when an extension loads or is turned on or off. Previously the editor could go back to the text from when the document was opened, and the next autosave wrote that over the file.
+
+### Removed
+<!-- Removed features go here -->
+
+## [0.87.2] - 2026-12-22
+
+
+### Added
+<!-- New features go here -->
+- Remote hosts (alpha): Settings > Remote hosts shows Claude Code and Codex sessions from a machine you add over SSH, in the normal session view.
+- Agent host (alpha): `nimbalyst-node host` is built from a checkout (no installer yet) and has not been tested over SSH to a separate machine.
+
+### Changed
+<!-- Changes to existing functionality go here -->
+- Claude Opus 5.6 and Sonnet 5.6 are available in Claude Agent, Claude Code CLI, and Claude API sessions; Opus 5.6 is the Claude API default.
+- Sessions and defaults set to Opus or Sonnet run 5.6 from their next turn. Opus 5.5 and Sonnet 5.5 remain selectable.
+- Claude Agent and Claude Code CLI model lists now come from the Claude SDK bundled with Nimbalyst.
+
+### Fixed
+<!-- Bug fixes go here -->
+- Remote sandbox (alpha): Stop sent before a turn has started now keeps that turn from running.
 
 ### Removed
 <!-- Removed features go here -->

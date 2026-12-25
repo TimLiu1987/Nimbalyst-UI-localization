@@ -1,4 +1,4 @@
-import { t } from '@nimbalyst/runtime/i18n';
+import { t } from './i18n';
 import type { ShortcutId } from '../../shared/shortcutRegistry';
 import { sendOrgWindowCommand } from '../window/TeamManagementWindow';
 import { AnalyticsService } from '../services/analytics/AnalyticsService';

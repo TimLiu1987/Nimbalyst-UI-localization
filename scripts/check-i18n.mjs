@@ -111,7 +111,8 @@ function collectKeys() {
     } catch {
       continue; // Deleted in the working tree.
     }
-    if (!text.includes('runtime/i18n') && !file.includes('runtime/src/')) continue;
+    // `/i18n'` is also the application menu's own `t()`, main/menu/i18n.ts.
+    if (!/\/i18n(\/|['"])/.test(text) && !file.includes('runtime/src/')) continue;
     for (const key of sourceKeys(file, text)) {
       keys.add(key);
       if (!file.startsWith('packages/electron/')) sharedKeys.add(key);

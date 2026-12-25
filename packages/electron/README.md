@@ -68,7 +68,8 @@ If a saved workspace or session prevents the app from becoming usable, launch El
 - **Smart Provider Detection**: Automatically detects configured providers
 
 ### Project Management
-- **Start page**: Open, create and switch projects (Cmd+P)
+- **Start page**: Open, create and switch projects (Window > Projects)
+- **Project switcher**: Jump to another project (Cmd+P)
 - **Session-based workflow**: Each project maintains its own window state
 - **File operations**: Right-click context menus for rename, delete, new window
 - **Smart file handling**: Automatic unique naming for copied files

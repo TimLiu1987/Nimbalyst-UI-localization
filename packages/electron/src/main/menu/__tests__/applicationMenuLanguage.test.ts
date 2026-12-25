@@ -1,11 +1,12 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '@nimbalyst/runtime/i18n';
 
 const h = vi.hoisted(() => ({
   template: null as any[] | null,
   windows: [] as any[],
   aboutWindow: null as unknown,
+  recent: [] as Array<{ name: string; path: string }>,
 }));
 
 vi.mock('electron', () => ({
@@ -39,7 +40,7 @@ vi.mock('../../services/SettingsService', () => ({ getSettingsService: () => ({ 
 vi.mock('../../services/analytics/AnalyticsService', () => ({}));
 vi.mock('../../services/analytics/FeatureTrackingService', () => ({}));
 vi.mock('../../ipc/WalkthroughHandlers', () => ({ getRegisteredWalkthroughs: () => [], getRegisteredTips: () => [] }));
-vi.mock('../../utils/store', () => ({ getTheme: () => 'dark', getRecentItems: () => [], isExtensionDevToolsEnabled: () => true }));
+vi.mock('../../utils/store', () => ({ getTheme: () => 'dark', getRecentItems: () => h.recent, isExtensionDevToolsEnabled: () => true }));
 vi.mock('../../utils/logger', () => ({ logger: { menu: { error: (...args: unknown[]) => { throw args.at(-1); } } } }));
 vi.mock('../../utils/windowFocus', () => ({ getFocusedWindow: () => null }));
 vi.mock('../../utils/dialogPaths', () => ({}));
@@ -48,10 +49,16 @@ vi.mock('../../utils/FileTree', () => ({}));
 vi.mock('../menuBarBridge', () => ({ notifyWindowMenuChanged: vi.fn() }));
 
 import { createApplicationMenu } from '../ApplicationMenu';
+import { serializeMenuBar, type MenuLike } from '../menuBarSerialization';
+import { buildMenuEntries, runMenuCommand } from '../../../renderer/components/UnifiedQuickOpen/commands/menuCommands';
 import { notifyUiLanguageApplied } from '../../services/uiLanguageEvents';
 
 const labels = (items: any[] | null): string[] =>
   (items ?? []).flatMap((item) => [item.label, ...labels(Array.isArray(item.submenu) ? item.submenu : null)]).filter(Boolean);
+/** Electron turns each `submenu` array into a Menu and keeps every other property of an item. */
+const asMenu = (items: any[]): MenuLike => ({
+  items: items.map((item) => (Array.isArray(item.submenu) ? { ...item, submenu: asMenu(item.submenu) } : item)),
+});
 const menu = (label: string) => h.template?.find((item) => item.label === label);
 
 describe('application menu language', () => {
@@ -59,6 +66,7 @@ describe('application menu language', () => {
     setLocale('en');
     h.windows = [];
     h.aboutWindow = null;
+    h.recent = [];
   });
 
   it.each(['darwin', 'win32'])('is rebuilt in the applied language on %s, and Developer stays in English', async (platform) => {
@@ -96,5 +104,61 @@ describe('application menu language', () => {
     await createApplicationMenu();
     expect(labels([menu('視窗')])).not.toContain('開啟的文件');
     expect(labels([menu('視窗')])).not.toContain('未命名');
+  });
+
+  describe.each(['darwin', 'win32'] as const)('gives the command palette the same commands in Chinese on %s', (platform) => {
+    const original = process.platform;
+    beforeEach(() => { Object.defineProperty(process, 'platform', { value: platform, configurable: true }); });
+    afterEach(() => {
+      Object.defineProperty(process, 'platform', { value: original, configurable: true });
+      vi.unstubAllGlobals();
+    });
+
+    const build = async (locale: 'en' | 'zh-TW') => {
+      setLocale(locale);
+      await createApplicationMenu();
+      const menuBar = serializeMenuBar(asMenu(h.template!), platform, 1);
+      return { menuBar, entries: buildMenuEntries(menuBar, platform === 'darwin', true) };
+    };
+
+    it('with the same ids, search words and exclusions, under translated titles', async () => {
+      h.recent = [{ name: 'alpha', path: '/alpha' }];
+      h.windows = [
+        { id: 1, isDestroyed: () => false, isFocused: () => false },
+        { id: 3, isDestroyed: () => false, isFocused: () => false },
+      ];
+      const { entries: english } = await build('en');
+      const { entries: chinese } = await build('zh-TW');
+
+      expect(chinese.map(({ id }) => id)).toEqual(english.map(({ id }) => id));
+      const ids = chinese.map(({ id }) => id);
+      expect(ids).toContain('menu:View > Theme > System');
+      expect(ids).toContain('menu:Window > Untitled#2');
+      expect(ids).toContain('menu:File > Recent Projects > Clear Recent Projects');
+      for (const left of ['View > Command Palette...', 'View > Theme > Light', 'File > Recent Projects > alpha', 'Developer > Developer Dashboard']) {
+        expect(ids).not.toContain(`menu:${left}`);
+      }
+      expect(ids.filter((id) => id.endsWith('Services'))).toEqual([]);
+
+      chinese.forEach((entry, index) => {
+        expect(entry.aliases ?? []).toEqual(expect.arrayContaining([...(english[index].aliases ?? [])]));
+        if (entry.title !== english[index].title) expect(entry.aliases).toContain(english[index].title);
+        expect(entry.disabledReason === undefined).toBe(english[index].disabledReason === undefined);
+      });
+      const theme = chinese.find(({ id }) => id === 'menu:View > Theme > System')!;
+      expect(theme).toMatchObject({ title: '佈景主題：跟隨系統', subtitle: '檢視 > 佈景主題' });
+      expect(chinese.find(({ title }) => title === '設定…')?.aliases).toContain('preferences');
+      expect(chinese.find(({ title }) => title === '複製')?.disabledReason).toBeTruthy();
+    });
+
+    it('and runs a command that was remembered in English', async () => {
+      const { menuBar } = await build('zh-TW');
+      const invokeWindowMenuItem = vi.fn().mockResolvedValue({ invoked: true });
+      vi.stubGlobal('window', { electronAPI: { getWindowMenuBar: vi.fn().mockResolvedValue(menuBar), invokeWindowMenuItem } });
+      await runMenuCommand('menu:Edit > Find...', '尋找…');
+      const [path] = invokeWindowMenuItem.mock.calls[0];
+      const [parent, child] = path.split('.').map(Number);
+      expect(h.template![parent].submenu[child].label).toBe('尋找…');
+    });
   });
 });

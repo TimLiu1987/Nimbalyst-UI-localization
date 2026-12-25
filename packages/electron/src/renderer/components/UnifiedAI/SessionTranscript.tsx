@@ -1,5 +1,7 @@
 import { track } from '../../analytics/track';
 import { RemoteSessionTranscript } from './RemoteSessionTranscript';
+import { HostSessionTranscript } from './HostSessionTranscript';
+import { isHostSessionKey } from '../../../shared/hostSessionKey';
 /**
  * SessionTranscript - Encapsulated transcript + input for a single session
  *
@@ -31,6 +33,7 @@ import { McpAppCard } from '../McpApps/McpAppCard';
 import type { TranscriptFileLocation } from '@nimbalyst/runtime/ui/AgentTranscript/components/MarkdownRenderer';
 import { ClaudeCliTerminalStrip } from './ClaudeCliTerminalStrip';
 import { ClaudeCliNotInstalledNotice } from './ClaudeCliNotInstalledNotice';
+import { AskedByProjectNotice } from './AskedByProjectNotice';
 import { AgyRequiredNotice } from './AgyRequiredNotice';
 import type { HunkSelection, InteractiveWidgetHost, PermissionScope } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
 import { throwUnlessAnswerAccepted } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
@@ -2745,6 +2748,8 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', minHeight: 0 }}
       data-session-id={sessionId}
     >
+      <AskedByProjectNotice sessionId={sessionId} />
+
       {/* NIM-852: install notice at the top of the transcript when the genuine
           `claude` CLI isn't installed. Shown in every layout (outside the
           collapse gate); the raw-terminal drawer below is replaced with the
@@ -3010,6 +3015,7 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       <SessionAIInput
         ref={inputRef}
         testId={mode === 'chat' ? 'files-mode-chat-input' : 'agent-mode-chat-input'}
+        analyticsPlacement={mode === 'chat' ? 'files_chat' : 'agent_session'}
         onSend={handleSend}
         onCancel={handleCancel}
         isLoading={isLoading}
@@ -3077,6 +3083,9 @@ LocalSessionTranscript.displayName = 'LocalSessionTranscript';
 
 export const SessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscriptProps>((props, ref) => {
   const remoteHost = useAtomValue(sessionRemoteHostAtom(props.sessionId));
+  // A session on a remote host (`host:` key) is never in the sessions
+  // database or the registry; its own view reads the host's snapshots.
+  if (isHostSessionKey(props.sessionId)) return <HostSessionTranscript key={props.sessionId} {...props} ref={ref} />;
   return remoteHost
     ? <RemoteSessionTranscript key={props.sessionId} {...props} ref={ref} />
     : <LocalSessionTranscript {...props} ref={ref} />;
